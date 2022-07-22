@@ -5,26 +5,26 @@ normal script with direct main function
 Copyright (C) 2022 Takeuchi lab
 """
 
-# import libraries ####################
-import sys
-sys.path.append("../code/helper")
-sys.path.append("../code/lib")
-import Kmodel
-from neuron import h
-import neuron
-import numpy as np
-import matplotlib.pyplot as plt
-import csv
-import time
-from func import initialize_connection_file
-from func import connection_save
-from func import connection_save_mag
-from func import boot_weight
-from random import choice
-import random
-
-# define functions and classes #########
-if __name__ == '__main__':
+def main_go():
+    # import libraries
+    import sys
+    sys.path.append("../code/helper")
+    sys.path.append("../code/lib")
+    import Kmodel
+    from neuron import h
+    import neuron
+    import numpy as np
+    import matplotlib.pyplot as plt
+    import csv
+    import time
+    from func import initialize_connection_file
+    from func import connection_save
+    from func import connection_save_mag
+    from func import boot_weight
+    from random import choice
+    import random
+    
+    
     # inputs and outputs
     data_fldr = "../data/"
     result_fldr = "../results/"
@@ -60,8 +60,8 @@ if __name__ == '__main__':
         print(f"start {sim_count + 1} simulation")
 
         # general parameters
-        tstop = 1200
-        tstart = 200
+        tstop = 10
+        tstart = 0
         v_init = -65.0
 
         # seed setting
@@ -1300,3 +1300,12 @@ if __name__ == '__main__':
     print(f"calculation : {calc_sum // 3600} hours  {calc_sum % 3600 // 60} minutes  {int(calc_sum % 3600 % 60)}seconds")
     print(f"data output : {data_sum // 3600} hours  {data_sum % 3600 // 60} minutes  {int(data_sum % 3600 % 60)}seconds")
     print("all done")
+
+
+
+
+
+
+
+if __name__ == '__main__':
+    main_go()
