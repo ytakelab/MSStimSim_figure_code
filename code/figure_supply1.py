@@ -1,7 +1,7 @@
-import main_work2
+import main_work
 import cross_spike
 import cv
 
-#main_work2.main_go()
-#cross_spike.cross_correlogram()
+main_work.main_go()
+cross_spike.cross_correlogram()
 cv.three_three_images()
