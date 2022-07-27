@@ -31,7 +31,7 @@ def main_go():
     fig_file_name = "fig_template.pdf"
 
     # import seed values of purposed magnification connection
-    seed_tmp = np.loadtxt('../data/connection_mag/seed_purposedmag/seed_purposedmag.csv', delimiter = ',', dtype = 'int64')
+    seed_tmp = np.loadtxt('tmp/connection_mag/seed_purposedmag/seed_purposedmag.csv', delimiter = ',', dtype = 'int64')
     seed_tmp = [list(i) for i in seed_tmp]
     seed_list = []
     for i in seed_tmp:
@@ -60,7 +60,7 @@ def main_go():
         print(f"start {sim_count + 1} simulation")
 
         # general parameters
-        tstop = 10
+        tstop = 200
         tstart = 0
         v_init = -65.0
 
@@ -1256,19 +1256,19 @@ def main_go():
 
 
 
-        #with open(data_fldr + "LFP/" + f"LFP{sim_count + 1}.csv" , "w", newline = "") as f:
+        #with open("tmp/LFP/" + f"LFP{sim_count + 1}.csv" , "w", newline = "") as f:
             #csv.writer(f).writerow(tv)
             #csv.writer(f).writerow(vs_LFP.as_numpy()/ncells_p)
         
-        with open(data_fldr + "spike/" + f"spike_HPC{sim_count + 1}.csv", "w", newline = "") as f:
+        with open("tmp/spike/" + f"spike_HPC{sim_count + 1}.csv", "w", newline = "") as f:
             csv.writer(f).writerow(tvec)
             csv.writer(f).writerow(np.array(idvec, dtype = "int32"))
 
-        with open(data_fldr + "spike/" + f"spike_MS{sim_count + 1}.csv", "w", newline = "") as f:
+        with open("tmp/spike/" + f"spike_MS{sim_count + 1}.csv", "w", newline = "") as f:
             csv.writer(f).writerow(tvec_ms)
             csv.writer(f).writerow(np.array(idvec_ms, dtype = "int32"))
 
-        with open(data_fldr + "spike/" + f"spike_LS{sim_count + 1}.csv", "w", newline = "") as f:
+        with open("tmp/spike/" + f"spike_LS{sim_count + 1}.csv", "w", newline = "") as f:
             csv.writer(f).writerow(tvec_ls)
             csv.writer(f).writerow(np.array(idvec_ls, dtype = "int32"))
 

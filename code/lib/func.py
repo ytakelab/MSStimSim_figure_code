@@ -16,23 +16,23 @@ def boot_weight(weight):
 
 
 def initialize_connection_file(filename, sim_count):
-    with open("../data/connection/" + filename + str(sim_count + 1) + ".csv", "w") as f:
+    with open("tmp/connection/" + filename + str(sim_count + 1) + ".csv", "w") as f:
         pass
 
 def connection_save(filename, cell_num, sim_count):
-    with open("../data/connection/" + filename + str(sim_count + 1) + ".csv", "a", newline = "") as f:
+    with open("tmp/connection/" + filename + str(sim_count + 1) + ".csv", "a", newline = "") as f:
         writer = csv.writer(f)
         writer.writerow(cell_num)   
 
 def connection_save_mag(filename, purpose_mag, fromcell, tocell, sim_count, seed_con, seed_wei):
-    if glob.glob(f"../data/connection_mag/{filename}_{purpose_mag:.2f}_{sim_count + 1}.csv"):
+    if glob.glob(f"tmp/connection_mag/{filename}_{purpose_mag:.2f}_{sim_count + 1}.csv"):
         pass
     else:
-        if len(glob.glob(f"../data/connection_mag/{filename}_{purpose_mag:.2f}*.csv")) < 9:
-            with open(f"../data/connection_mag/{filename}_{purpose_mag:.2f}_{sim_count + 1}.csv", "w", newline = "") as f:
+        if len(glob.glob(f"tmp/connection_mag/{filename}_{purpose_mag:.2f}*.csv")) < 9:
+            with open(f"tmp/connection_mag/{filename}_{purpose_mag:.2f}_{sim_count + 1}.csv", "w", newline = "") as f:
                 writer = csv.writer(f)
                 writer.writerow([fromcell, tocell])
-            #with open(f"../data/connection_mag/seed_purposedmag/seed_purposedmag.csv", "a", newline = "") as f:
+            #with open(f"tmp/connection_mag/seed_purposedmag/seed_purposedmag.csv", "a", newline = "") as f:
                 #writer = csv.writer(f)
                 #writer.writerow([seed_con, seed_wei])
                

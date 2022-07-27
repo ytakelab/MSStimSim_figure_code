@@ -23,7 +23,7 @@ def cross_correlogram():
 
     # connection pattern
 
-    connection_pattern = glob.glob("../data/connection_mag/*.csv")
+    connection_pattern = glob.glob("tmp/connection_mag/*.csv")
 
     connection_pattern = [os.path.split(filename)[1][:-4] for filename in connection_pattern ]
 
@@ -37,23 +37,23 @@ def cross_correlogram():
         sim_id = int(filename.split("_")[3])
 
 
-        connection_array = np.loadtxt("../data/connection_mag/" + f"{cell_typeA}_{cell_typeB}_{mag}_{sim_id}.csv", delimiter = ",")
+        connection_array = np.loadtxt("tmp/connection_mag/" + f"{cell_typeA}_{cell_typeB}_{mag}_{sim_id}.csv", delimiter = ",")
 
 
 
 
         # spike time_stamp and cell_id
 
-        csv_HPC = np.loadtxt("../data/spike/" + f'spike_HPC{sim_id}.csv', delimiter=',')
+        csv_HPC = np.loadtxt("tmp/spike/" + f'spike_HPC{sim_id}.csv', delimiter=',')
         tvec_HPC = csv_HPC[0]
         idvec_HPC = csv_HPC[1]
 
-        csv_MS = np.loadtxt("../data/spike/" + f'spike_MS{sim_id}.csv', delimiter=',')
+        csv_MS = np.loadtxt("tmp/spike/" + f'spike_MS{sim_id}.csv', delimiter=',')
         tvec_MS = csv_MS[0]
         idvec_MS = csv_MS[1]
         idvec_MS += ncells_HPC
 
-        csv_LS = np.loadtxt("../data/spike/" + f'spike_LS{sim_id}.csv', delimiter=',')
+        csv_LS = np.loadtxt("tmp/spike/" + f'spike_LS{sim_id}.csv', delimiter=',')
         tvec_LS = csv_LS[0]
         idvec_LS = csv_LS[1]
         idvec_LS = idvec_LS + ncells_HPC + ncells_MS
@@ -118,7 +118,7 @@ def cross_correlogram():
             corr_type = "cross"
 
         plt.title(f"{corr_type}-correlogram {cell_typeA}[{cell_A}] → {cell_typeB}[{cell_B}]   weight × {mag} ")
-        plt.savefig(f"../results/correlogram/{cell_typeA}_{cell_typeB}_mag{mag}_{sim_id}.png")
+        plt.savefig(f"tmp/correlogram/{cell_typeA}_{cell_typeB}_mag{mag}_{sim_id}.png")
         plt.close()
         #plt.show()
         
