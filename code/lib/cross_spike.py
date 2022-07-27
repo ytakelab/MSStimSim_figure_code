@@ -118,7 +118,7 @@ def cross_correlogram():
             corr_type = "cross"
 
         plt.title(f"{corr_type}-correlogram {cell_typeA}[{cell_A}] → {cell_typeB}[{cell_B}]   weight × {mag} ")
-        plt.savefig(f"tmp/correlogram/{cell_typeA}_{cell_typeB}_mag{mag}_{sim_id}.png")
+        plt.savefig(f"tmp/correlogram/{cell_typeA}_{cell_typeB}_mag{mag}_{sim_id}.png", facecolor = "azure", edgecolor = "coral")
         plt.close()
         #plt.show()
         
