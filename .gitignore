@@ -1,3 +1,6 @@
+#ignore output temp data files
+/code/tmp
+
 #ignore Matlab autosave files
 *.m~
 *.asv
