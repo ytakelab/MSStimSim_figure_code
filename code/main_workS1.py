@@ -30,7 +30,6 @@ def main_go():
     result_fldr = "../results/"
     fig_file_name = "fig_template.pdf"
 
-    """
     # import seed values of purposed magnification connection
     seed_tmp = np.loadtxt('tmp/connection_mag/seed_purposedmag/seed_purposedmag.csv', delimiter = ',', dtype = 'int64')
     seed_tmp = [list(i) for i in seed_tmp]
@@ -38,11 +37,10 @@ def main_go():
     for i in seed_tmp:
         if i not in seed_list:
             seed_list.append(i)
-    """
+    
     
     # loop setting
-    #simnum = len(seed_list)
-    simnum = 1
+    simnum = len(seed_list)
     prep_sum = 0
     calc_sum = 0
     data_sum = 0
@@ -62,17 +60,17 @@ def main_go():
         print(f"start {sim_count + 1} simulation")
 
         # general parameters
-        tstop = 1200
-        tstart = 200
+        tstop = 200
+        tstart = 0
         v_init = -65.0
 
         # seed setting
         seed_con, seed_wei, seed_poisson_timing = np.random.randint(1,10000000), np.random.randint(1,10000000), np.random.randint(1,10000000)
-        #seed_con = seed_list[sim_count][0]  
+        seed_con = seed_list[sim_count][0]  
         print(f"seed_connection = {seed_con}")
         np.random.seed(seed_con)
         
-        #seed_wei = seed_list[sim_count][1]  
+        seed_wei = seed_list[sim_count][1]  
         print(f"seed_weight = {seed_wei}")
         random.seed(seed_wei)
 
@@ -504,7 +502,7 @@ def main_go():
 
 
 
-        
+        """
         # preparation for LFP
 
         gap_junction = [h.gap(1, sec = LFP_neuron.soma) for i in range(ncells_p)]
@@ -520,7 +518,7 @@ def main_go():
         revgap_junction2 = h.revgap(1, sec = LFP_neuron2.soma)
         revgap_junction2.r = 100
         h.setpointer(LFP_neuron.soma(0)._ref_v, 'vgap', revgap_junction2)
-              
+        """        
 
 
 
@@ -829,7 +827,6 @@ def main_go():
         vs_ls = [h.Vector() for i in range(ncells_ls)]
         for i in range(ncells_ls):
             vs_ls[i].record(ls[i].soma(0.5)._ref_v)
-        """
 
 
         vs_LFP = h.Vector()
@@ -837,7 +834,7 @@ def main_go():
 
 
 
-        """
+
         # recording dend Voltage
         vs_ap1 = [h.Vector() for i in range(ncells_p)]
         for i in range(ncells_p):
@@ -884,7 +881,7 @@ def main_go():
 
 
 
-        
+        """
         # analysis and visualization
         
         spikes = [np.empty(0) for i in range(ncells_p + ncells_b + ncells_o)]
@@ -958,7 +955,7 @@ def main_go():
 
 
 
-        """
+
         fig = plt.figure()
 
         ax1 = fig.add_subplot(3,3,1)
@@ -990,7 +987,7 @@ def main_go():
         ax7.set_title("olm", x = -0.3, y = 0.4)
         plt.suptitle("Voltage of HPC cells", size = 25, y = 0.955)
         plt.show()
-        """
+
 
 
 
@@ -1067,7 +1064,7 @@ def main_go():
 
 
 
-        """
+
         fig = plt.figure()
 
         ax1 = fig.add_subplot(3,3,1)
@@ -1099,7 +1096,7 @@ def main_go():
         ax7.set_title("Glu", x = -0.3, y = 0.4)
         plt.suptitle("Voltage of MS cells", size = 25, y = 0.955)
         plt.show()
-        """
+
 
 
 
@@ -1151,7 +1148,7 @@ def main_go():
 
 
 
-        """
+
         fig = plt.figure()
 
         ax1 = fig.add_subplot(3,3,1)
@@ -1176,7 +1173,6 @@ def main_go():
         plt.suptitle("Voltage of LS cells (GABA)", size = 25, y = 0.955)
         plt.show()
 
-        """
 
 
 
@@ -1190,7 +1186,8 @@ def main_go():
 
 
 
-        """
+
+
         fig = plt.figure()
 
         ax1 = fig.add_subplot(5,3,1)
@@ -1259,9 +1256,9 @@ def main_go():
 
 
 
-        with open("tmp/LFP/" + f"LFP{sim_count + 1}.csv" , "w", newline = "") as f:
-            csv.writer(f).writerow(tv)
-            csv.writer(f).writerow(vs_LFP.as_numpy()/ncells_p)
+        #with open("tmp/LFP/" + f"LFP{sim_count + 1}.csv" , "w", newline = "") as f:
+            #csv.writer(f).writerow(tv)
+            #csv.writer(f).writerow(vs_LFP.as_numpy()/ncells_p)
         
         with open("tmp/spike/" + f"spike_HPC{sim_count + 1}.csv", "w", newline = "") as f:
             csv.writer(f).writerow(tvec)
