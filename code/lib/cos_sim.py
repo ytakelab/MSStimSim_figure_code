@@ -1,9 +1,9 @@
-def CosSim():
+def CosSim(id, projection = "111"):
 	import numpy as np
 	import matplotlib.pyplot as plt
 	from sklearn.metrics.pairwise import cosine_similarity 
 
-	sim_id = 1
+	sim_id = id
 
 	hpc_pyr = 800
 	hpc_bas = 200
@@ -167,7 +167,7 @@ def CosSim():
 		t = range(tstart, tstop, segment)
 		plt.plot(t, cos_sim_list)
 		plt.xlabel("time (ms)")
-		plt.title(f"Cosine Similarity  {area_A} - {area_B}   time_segment = {segment}(ms)")
+		plt.title(f"Cosine Similarity  {area_A} - {area_B} (GABA, Glu, ACh) = {projection}")
 		#plt.show()
 		plt.savefig(f"./tmp/cos_sim/{area_A}-{area_B}{sim_id}.png", facecolor = "azure", edgecolor = "coral")
 		plt.close()

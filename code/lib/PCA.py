@@ -1,9 +1,9 @@
-def PCA():
+def PCA(id, projection = "111"):
 	import numpy as np
 	import matplotlib.pyplot as plt
 	from sklearn.decomposition import PCA
 
-	sim_id = 1
+	sim_id = id
 
 
 	spike_HPC = np.loadtxt("./tmp/spike/" + f"spike_HPC{sim_id}.csv", delimiter = ",")
@@ -93,7 +93,7 @@ def PCA():
 	ax.set_xlabel(f"PC1({A_ratio[0] :.2f})", size = 10)
 	ax.set_ylabel(f"PC2({A_ratio[1] :.2f})", size = 10)
 	ax.set_zlabel(f"PC3({A_ratio[2] :.2f})", size = 10)
-	plt.title("PCA (HPC)")
+	plt.title(f"PCA (HPC) (GABA, Glu, ACh) = {projection}")
 	#plt.show()
 	plt.savefig(f"./tmp/PCA/HPC_PCA{sim_id}.png", facecolor = "azure", edgecolor = "coral")
 	plt.close()
@@ -105,7 +105,7 @@ def PCA():
 	ax.set_xlabel(f"PC1({B_ratio[0] :.2f})", size = 10)
 	ax.set_ylabel(f"PC2({B_ratio[1] :.2f})", size = 10)
 	ax.set_zlabel(f"PC3({B_ratio[2] :.2f})", size = 10)
-	plt.title("PCA (MS)")
+	plt.title(f"PCA (MS) (GABA, Glu, ACh) = {projection}")
 	plt.savefig(f"./tmp/PCA/MS_PCA{sim_id}.png", facecolor = "azure", edgecolor = "coral")
 	#plt.show()
 	plt.close()
@@ -116,7 +116,7 @@ def PCA():
 	ax.set_xlabel(f"PC1({C_ratio[0] :.2f})", size = 10)
 	ax.set_ylabel(f"PC2({C_ratio[1] :.2f})", size = 10)
 	ax.set_zlabel(f"PC3({C_ratio[2] :.2f})", size = 10)
-	plt.title("PCA (LS)")
+	plt.title(f"PCA (LS) (GABA, Glu, ACh) = {projection}")
 	#plt.show()
 	plt.savefig(f"./tmp/PCA/LS_PCA{sim_id}.png", facecolor = "azure", edgecolor = "coral")
 	plt.close()

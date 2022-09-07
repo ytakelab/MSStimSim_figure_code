@@ -1,9 +1,8 @@
-def FFT():
+def FFT(id, projection = "111"):
 	import matplotlib.pyplot as plt
 	import numpy as np
 	from scipy import signal
 
-	id = 1
 
 	V_csv = np.loadtxt(f'./tmp/LFP/LFP{id}.csv', delimiter=',')
 
@@ -122,7 +121,7 @@ def FFT():
 	plt.bar(x, y, tick_label = label, align = "center" )
 
 
-	plt.title("Power Spectrum", size = 25, y = 1.0)
+	plt.title(f"Power Spectrum (GABA, Glu, ACh) = {projection}", size = 10, y = 1.0)
 	plt.ylabel("Amplitude (a.u)", size = 25)
 	plt.savefig(f"./tmp/FFT/HPC_FFT{id}.png", facecolor = "azure", edgecolor = "coral")
 	#plt.show()

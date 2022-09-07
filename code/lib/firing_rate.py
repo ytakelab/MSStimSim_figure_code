@@ -1,10 +1,10 @@
-def FR():
+def FR(id, projection = "111"):
     import numpy as np
     import matplotlib.pyplot as plt
     from collections import Counter
 
     #********************
-    sim_id = 1
+    sim_id = id
     #********************
 
     hpc_pyr = 800
@@ -64,8 +64,8 @@ def FR():
         plt.hist(Hz, bins = [i for i in np.arange(min(Hz), max(Hz) + bin, bin)])
         plt.xlabel("Firing (Hz)")
         plt.ylabel("count")
-        plt.title(f"Firing rate Histogram ({filename})")
-        plt.savefig(f"./tmp/firingrate/{filename}.png", facecolor = "azure", edgecolor = "coral")
+        plt.title(f"Firing rate Histogram ({filename} (GABA, Glu, ACh) = {projection})")
+        plt.savefig(f"./tmp/firingrate/{filename}{id}.png", facecolor = "azure", edgecolor = "coral")
         plt.close()
 
 
