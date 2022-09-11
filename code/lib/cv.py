@@ -9,7 +9,8 @@ def three_three_images():
     def concatenate_image(filename):
         """ 3×3 image concatenate"""
 
-        list_img = [cv2.imread(i) for i in glob.glob(f"../results/correlogram/{filename}*.png")]
+        list_img = [cv2.imread(i) for i in glob.glob(f"tmp/correlogram/{filename}*.png")]
+        
 
         list_img1 = list_img[:3]    # first row
         list_img2 = list_img[3:6]   # second row
@@ -20,7 +21,7 @@ def three_three_images():
         img_join2 = cv2.hconcat(list_img2)
         img_join3 = cv2.hconcat(list_img3) 
 
-        cv2.imwrite(f"../results/correlogram/{filename}_mag{mag}_n{num_of_sample}.png", cv2.vconcat([img_join1, img_join2, img_join3]))
+        cv2.imwrite(f"tmp/correlogram/{filename}_mag{mag}_n{num_of_sample}.png", cv2.vconcat([img_join1, img_join2, img_join3]))
 
 
 
@@ -33,7 +34,7 @@ def three_three_images():
 
 
     # only existing file
-    con_pattern = glob.glob(f"../results/correlogram/*.png")
+    con_pattern = glob.glob(f"tmp/correlogram/*.png")
     con_pattern = [os.path.split(i)[1] for i in con_pattern]
     con_pattern = [i.split("_") for i in con_pattern]
     con_pattern = [i[0] + "_" + i[1] for i in con_pattern]
