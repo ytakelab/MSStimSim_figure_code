@@ -42,7 +42,7 @@ def main_go():
     
     # loop setting
     #simnum = len(seed_list)
-    simnum = 8
+    simnum = 800
     prep_sum = 0
     calc_sum = 0
     data_sum = 0
@@ -54,15 +54,15 @@ def main_go():
 
 
     # with or without projection from MS to HPC (1:with, 0:without) (GABA, Glu, ACh)
-    projection_setting = [(0,0,0),(0,0,1),(0,1,0),(1,0,0),(1,1,0),(0,1,1),(1,0,1),(1,1,1)] 
+    projection_setting = [(1,1,1),(1,0,1),(1,1,0),(1,0,0),(0,1,1),(0,0,1),(0,1,0),(0,0,0)] 
 
 
     for sim_count in range(simnum):
         
         # with or without projection from MS to HPC (1:with, 0:without) (GABA, Glu, ACh)
-        MS_GABA_HPC = projection_setting[sim_count][0]
-        MS_Glu_HPC = projection_setting[sim_count][1]
-        MS_ACh_HPC = projection_setting[sim_count][2]
+        MS_Glu_HPC = projection_setting[sim_count % 8][0]
+        MS_GABA_HPC = projection_setting[sim_count % 8][1]
+        MS_ACh_HPC = projection_setting[sim_count % 8][2]
 
         start = time.time()
         print(f"start {sim_count + 1} simulation")
@@ -985,7 +985,7 @@ def main_go():
         plt.xlabel("Time (ms)", size = 10)
         ax[1].legend()
         #plt.show()
-        plt.savefig(f"./tmp/raster_plot/HPC{sim_count}.png")
+        #plt.savefig(f"./tmp/raster_plot/HPC{sim_count}.png")
         plt.close()
 
 
@@ -1094,7 +1094,7 @@ def main_go():
         ax[1].legend()
         plt.xlabel("Time (ms)", size = 10)
         #plt.show()
-        plt.savefig(f"./tmp/raster_plot/MS{sim_count}.png")
+        #plt.savefig(f"./tmp/raster_plot/MS{sim_count}.png")
         plt.close()
 
 
@@ -1178,7 +1178,7 @@ def main_go():
 
         plt.suptitle(f"LS activity (GABA, Glu, ACh) = {MS_GABA_HPC}{MS_Glu_HPC}{MS_ACh_HPC}", size = 10, y = 0.955)
         plt.xlabel("Time (ms)", size = 10)
-        plt.savefig(f"./tmp/raster_plot/LS{sim_count}.png")
+        #plt.savefig(f"./tmp/raster_plot/LS{sim_count}.png")
         #plt.show()
         plt.close()
 
