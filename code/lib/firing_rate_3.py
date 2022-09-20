@@ -1,3 +1,5 @@
+import pdb
+
 def FR():
 	loop = 800
 
@@ -126,6 +128,10 @@ def FR():
 		plt.title(f"Firing rate BoxPlot ({filename}) n = {loop//8}")
 		#plt.show()
 		plt.savefig(f"./tmp/firingrate/Box_{filename}.png", facecolor = "azure", edgecolor = "coral")
+		
+		
+		# Check values of variable before Test
+		#pdb.set_trace()
 		
 		
 		# Kolmogorov-Smirnov Test(Cumulative Curve) , and  Mann-Whitney U Test (Box graph) 
