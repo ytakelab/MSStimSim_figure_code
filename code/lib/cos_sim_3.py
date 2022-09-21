@@ -199,10 +199,31 @@ def CosSim():
 		csv.writer(f).writerow(p_value_HPC_LS)
 	with open(f"./tmp/cos_sim/MS_LS_ttest.csv", "w", newline = "") as f:
 		csv.writer(f).writerow(p_value_MS_LS)
+
+
+	# prepare * mark according to p-value
+	def prepare_mark(p_value_list):
+		mark = []
+		for p in p_value_list:
+			if p <= 0.001:
+				mark.append("***")
+			elif p <= 0.01:
+				mark.append("**")
+			elif p <= 0.05:
+				mark.append("*")
+			else:
+				mark.append("")
+		
+		return mark
 	
+	mark_hm = prepare_mark(p_value_HPC_MS)
+	mark_hl = prepare_mark(p_value_HPC_LS)
+	mark_ml = prepare_mark(p_value_MS_LS)
+
+
 
 	# depict bar graph
-	def depict_bar(mean, std, filename):
+	def depict_bar(mean, std, filename, mark):
 		x = np.arange(8)
 		label = np.array(["Glu   +\nGABA  +\nACh   +", "+\n-\n+", "+\n+\n-", "+\n-\n-", "-\n+\n+", "-\n-\n+", "-\n+\n-", "-\n-\n-"])
 		y = np.array([mean[i] for i in range(8)])
@@ -212,13 +233,20 @@ def CosSim():
 		        tick_label = label,
 		        error_kw = error_bar_set,
 		        align = "center" )
-		        
+		
+		loc_x = 1
+		loc_y = max(y) + max(e)
+		for m in mark:
+			plt.text(loc_x, loc_y, m, size = "xx-large")
+			loc_x += 1
+		
+		
 		plt.title(f"Cosine similarity({filename})  n = {loop//8}  (mean±SD)", size = 10, y = 1.0)
 		plt.ylabel("mean of cosine similarity")
 		plt.savefig(f"./tmp/cos_sim/{filename}.png", facecolor = "azure", edgecolor = "coral")
 		#plt.show()
 		plt.close()
 		
-	depict_bar(HPC_MS_mean, HPC_MS_std, "HPC_MS")
-	depict_bar(HPC_LS_mean, HPC_LS_std, "HPC_LS")
-	depict_bar(MS_LS_mean, MS_LS_std, "MS_LS")
+	depict_bar(HPC_MS_mean, HPC_MS_std, "HPC_MS", mark_hm)
+	depict_bar(HPC_LS_mean, HPC_LS_std, "HPC_LS", mark_hl)
+	depict_bar(MS_LS_mean, MS_LS_std, "MS_LS", mark_ml)
