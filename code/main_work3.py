@@ -42,7 +42,7 @@ def main_go():
     
     # loop setting
     #simnum = len(seed_list)
-    simnum = 800
+    simnum = 8
     prep_sum = 0
     calc_sum = 0
     data_sum = 0
@@ -57,7 +57,7 @@ def main_go():
     projection_setting = [(1,1,1),(1,0,1),(1,1,0),(1,0,0),(0,1,1),(0,0,1),(0,1,0),(0,0,0)] 
 
 
-    for sim_count in range(simnum):
+    for sim_count in range(40, 48):
         
         # with or without projection from MS to HPC (1:with, 0:without) (GABA, Glu, ACh)
         MS_Glu_HPC = projection_setting[sim_count % 8][0]
@@ -73,8 +73,9 @@ def main_go():
         v_init = -65.0
 
         # seed setting
-        seed_con, seed_wei, seed_poisson_timing = np.random.randint(1,10000000), np.random.randint(1,10000000), np.random.randint(1,10000000)
-        #seed_con = seed_list[sim_count][0]  
+        #seed_con, seed_wei, seed_poisson_timing = np.random.randint(1,10000000), np.random.randint(1,10000000), np.random.randint(1,10000000)
+        #seed_con = seed_list[sim_count][0]
+        seed_con, seed_wei, seed_poisson_timing = 600, 600, 600  
         print(f"seed_connection = {seed_con}")
         np.random.seed(seed_con)
         

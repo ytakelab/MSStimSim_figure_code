@@ -120,8 +120,32 @@ def FFT():
 		csv.writer(f).writerow(p_value_gamma)
 
 
+	
+	# prepare * mark according to p-value
+	def prepare_mark(p_value_list):
+		mark = []
+		for p in p_value_list:
+			if p <= 0.001:
+				mark.append("***")
+			elif p <= 0.01:
+				mark.append("**")
+			elif p <= 0.05:
+				mark.append("*")
+			else:
+				mark.append("")
+		
+		return mark
+	
+	mark_d = prepare_mark(p_value_delta)
+	mark_t = prepare_mark(p_value_theta)
+	mark_b = prepare_mark(p_value_beta)
+	mark_g = prepare_mark(p_value_gamma)
+
+
+
+
 	# depict bar graph
-	def depict_bar(mean, std, filename):
+	def depict_bar(mean, std, filename, mark):
 		x = np.arange(8)
 		label = np.array(["Glu   +\nGABA  +\nACh   +", "+\n-\n+", "+\n+\n-", "+\n-\n-", "-\n+\n+", "-\n-\n+", "-\n+\n-", "-\n-\n-"])
 		y = np.array([mean[i] for i in range(8)])
@@ -131,15 +155,22 @@ def FFT():
 		        tick_label = label,
 		        error_kw = error_bar_set,
 		        align = "center" )
-		        
+		
+		
+		loc_x = 1
+		loc_y = max(y) + max(e)
+		for m in mark:
+			plt.text(loc_x, loc_y, m, size = "xx-large")
+			loc_x += 1
+		
 		plt.title(f"Power Spectrum {filename}  n = {loop//8}  (mean±SD)", size = 10, y = 1.0)
 		plt.ylabel("Amplitude (a.u)", size = 10)
 		plt.savefig(f"./tmp/FFT/HPC_FFT_{filename}.png", facecolor = "azure", edgecolor = "coral")
 		#plt.show()
 		plt.close()
-		
 
-	depict_bar(delta_mean, delta_std, "delta")
-	depict_bar(theta_mean, theta_std, "theta")
-	depict_bar(beta_mean, beta_std, "beta")
-	depict_bar(gamma_mean, gamma_std, "gamma")
+
+	depict_bar(delta_mean, delta_std, "delta", mark_d)
+	depict_bar(theta_mean, theta_std, "theta", mark_t)
+	depict_bar(beta_mean, beta_std, "beta", mark_b)
+	depict_bar(gamma_mean, gamma_std, "gamma", mark_g)

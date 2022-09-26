@@ -1,3 +1,5 @@
+import pdb
+
 def FR():
 	loop = 800
 
@@ -104,12 +106,53 @@ def FR():
 			plt.close()
 			cum_Hz = np.array(cumsum(count_Hz[0]))
 			cum_Hz_list.append(cum_Hz)
-				
+		
+		
+		
+		# Check values of variable before Test
+		#pdb.set_trace()
+		
+		
+		
+		mark_ks = [""]
+		mark_mwu = [""]
+		# Kolmogorov-Smirnov Test(Cumulative Curve) , and  Mann-Whitney U Test (Box graph) 
+		for i in range(1, 8):
+			ks_value = stats.ks_2samp(cum_Hz_list[0], cum_Hz_list[i])
+			mwu_value = stats.mannwhitneyu(Hz_list[0], Hz_list[i], alternative='two-sided')
 			
+			with open(f"./tmp/firingrate/{filename}_KS.csv", "a", newline = "") as f:
+				csv.writer(f).writerow(ks_value)
+			with open(f"./tmp/firingrate/{filename}_MWU.csv", "a", newline = "") as f:
+				csv.writer(f).writerow(mwu_value)
+			
+			# prepare * mark according to p-value(KS test)
+			p = ks_value[1]
+			if p <= 0.001:
+				mark_ks.append("***")
+			elif p <= 0.01:
+				mark_ks.append("**")
+			elif p <= 0.05:
+				mark_ks.append("*")
+			else:
+				mark_ks.append("") 
+
+			# prepare * mark according to p-value(MW-U test)  
+			p = mwu_value[1]
+			if p <= 0.001:
+				mark_mwu.append("***")
+			elif p <= 0.01:
+				mark_mwu.append("**")
+			elif p <= 0.05:
+				mark_mwu.append("*")
+			else:
+				mark_mwu.append("") 
+				
+				
 
 		# depict Cumulative Curve
-		for c, pattern in zip(cum_Hz_list, ["111","101","110","100","011","001","010","000"]):
-			plt.plot(c, label = f"{pattern}")
+		for c, pattern, mark in zip(cum_Hz_list, ["111","101","110","100","011","001","010","000"], mark_ks):
+			plt.plot(c, label = f"{pattern}  {mark}")
 		plt.xlabel("Firing rate(Hz)")
 		plt.ylabel("cumsum_count")
 		plt.title(f"Firing rate Cumulative Curve  ({filename}) n = {loop//8}")
@@ -121,6 +164,12 @@ def FR():
 		# depict Box graph
 		fig, ax = plt.subplots()
 		ax.boxplot((Hz_list[0],Hz_list[1],Hz_list[2],Hz_list[3],Hz_list[4],Hz_list[5],Hz_list[6],Hz_list[7]), sym = "")
+		
+		loc_x = 0.05
+		for i in range(8):
+			ax.text(loc_x, 0.99, f"{mark_mwu[i]}", verticalalignment='top', transform=ax.transAxes)
+			loc_x += 0.13
+		
 		ax.set_xticklabels(["Glu   +\nGABA  +\nACh   +", "+\n-\n+", "+\n+\n-", "+\n-\n-", "-\n+\n+", "-\n-\n+", "-\n+\n-", "-\n-\n-"])
 		plt.ylabel("firing rate(Hz)")
 		plt.title(f"Firing rate BoxPlot ({filename}) n = {loop//8}")
@@ -128,12 +177,7 @@ def FR():
 		plt.savefig(f"./tmp/firingrate/Box_{filename}.png", facecolor = "azure", edgecolor = "coral")
 		
 		
-		# Kolmogorov-Smirnov Test(Cumulative Curve) , and  Mann-Whitney U Test (Box graph) 
-		for i in range(1, 8):
-			with open(f"./tmp/firingrate/{filename}_KS.csv", "a", newline = "") as f:
-				csv.writer(f).writerow(stats.ks_2samp(cum_Hz_list[0], cum_Hz_list[i]))
-			with open(f"./tmp/firingrate/{filename}_MWU.csv", "a", newline = "") as f:
-				csv.writer(f).writerow(stats.mannwhitneyu(Hz_list[0], Hz_list[i], alternative='two-sided'))
+
 
 
 
