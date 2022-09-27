@@ -106,7 +106,7 @@ def FFT(id, projection = "111"):
 	delta_index = np.where((1 <= freq) & (freq <= 3))[0]
 	theta_index = np.where((3 <= freq) & (freq <= 14))[0]
 	beta_index = np.where((14 <= freq) & (freq <= 30))[0]
-	gamma_index = np.where(30 <= freq) & (freq <= 100)[0]
+	gamma_index = np.where((30 <= freq) & (freq <= 100))[0]
 
 
 	delta_amp = sum(Amp[np.min(delta_index) : np.max(delta_index) + 1])
