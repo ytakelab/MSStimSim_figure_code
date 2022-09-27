@@ -7,6 +7,7 @@ def FFT():
 	from scipy import signal
 	import scipy.stats as stats
 	import csv
+	from statsmodels.sandbox.stats.multicomp import multipletests
 
 	delta_amp_list = [[] for i in range(8)]
 	theta_amp_list = [[] for i in range(8)]
@@ -95,7 +96,7 @@ def FFT():
 	
 	
 	
-	# t-test
+	# t-test and bonferroni
 	p_value_delta = []
 	p_value_theta = []
 	p_value_beta = []
@@ -104,20 +105,29 @@ def FFT():
 	def t_test(p_value_list, F_amp_list):
 		for i in range(1, 8):
 			p_value_list.append(stats.ttest_ind(F_amp_list[0], F_amp_list[i])[1])
-			
+	
+	def bonferroni(p_value_list):
+		result = multipletests(p_value_list, method = "bonferroni")
+		return result[1]  # this is np.array consisted of p-value(after bonferroni)
+		
 	t_test(p_value_delta, delta_amp_list)
 	t_test(p_value_theta, theta_amp_list)
 	t_test(p_value_beta, beta_amp_list)
 	t_test(p_value_gamma, gamma_amp_list)
-
+	
+	p_delta_bon = bonferroni(p_value_delta)    # p-value of after bonferroni test (delta) 
+	p_theta_bon = bonferroni(p_value_theta)
+	p_beta_bon = bonferroni(p_value_beta)
+	p_gamma_bon = bonferroni(p_value_gamma)
+	
 	with open(f"./tmp/FFT/delta_ttest.csv", "w", newline = "") as f:
-		csv.writer(f).writerow(p_value_delta)
+		csv.writer(f).writerow(p_delta_bon)
 	with open(f"./tmp/FFT/theta_ttest.csv", "w", newline = "") as f:
-		csv.writer(f).writerow(p_value_theta)
+		csv.writer(f).writerow(p_theta_bon)
 	with open(f"./tmp/FFT/beta_ttest.csv", "w", newline = "") as f:
-		csv.writer(f).writerow(p_value_beta)
+		csv.writer(f).writerow(p_beta_bon)
 	with open(f"./tmp/FFT/gamma_ttest.csv", "w", newline = "") as f:
-		csv.writer(f).writerow(p_value_gamma)
+		csv.writer(f).writerow(p_gamma_bon)
 
 
 	
@@ -136,10 +146,10 @@ def FFT():
 		
 		return mark
 	
-	mark_d = prepare_mark(p_value_delta)
-	mark_t = prepare_mark(p_value_theta)
-	mark_b = prepare_mark(p_value_beta)
-	mark_g = prepare_mark(p_value_gamma)
+	mark_d = prepare_mark(p_delta_bon)
+	mark_t = prepare_mark(p_theta_bon)
+	mark_b = prepare_mark(p_beta_bon)
+	mark_g = prepare_mark(p_gamma_bon)
 
 
 
