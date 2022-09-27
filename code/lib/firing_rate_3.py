@@ -118,7 +118,7 @@ def FR():
 		mark_mwu = [""]
 		# Kolmogorov-Smirnov Test(Cumulative Curve) , and  Mann-Whitney U Test (Box graph) 
 		for i in range(1, 8):
-			ks_value = stats.ks_2samp(cum_Hz_list[0], cum_Hz_list[i])
+			ks_value = stats.ks_2samp(Hz_list[0], Hz_list[i])
 			mwu_value = stats.mannwhitneyu(Hz_list[0], Hz_list[i], alternative='two-sided')
 			
 			with open(f"./tmp/firingrate/{filename}_KS.csv", "a", newline = "") as f:
