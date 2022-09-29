@@ -215,9 +215,9 @@ def CosSim():
 		mark = []
 		for p in p_value_list:
 			if p <= 0.001:
-				mark.append("***")
+				mark.append("*\n*\n*")
 			elif p <= 0.01:
-				mark.append("**")
+				mark.append("*\n*")
 			elif p <= 0.05:
 				mark.append("*")
 			else:
@@ -233,8 +233,11 @@ def CosSim():
 
 	# depict bar graph
 	def depict_bar(mean, std, filename, mark):
+		fig, ax = plt.subplots()
 		x = np.arange(8)
-		label = np.array(["Glu   +\nGABA  +\nACh   +", "+\n-\n+", "+\n+\n-", "+\n-\n-", "-\n+\n+", "-\n-\n+", "-\n+\n-", "-\n-\n-"])
+		label = np.array(["+\n+\n+", "+\n-\n+", "+\n+\n-", "+\n-\n-", "-\n+\n+", "-\n-\n+", "-\n+\n-", "-\n-\n-"])
+		ax.text(-0.1, -0.02, "Glu\nGABA\nACh", verticalalignment='top', transform=ax.transAxes)
+		
 		y = np.array([mean[i] for i in range(8)])
 		e = np.array([std[i] for i in range(8)])
 		plt.bar(x, y, 
@@ -243,12 +246,14 @@ def CosSim():
 		        error_kw = error_bar_set,
 		        align = "center" )
 		
-		loc_x = 1
-		loc_y = max(y) + max(e)
+		loc_x = 0.95    # location of * mark
+		loc_y = (max(y) + max(e)) * 1.025    # location of * mark
 		for m in mark:
-			plt.text(loc_x, loc_y, m, size = "xx-large")
+			plt.text(loc_x, loc_y, m)
 			loc_x += 1
 		
+		y_height = (max(y) + max(e)) * 1.2   # y_axis limit
+		plt.ylim(0, y_height)
 		
 		plt.title(f"Cosine similarity({filename})  n = {loop//8}  (mean±SD)", size = 10, y = 1.0)
 		plt.ylabel("mean of cosine similarity")

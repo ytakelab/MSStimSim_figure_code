@@ -121,7 +121,7 @@ def FFT(id, projection = "111"):
 	plt.bar(x, y, tick_label = label, align = "center" )
 
 
-	plt.title(f"Power Spectrum (GABA, Glu, ACh) = {projection}", size = 10, y = 1.0)
+	plt.title(f"Power Spectrum (Glu, GABA, ACh) = {projection}", size = 10, y = 1.0)
 	plt.ylabel("Amplitude (a.u)", size = 25)
 	plt.savefig(f"./tmp/FFT/HPC_FFT{id}.png", facecolor = "azure", edgecolor = "coral")
 	#plt.show()

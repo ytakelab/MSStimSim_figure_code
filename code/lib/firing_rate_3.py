@@ -168,12 +168,14 @@ def FR():
 		
 		
 		# depict Cumulative Curve
+		fig, ax = plt.subplots()
 		for c, pattern, mark in zip(cum_Hz_list, ["111","101","110","100","011","001","010","000"], mark_ks):
 			plt.plot(c, label = f"{pattern}  {mark}")
 		plt.xlabel("Firing rate(Hz)")
 		plt.ylabel("cumsum_count")
 		plt.title(f"Firing rate Cumulative Curve  ({filename}) n = {loop//8}")
 		plt.legend()
+		ax.text(0, 0.5, f"(Glu, GABA, ACh)", verticalalignment='top', transform=ax.transAxes)
 		#plt.show()
 		plt.savefig(f"./tmp/firingrate/{filename}_CC.png", facecolor = "azure", edgecolor = "coral")
 		
@@ -182,12 +184,12 @@ def FR():
 		fig, ax = plt.subplots()
 		ax.boxplot((Hz_list[0],Hz_list[1],Hz_list[2],Hz_list[3],Hz_list[4],Hz_list[5],Hz_list[6],Hz_list[7]), sym = "")
 		
-		loc_x = 0.05
-		for i in range(8):
-			ax.text(loc_x, 0.99, f"{mark_mwu[i]}", verticalalignment='top', transform=ax.transAxes)
-			loc_x += 0.13
+		loc_x_list = [0.075, 0.183, 0.305, 0.43, 0.555, 0.68, 0.805, 0.93]    # location of each * mark
+		for m, loc_x in zip(mark_mwu, loc_x_list):
+			ax.text(loc_x, 0.99, m, verticalalignment='top', transform=ax.transAxes)
 		
-		ax.set_xticklabels(["Glu   +\nGABA  +\nACh   +", "+\n-\n+", "+\n+\n-", "+\n-\n-", "-\n+\n+", "-\n-\n+", "-\n+\n-", "-\n-\n-"])
+		ax.set_xticklabels(["+\n+\n+", "+\n-\n+", "+\n+\n-", "+\n-\n-", "-\n+\n+", "-\n-\n+", "-\n+\n-", "-\n-\n-"])
+		ax.text(-0.1, -0.02, "Glu\nGABA\nACh", verticalalignment='top', transform=ax.transAxes)
 		plt.ylabel("firing rate(Hz)")
 		plt.title(f"Firing rate BoxPlot ({filename}) n = {loop//8}")
 		#plt.show()
