@@ -106,7 +106,7 @@ def FFT(id, projection = "111"):
 	delta_index = np.where((1 <= freq) & (freq <= 3))[0]
 	theta_index = np.where((3 <= freq) & (freq <= 14))[0]
 	beta_index = np.where((14 <= freq) & (freq <= 30))[0]
-	gamma_index = np.where(30 <= freq) & (freq <= 100)[0]
+	gamma_index = np.where((30 <= freq) & (freq <= 100))[0]
 
 
 	delta_amp = sum(Amp[np.min(delta_index) : np.max(delta_index) + 1])
@@ -121,7 +121,7 @@ def FFT(id, projection = "111"):
 	plt.bar(x, y, tick_label = label, align = "center" )
 
 
-	plt.title(f"Power Spectrum (GABA, Glu, ACh) = {projection}", size = 10, y = 1.0)
+	plt.title(f"Power Spectrum (Glu, GABA, ACh) = {projection}", size = 10, y = 1.0)
 	plt.ylabel("Amplitude (a.u)", size = 25)
 	plt.savefig(f"./tmp/FFT/HPC_FFT{id}.png", facecolor = "azure", edgecolor = "coral")
 	#plt.show()

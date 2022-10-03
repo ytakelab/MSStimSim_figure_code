@@ -7,6 +7,7 @@ def FFT():
 	from scipy import signal
 	import scipy.stats as stats
 	import csv
+	from statsmodels.sandbox.stats.multicomp import multipletests
 
 	delta_amp_list = [[] for i in range(8)]
 	theta_amp_list = [[] for i in range(8)]
@@ -61,7 +62,7 @@ def FFT():
 		delta_index = np.where((1 <= freq) & (freq <= 3))[0]
 		theta_index = np.where((3 <= freq) & (freq <= 14))[0]
 		beta_index = np.where((14 <= freq) & (freq <= 30))[0]
-		gamma_index = np.where(30 <= freq) & (freq <= 100)[0]
+		gamma_index = np.where((30 <= freq) & (freq <= 100))[0]
 
 		delta_amp = sum(Amp[np.min(delta_index) : np.max(delta_index) + 1])
 		theta_amp = sum(Amp[np.min(theta_index) : np.max(theta_index) + 1])
@@ -95,7 +96,7 @@ def FFT():
 	
 	
 	
-	# t-test
+	# t-test and bonferroni
 	p_value_delta = []
 	p_value_theta = []
 	p_value_beta = []
@@ -104,20 +105,29 @@ def FFT():
 	def t_test(p_value_list, F_amp_list):
 		for i in range(1, 8):
 			p_value_list.append(stats.ttest_ind(F_amp_list[0], F_amp_list[i])[1])
-			
+	
+	def bonferroni(p_value_list):
+		result = multipletests(p_value_list, method = "bonferroni")
+		return result[1]  # this is np.array consisted of p-value(after bonferroni)
+		
 	t_test(p_value_delta, delta_amp_list)
 	t_test(p_value_theta, theta_amp_list)
 	t_test(p_value_beta, beta_amp_list)
 	t_test(p_value_gamma, gamma_amp_list)
-
+	
+	p_delta_bon = bonferroni(p_value_delta)    # p-value of after bonferroni test (delta) 
+	p_theta_bon = bonferroni(p_value_theta)
+	p_beta_bon = bonferroni(p_value_beta)
+	p_gamma_bon = bonferroni(p_value_gamma)
+	
 	with open(f"./tmp/FFT/delta_ttest.csv", "w", newline = "") as f:
-		csv.writer(f).writerow(p_value_delta)
+		csv.writer(f).writerow(p_delta_bon)
 	with open(f"./tmp/FFT/theta_ttest.csv", "w", newline = "") as f:
-		csv.writer(f).writerow(p_value_theta)
+		csv.writer(f).writerow(p_theta_bon)
 	with open(f"./tmp/FFT/beta_ttest.csv", "w", newline = "") as f:
-		csv.writer(f).writerow(p_value_beta)
+		csv.writer(f).writerow(p_beta_bon)
 	with open(f"./tmp/FFT/gamma_ttest.csv", "w", newline = "") as f:
-		csv.writer(f).writerow(p_value_gamma)
+		csv.writer(f).writerow(p_gamma_bon)
 
 
 	
@@ -126,9 +136,9 @@ def FFT():
 		mark = []
 		for p in p_value_list:
 			if p <= 0.001:
-				mark.append("***")
+				mark.append("*\n*\n*")
 			elif p <= 0.01:
-				mark.append("**")
+				mark.append("*\n*")
 			elif p <= 0.05:
 				mark.append("*")
 			else:
@@ -136,18 +146,21 @@ def FFT():
 		
 		return mark
 	
-	mark_d = prepare_mark(p_value_delta)
-	mark_t = prepare_mark(p_value_theta)
-	mark_b = prepare_mark(p_value_beta)
-	mark_g = prepare_mark(p_value_gamma)
+	mark_d = prepare_mark(p_delta_bon)
+	mark_t = prepare_mark(p_theta_bon)
+	mark_b = prepare_mark(p_beta_bon)
+	mark_g = prepare_mark(p_gamma_bon)
 
 
 
 
 	# depict bar graph
 	def depict_bar(mean, std, filename, mark):
+		fig, ax = plt.subplots()
 		x = np.arange(8)
-		label = np.array(["Glu   +\nGABA  +\nACh   +", "+\n-\n+", "+\n+\n-", "+\n-\n-", "-\n+\n+", "-\n-\n+", "-\n+\n-", "-\n-\n-"])
+		label = np.array(["+\n+\n+", "+\n-\n+", "+\n+\n-", "+\n-\n-", "-\n+\n+", "-\n-\n+", "-\n+\n-", "-\n-\n-"])
+		ax.text(-0.1, -0.02, "Glu\nGABA\nACh", verticalalignment='top', transform=ax.transAxes)
+		
 		y = np.array([mean[i] for i in range(8)])
 		e = np.array([std[i] for i in range(8)])
 		plt.bar(x, y, 
@@ -157,11 +170,14 @@ def FFT():
 		        align = "center" )
 		
 		
-		loc_x = 1
-		loc_y = max(y) + max(e)
+		loc_x = 0.95   # location of * mark
+		loc_y = (max(y) + max(e)) * 1.025   # location of * mark
 		for m in mark:
-			plt.text(loc_x, loc_y, m, size = "xx-large")
+			plt.text(loc_x, loc_y, m)
 			loc_x += 1
+		
+		y_height = (max(y) + max(e)) * 1.2   # y_axis limit
+		plt.ylim(0, y_height)
 		
 		plt.title(f"Power Spectrum {filename}  n = {loop//8}  (mean±SD)", size = 10, y = 1.0)
 		plt.ylabel("Amplitude (a.u)", size = 10)

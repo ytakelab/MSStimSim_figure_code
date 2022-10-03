@@ -8,6 +8,7 @@ def FR():
 	from collections import Counter
 	from scipy import stats
 	import csv
+	from statsmodels.sandbox.stats.multicomp import multipletests
 	
 	firing_id_HPC_PYR = [[] for i in range(8)]
 	firing_id_HPC_BAS = [[] for i in range(8)]
@@ -114,20 +115,34 @@ def FR():
 		
 		
 		
-		mark_ks = [""]
-		mark_mwu = [""]
 		# Kolmogorov-Smirnov Test(Cumulative Curve) , and  Mann-Whitney U Test (Box graph) 
+		p_value_ks = []
+		p_value_mwu = []
+		
 		for i in range(1, 8):
-			ks_value = stats.ks_2samp(cum_Hz_list[0], cum_Hz_list[i])
+			ks_value = stats.ks_2samp(Hz_list[0], Hz_list[i])
+			p_value_ks.append(ks_value[1])
+			
 			mwu_value = stats.mannwhitneyu(Hz_list[0], Hz_list[i], alternative='two-sided')
-			
-			with open(f"./tmp/firingrate/{filename}_KS.csv", "a", newline = "") as f:
-				csv.writer(f).writerow(ks_value)
-			with open(f"./tmp/firingrate/{filename}_MWU.csv", "a", newline = "") as f:
-				csv.writer(f).writerow(mwu_value)
-			
-			# prepare * mark according to p-value(KS test)
-			p = ks_value[1]
+			p_value_mwu.append(mwu_value[1])
+		
+		# Bonferroni Test
+		def bonferroni(p_value_list):
+			result = multipletests(p_value_list, method = "bonferroni")
+			return result[1]  # this is np.array consisted of p-value(after bonferroni)
+		
+		p_ks_bon = bonferroni(p_value_ks)
+		p_mwu_bon = bonferroni(p_value_mwu)
+		
+		# save p-value
+		with open(f"./tmp/firingrate/{filename}_KS.csv", "a", newline = "") as f:
+			csv.writer(f).writerow(p_ks_bon)
+		with open(f"./tmp/firingrate/{filename}_MWU.csv", "a", newline = "") as f:
+			csv.writer(f).writerow(p_mwu_bon)
+		
+		# prepare * mark according to p-value(KS test)
+		mark_ks = [""]
+		for p in p_ks_bon:
 			if p <= 0.001:
 				mark_ks.append("***")
 			elif p <= 0.01:
@@ -137,8 +152,9 @@ def FR():
 			else:
 				mark_ks.append("") 
 
-			# prepare * mark according to p-value(MW-U test)  
-			p = mwu_value[1]
+		# prepare * mark according to p-value(MW-U test)
+		mark_mwu = [""]
+		for p in p_mwu_bon:
 			if p <= 0.001:
 				mark_mwu.append("***")
 			elif p <= 0.01:
@@ -147,16 +163,19 @@ def FR():
 				mark_mwu.append("*")
 			else:
 				mark_mwu.append("") 
-				
-				
-
+		
+		
+		
+		
 		# depict Cumulative Curve
+		fig, ax = plt.subplots()
 		for c, pattern, mark in zip(cum_Hz_list, ["111","101","110","100","011","001","010","000"], mark_ks):
 			plt.plot(c, label = f"{pattern}  {mark}")
 		plt.xlabel("Firing rate(Hz)")
 		plt.ylabel("cumsum_count")
 		plt.title(f"Firing rate Cumulative Curve  ({filename}) n = {loop//8}")
 		plt.legend()
+		ax.text(0, 0.5, f"(Glu, GABA, ACh)", verticalalignment='top', transform=ax.transAxes)
 		#plt.show()
 		plt.savefig(f"./tmp/firingrate/{filename}_CC.png", facecolor = "azure", edgecolor = "coral")
 		
@@ -165,12 +184,12 @@ def FR():
 		fig, ax = plt.subplots()
 		ax.boxplot((Hz_list[0],Hz_list[1],Hz_list[2],Hz_list[3],Hz_list[4],Hz_list[5],Hz_list[6],Hz_list[7]), sym = "")
 		
-		loc_x = 0.05
-		for i in range(8):
-			ax.text(loc_x, 0.99, f"{mark_mwu[i]}", verticalalignment='top', transform=ax.transAxes)
-			loc_x += 0.13
+		loc_x_list = [0.075, 0.183, 0.305, 0.43, 0.555, 0.68, 0.805, 0.93]    # location of each * mark
+		for m, loc_x in zip(mark_mwu, loc_x_list):
+			ax.text(loc_x, 0.99, m, verticalalignment='top', transform=ax.transAxes)
 		
-		ax.set_xticklabels(["Glu   +\nGABA  +\nACh   +", "+\n-\n+", "+\n+\n-", "+\n-\n-", "-\n+\n+", "-\n-\n+", "-\n+\n-", "-\n-\n-"])
+		ax.set_xticklabels(["+\n+\n+", "+\n-\n+", "+\n+\n-", "+\n-\n-", "-\n+\n+", "-\n-\n+", "-\n+\n-", "-\n-\n-"])
+		ax.text(-0.1, -0.02, "Glu\nGABA\nACh", verticalalignment='top', transform=ax.transAxes)
 		plt.ylabel("firing rate(Hz)")
 		plt.title(f"Firing rate BoxPlot ({filename}) n = {loop//8}")
 		#plt.show()

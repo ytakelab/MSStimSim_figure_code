@@ -10,6 +10,7 @@ def CosSim():
 	from sklearn.metrics.pairwise import cosine_similarity 
 	import scipy.stats as stats
 	import csv
+	from statsmodels.sandbox.stats.multicomp import multipletests
 
 	hpc_pyr = 800
 	hpc_bas = 200
@@ -180,7 +181,7 @@ def CosSim():
 	error_bar_set = dict(lw = 1, capthick = 1, capsize = 20)
 	
 
-	# t-test
+	# t-test and bonfferoni
 	p_value_HPC_MS = []
 	p_value_HPC_LS = []
 	p_value_MS_LS = []
@@ -188,17 +189,25 @@ def CosSim():
 	def t_test(p_value_list, cos_sim_list):
 		for i in range(1, 8):
 			p_value_list.append(stats.ttest_ind(cos_sim_list[0], cos_sim_list[i])[1])
+	
+	def bonferroni(p_value_list):
+		result = multipletests(p_value_list, method = "bonferroni")
+		return result[1]  # this is np.array consisted of p-value(after bonferroni)
 
 	t_test(p_value_HPC_MS, cos_sim_HPC_MS)
 	t_test(p_value_HPC_LS, cos_sim_HPC_LS)
 	t_test(p_value_MS_LS, cos_sim_MS_LS)
+	
+	p_HPC_MS_bon = bonferroni(p_value_HPC_MS)    # p-value of after bonferroni test (HPC_MS) 
+	p_HPC_LS_bon = bonferroni(p_value_HPC_LS)
+	p_MS_LS_bon = bonferroni(p_value_MS_LS)
 
 	with open(f"./tmp/cos_sim/HPC_MS_ttest.csv", "w", newline = "") as f:
-		csv.writer(f).writerow(p_value_HPC_MS)
+		csv.writer(f).writerow(p_HPC_MS_bon)
 	with open(f"./tmp/cos_sim/HPC_LS_ttest.csv", "w", newline = "") as f:
-		csv.writer(f).writerow(p_value_HPC_LS)
+		csv.writer(f).writerow(p_HPC_LS_bon)
 	with open(f"./tmp/cos_sim/MS_LS_ttest.csv", "w", newline = "") as f:
-		csv.writer(f).writerow(p_value_MS_LS)
+		csv.writer(f).writerow(p_MS_LS_bon)
 
 
 	# prepare * mark according to p-value
@@ -206,9 +215,9 @@ def CosSim():
 		mark = []
 		for p in p_value_list:
 			if p <= 0.001:
-				mark.append("***")
+				mark.append("*\n*\n*")
 			elif p <= 0.01:
-				mark.append("**")
+				mark.append("*\n*")
 			elif p <= 0.05:
 				mark.append("*")
 			else:
@@ -216,16 +225,19 @@ def CosSim():
 		
 		return mark
 	
-	mark_hm = prepare_mark(p_value_HPC_MS)
-	mark_hl = prepare_mark(p_value_HPC_LS)
-	mark_ml = prepare_mark(p_value_MS_LS)
+	mark_hm = prepare_mark(p_HPC_MS_bon)
+	mark_hl = prepare_mark(p_HPC_LS_bon)
+	mark_ml = prepare_mark(p_MS_LS_bon)
 
 
 
 	# depict bar graph
 	def depict_bar(mean, std, filename, mark):
+		fig, ax = plt.subplots()
 		x = np.arange(8)
-		label = np.array(["Glu   +\nGABA  +\nACh   +", "+\n-\n+", "+\n+\n-", "+\n-\n-", "-\n+\n+", "-\n-\n+", "-\n+\n-", "-\n-\n-"])
+		label = np.array(["+\n+\n+", "+\n-\n+", "+\n+\n-", "+\n-\n-", "-\n+\n+", "-\n-\n+", "-\n+\n-", "-\n-\n-"])
+		ax.text(-0.1, -0.02, "Glu\nGABA\nACh", verticalalignment='top', transform=ax.transAxes)
+		
 		y = np.array([mean[i] for i in range(8)])
 		e = np.array([std[i] for i in range(8)])
 		plt.bar(x, y, 
@@ -234,12 +246,14 @@ def CosSim():
 		        error_kw = error_bar_set,
 		        align = "center" )
 		
-		loc_x = 1
-		loc_y = max(y) + max(e)
+		loc_x = 0.95    # location of * mark
+		loc_y = (max(y) + max(e)) * 1.025    # location of * mark
 		for m in mark:
-			plt.text(loc_x, loc_y, m, size = "xx-large")
+			plt.text(loc_x, loc_y, m)
 			loc_x += 1
 		
+		y_height = (max(y) + max(e)) * 1.2   # y_axis limit
+		plt.ylim(0, y_height)
 		
 		plt.title(f"Cosine similarity({filename})  n = {loop//8}  (mean±SD)", size = 10, y = 1.0)
 		plt.ylabel("mean of cosine similarity")
