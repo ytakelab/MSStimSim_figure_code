@@ -286,7 +286,7 @@ def CosSim_TimeDif():
 	ls_gaba = 30
 	
 	
-	sim_id = 1
+	sim_id = 1    # only one loop simulation with Glu, GABA, ACh = (1, 1, 1)
 
 	spike_HPC = np.loadtxt("./tmp/spike/" + f"spike_HPC{sim_id}.csv", delimiter = ",")
 	HPC_time = spike_HPC[0]
@@ -339,10 +339,10 @@ def CosSim_TimeDif():
 	pattern_areaB = [("MS", 105, MS_time, MS_id), ("LS", 30, LS_time, LS_id), ("LS", 30, LS_time, LS_id)]
 
 
-	tstart = 200    # ms
-	tstop = 1200    # ms
+	tstart = 1000   # ms    # from this time, caluculate values of cosine_simularity
+	tstop = 9000    # ms
 
-	segment = 100   # ms
+	segment = 10   # ms
 
 
 	#area_A = "HPC_PYR"
@@ -375,7 +375,11 @@ def CosSim_TimeDif():
 			for seg_time in range(tstart, tstop, segment):
 
 				index_in_seg = np.where((seg_time <= area_time) & (area_time < seg_time + segment))[0]
-				id_in_seg = area_id[min(index_in_seg) : max(index_in_seg) + 1]
+				
+				if len(index_in_seg) == 0:
+					id_in_seg = np.array([])
+				else:
+					id_in_seg = area_id[min(index_in_seg) : max(index_in_seg) + 1]
 
 				for cell_id in range(ncells):
 					spike_count_array[row][cell_id] = np.count_nonzero(id_in_seg == cell_id)
