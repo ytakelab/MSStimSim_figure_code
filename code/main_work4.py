@@ -60,7 +60,7 @@ def main_go():
         open_stim = h.NetStim(0.5)
         open_stim.start = 200
         open_stim.interval = 50
-        open_stim.number = (tstop - open_stim.start) / open_stim.interval 
+        open_stim.number = (tstop - open_stim.start) // open_stim.interval 
 
 
         # seed setting
