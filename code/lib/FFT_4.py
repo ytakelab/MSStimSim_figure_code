@@ -69,14 +69,12 @@ def FFT():
 		beta_amp = sum(Amp[np.min(beta_index) : np.max(beta_index) + 1])
 		gamma_amp = sum(Amp[np.min(gamma_index) : np.max(gamma_index) + 1])
 		
-		# save each frequnency Amplitude in each projection pattern
-		delta_amp_list[(id - 1) % 8].append(delta_amp)
-		theta_amp_list[(id - 1) % 8].append(theta_amp)
-		beta_amp_list[(id - 1) % 8].append(beta_amp)
-		gamma_amp_list[(id - 1) % 8].append(gamma_amp)
-
-
-
+		# save each frequnency Amplitude in each activation(stimulation) pattern  (Fig4) Because baseline is (-,-,-), reverse elements in amp_list
+		delta_amp_list[7 - (id - 1) % 8].append(delta_amp)
+		theta_amp_list[7 - (id - 1) % 8].append(theta_amp)
+		beta_amp_list[7 - (id - 1) % 8].append(beta_amp)
+		gamma_amp_list[7 - (id - 1) % 8].append(gamma_amp)
+		
 
 
 
@@ -94,7 +92,7 @@ def FFT():
 	
 	error_bar_set = dict(lw = 1, capthick = 1, capsize = 20)
 	
-	
+
 	
 	# t-test and bonferroni
 	p_value_delta = []
@@ -158,7 +156,7 @@ def FFT():
 	def depict_bar(mean, std, filename, mark):
 		fig, ax = plt.subplots()
 		x = np.arange(8)
-		label = np.array(["+\n+\n+", "+\n-\n+", "+\n+\n-", "+\n-\n-", "-\n+\n+", "-\n-\n+", "-\n+\n-", "-\n-\n-"])
+		label = np.array(["-\n-\n-", "-\n+\n-", "-\n-\n+", "-\n+\n+", "+\n-\n-", "+\n+\n-", "+\n-\n+", "+\n+\n+"])
 		ax.text(-0.1, -0.02, "Glu\nGABA\nACh", verticalalignment='top', transform=ax.transAxes)
 		
 		y = np.array([mean[i] for i in range(8)])
@@ -190,3 +188,5 @@ def FFT():
 	depict_bar(theta_mean, theta_std, "theta", mark_t)
 	depict_bar(beta_mean, beta_std, "beta", mark_b)
 	depict_bar(gamma_mean, gamma_std, "gamma", mark_g)
+
+

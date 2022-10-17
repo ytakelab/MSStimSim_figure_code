@@ -62,21 +62,21 @@ def FR():
 		spike_LS_GABA = spike_LS[:, (spike_LS[1] <= ls_gaba - 1) & (tstart <= spike_LS[0])]
 		LS_GABA_id = spike_LS_GABA[1]
 
-		# save spike_id in list of each projection pattern
+		# save spike_id in list of each activation(stimulation) pattern
 		for i in HPC_PYR_id:
-			firing_id_HPC_PYR[(sim_id - 1) % 8].append(i)
+			firing_id_HPC_PYR[7 - (sim_id - 1) % 8].append(i)
 		for i in HPC_BAS_id:
-			firing_id_HPC_BAS[(sim_id - 1) % 8].append(i)
+			firing_id_HPC_BAS[7 - (sim_id - 1) % 8].append(i)
 		for i in HPC_OLM_id:
-			firing_id_HPC_OLM[(sim_id - 1) % 8].append(i)
+			firing_id_HPC_OLM[7 - (sim_id - 1) % 8].append(i)
 		for i in MS_GABA_id:
-			firing_id_MS_GABA[(sim_id - 1) % 8].append(i)
+			firing_id_MS_GABA[7 -(sim_id - 1) % 8].append(i)
 		for i in MS_Glu_id:
-			firing_id_MS_Glu[(sim_id - 1) % 8].append(i)
+			firing_id_MS_Glu[7 - (sim_id - 1) % 8].append(i)
 		for i in MS_ACh_id:
-			firing_id_MS_ACh[(sim_id - 1) % 8].append(i)
+			firing_id_MS_ACh[7 - (sim_id - 1) % 8].append(i)
 		for i in LS_GABA_id:
-			firing_id_LS_GABA[(sim_id - 1) % 8].append(i)
+			firing_id_LS_GABA[7 - (sim_id - 1) % 8].append(i)
 		
 
 	def cumsum(nums):    
@@ -91,11 +91,11 @@ def FR():
 
 
 	def CC_Box(spike_id, filename):
-		Hz_list = []     # Hz in each projection pattern
-		cum_Hz_list = [] # cumsum count of Hz (in each projection pattern) 
+		Hz_list = []     # Hz in each activation(stimulation) pattern
+		cum_Hz_list = [] # cumsum count of Hz (in each activation(stimulation) pattern) 
 		
 		for i in range(8):
-			Hz = np.array([]) # Hz in the projection pattern
+			Hz = np.array([]) # Hz in the activation(stimulation) pattern
 			spike_count_dict = Counter(spike_id[i])
 			for id_count in spike_count_dict.values():
 			    hz = (id_count/(loop//8)) / during  # divide id_count by (loop//8) means average
@@ -169,7 +169,7 @@ def FR():
 		
 		# depict Cumulative Curve
 		fig, ax = plt.subplots()
-		for c, pattern, mark in zip(cum_Hz_list, ["111","101","110","100","011","001","010","000"], mark_ks):
+		for c, pattern, mark in zip(cum_Hz_list, ["000","010","001","011","100","110","101","111"], mark_ks):
 			plt.plot(c, label = f"{pattern}  {mark}")
 		plt.xlabel("Firing rate(Hz)")
 		plt.ylabel("cumsum_count")
@@ -187,7 +187,7 @@ def FR():
 		for m, loc_x in zip(mark_mwu, loc_x_list):
 			ax.text(loc_x, 0.99, m, verticalalignment='top', transform=ax.transAxes)
 		
-		ax.set_xticklabels(["+\n+\n+", "+\n-\n+", "+\n+\n-", "+\n-\n-", "-\n+\n+", "-\n-\n+", "-\n+\n-", "-\n-\n-"])
+		ax.set_xticklabels(["-\n-\n-", "-\n+\n-", "-\n-\n+", "-\n+\n+", "+\n-\n-", "+\n+\n-", "+\n-\n+", "+\n+\n+"])
 		ax.text(-0.1, -0.02, "Glu\nGABA\nACh", verticalalignment='top', transform=ax.transAxes)
 		plt.ylabel("firing rate(Hz)")
 		plt.title(f"Firing rate BoxPlot ({filename}) n = {loop//8}")
