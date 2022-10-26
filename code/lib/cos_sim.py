@@ -167,7 +167,7 @@ def CosSim(id, projection = "111"):
 		t = range(tstart, tstop, segment)
 		plt.plot(t, cos_sim_list)
 		plt.xlabel("time (ms)")
-		plt.title(f"Cosine Similarity  {area_A} - {area_B} (Glu, GABA, ACh) = {projection}")
+		plt.title(f"Cosine Similarity  {area_A} - {area_B}")
 		#plt.show()
 		plt.savefig(f"./tmp/cos_sim/{area_A}-{area_B}{sim_id}.png", facecolor = "azure", edgecolor = "coral")
 		plt.close()
