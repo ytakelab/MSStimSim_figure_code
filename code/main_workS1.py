@@ -944,7 +944,7 @@ def main_go():
 
 
         ax[0].set_title("Raster", x = -0.1, y = 0.4, size = 25)
-        ax[1].set_title("Histogram",  x = -0.1, y = 0.4, size = 10)
+        ax[1].set_title("count",  x = -0.1, y = 0.4, size = 10)
         ax[2].set_title("LFP\n(mV)",  x = -0.1, y = 0.4, size = 25) 
 
         plt.suptitle("HPC activity", size = 25, y = 0.955)
@@ -1054,7 +1054,7 @@ def main_go():
 
 
         ax[0].set_title("Raster", x = -0.1, y = 0.4, size = 25)
-        ax[1].set_title("Histogram",  x = -0.1, y = 0.4, size = 10)
+        ax[1].set_title("count",  x = -0.1, y = 0.4, size = 10)
 
         plt.suptitle("MS activity", size = 25, y = 0.955)
         ax[1].legend()
@@ -1139,7 +1139,7 @@ def main_go():
 
 
         ax[0].set_title("Raster", x = -0.1, y = 0.4, size = 25)
-        ax[1].set_title("Histogram",  x = -0.1, y = 0.4, size = 15)
+        ax[1].set_title("count",  x = -0.1, y = 0.4, size = 15)
 
         plt.suptitle("LS activity", size = 25, y = 0.955)
         plt.xlabel("Time (ms)", size = 25)
