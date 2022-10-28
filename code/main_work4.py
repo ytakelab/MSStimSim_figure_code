@@ -60,7 +60,7 @@ def main_go():
         open_stim = h.NetStim(0.5)
         open_stim.start = 200
         open_stim.interval = 50
-        open_stim.number = (tstop - open_stim.start) // open_stim.interval 
+        open_stim.number = (tstop - open_stim.start) // open_stim.interval
 
 
         # seed setting
@@ -241,6 +241,9 @@ def main_go():
             for j in cell_num:
                 mag1 = choice(boot)
                 nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, ms_ach[j].isyn_GABA ,10 , 2 , 1.0e-5 * mag1 , sec = ms_gaba[i].soma))
+                if MS_GABA_Stim:
+                    nclist.append(h.NetCon(open_stim, ms_ach[j].isyn_GABA ,0 , 2 , 1.0e-5 * mag1))
+                
 
 
         # connections from GABA to Glu
@@ -249,6 +252,9 @@ def main_go():
             for j in cell_num:
                 mag1 = choice(boot)
                 nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, ms_glu[j].isyn_GABA ,10 , 2 , 1.0e-5 * mag1 , sec = ms_gaba[i].soma))
+                if MS_GABA_Stim:
+                    nclist.append(h.NetCon(open_stim, ms_glu[j].isyn_GABA ,0 , 2 , 1.0e-5 * mag1))
+               
 
         # connections from Ach to GABA
         for i in range(ncells_ms_ach):
@@ -256,8 +262,11 @@ def main_go():
             for j in cell_num:
                 mag1, mag2 = choice(boot), choice(boot)
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, ms_gaba[j].esyn_Nicotine ,10 , 2 , 23.8e-6 * mag1 , sec = ms_ach[i].soma))
-                nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, ms_gaba[j].esyn_Muscarine ,10 , 2 , 6.71e-6 * mag2 , sec = ms_ach[i].soma)) 
- 
+                nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, ms_gaba[j].esyn_Muscarine ,10 , 2 , 6.71e-6 * mag2 , sec = ms_ach[i].soma))
+                if MS_ACh_Stim:                 
+                    nclist.append(h.NetCon(open_stim, ms_gaba[j].esyn_Nicotine ,0 , 2 , 23.8e-6 * mag1))
+                    nclist.append(h.NetCon(open_stim, ms_gaba[j].esyn_Muscarine ,0 , 2 , 6.71e-6 * mag2))
+
 
         # connections from Ach to Glu
         for i in range(ncells_ms_ach):
@@ -265,7 +274,11 @@ def main_go():
             for j in cell_num:
                 mag1, mag2 = choice(boot), choice(boot)
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, ms_glu[j].esyn_Nicotine ,10 , 2 , 23.8e-6 * mag1 , sec = ms_ach[i].soma))
-                nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, ms_glu[j].esyn_Muscarine ,10 , 2 , 6.71e-6 * mag2 , sec = ms_ach[i].soma)) 
+                nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, ms_glu[j].esyn_Muscarine ,10 , 2 , 6.71e-6 * mag2 , sec = ms_ach[i].soma))
+                if MS_ACh_Stim:
+                    nclist.append(h.NetCon(open_stim, ms_glu[j].esyn_Nicotine ,0 , 2 , 23.8e-6 * mag1))
+                    nclist.append(h.NetCon(open_stim, ms_glu[j].esyn_Muscarine ,0 , 2 , 6.71e-6 * mag2))
+                 
 
 
         # connections from Glu to GABA
@@ -275,6 +288,10 @@ def main_go():
                 mag1, mag2 = choice(boot), choice(boot)
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, ms_gaba[j].esyn_NMDA ,10 , 2 , 2.0e-5 * mag1 , sec = ms_glu[i].soma))
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, ms_gaba[j].esyn_AMPA ,10 , 2 , 2.0e-5 * mag2 , sec = ms_glu[i].soma))
+                if MS_Glu_Stim:
+                    nclist.append(h.NetCon(open_stim, ms_gaba[j].esyn_NMDA ,0 , 2 , 2.0e-5 * mag1))
+                    nclist.append(h.NetCon(open_stim, ms_gaba[j].esyn_AMPA ,0 , 2 , 2.0e-5 * mag2))
+                
 
         # connections from Glu to Ach
         for i in range(ncells_ms_glu):
@@ -283,6 +300,9 @@ def main_go():
                 mag1, mag2 = choice(boot), choice(boot)
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, ms_ach[j].esyn_NMDA ,10 , 2 , 2.0e-5 * mag1 , sec = ms_glu[i].soma))
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, ms_ach[j].esyn_AMPA ,10 , 2 , 2.0e-3 * mag2 , sec = ms_glu[i].soma))
+                if MS_Glu_Stim:
+                    nclist.append(h.NetCon(open_stim, ms_ach[j].esyn_NMDA ,0 , 2 , 2.0e-5 * mag1))
+                    nclist.append(h.NetCon(open_stim, ms_ach[j].esyn_AMPA ,0 , 2 , 2.0e-3 * mag2))
 
 
 
@@ -293,6 +313,10 @@ def main_go():
                 mag1, mag2 = choice(boot), choice(boot)
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, olm_neuron[j].esyn_Nicotine ,10 , 2 , 23.8e-5 * mag1 , sec = ms_ach[i].soma))
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, olm_neuron[j].esyn_Muscarine ,10 , 2 , 6.71e-5 * mag2 , sec = ms_ach[i].soma)) 
+                if MS_ACh_Stim:
+                    nclist.append(h.NetCon(open_stim, olm_neuron[j].esyn_Nicotine ,0 , 2 , 23.8e-5 * mag1))
+                    nclist.append(h.NetCon(open_stim, olm_neuron[j].esyn_Muscarine ,0 , 2 , 6.71e-5 * mag2)) 
+                
 
 
         # connections from Ach to BAS
@@ -302,6 +326,10 @@ def main_go():
                 mag1, mag2 = choice(boot), choice(boot)
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, bas_neuron[j].esyn_Nicotine ,10 , 2 , 23.8e-5 * mag1 , sec = ms_ach[i].soma))
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, bas_neuron[j].esyn_Muscarine ,10 , 2 , 6.71e-5 * mag2 , sec = ms_ach[i].soma))  
+                if MS_ACh_Stim:
+                    nclist.append(h.NetCon(open_stim, bas_neuron[j].esyn_Nicotine ,0 , 2 , 23.8e-5 * mag1))
+                    nclist.append(h.NetCon(open_stim, bas_neuron[j].esyn_Muscarine ,0 , 2 , 6.71e-5 * mag2))  
+                    
 
 
         # connections from Ach to PYR
@@ -311,6 +339,10 @@ def main_go():
                 mag1, mag2 = choice(boot), choice(boot)
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, pyr_neuron[j].esyn_Nicotine ,10 , 2 , 23.8e-4 * mag1 , sec = ms_ach[i].soma))
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, pyr_neuron[j].esyn_Muscarine ,10 , 2 , 6.71e-4 * mag2 , sec = ms_ach[i].soma))
+                if MS_ACh_Stim:
+                    nclist.append(h.NetCon(open_stim, pyr_neuron[j].esyn_Nicotine ,0 , 2 , 23.8e-4 * mag1))
+                    nclist.append(h.NetCon(open_stim, pyr_neuron[j].esyn_Muscarine ,0 , 2 , 6.71e-4 * mag2))
+                
 
 
         # connections from GABA to OLM
@@ -319,6 +351,9 @@ def main_go():
             for j in cell_num:
                 mag1 = choice(boot)
                 nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, olm_neuron[j].isyn_GABA ,10 , 2 , 2.0e-4 * mag1 , sec = ms_gaba[i].soma))
+                if MS_GABA_Stim:
+                    nclist.append(h.NetCon(open_stim, olm_neuron[j].isyn_GABA ,0 , 2 , 2.0e-4 * mag1))
+                
 
         # connections from GABA to BAS
         for i in range(ncells_ms_gaba):
@@ -326,6 +361,9 @@ def main_go():
             for j in cell_num:
                 mag1 = choice(boot)
                 nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, bas_neuron[j].isyn_GABA2 ,10 , 2 , 2.0e-4 * mag1 , sec = ms_gaba[i].soma))
+                if MS_GABA_Stim:
+                    nclist.append(h.NetCon(open_stim, bas_neuron[j].isyn_GABA2 ,0 , 2 , 2.0e-4 * mag1))
+
 
 
         # connections from Glu to OLM
@@ -335,6 +373,10 @@ def main_go():
                 mag1, mag2 = choice(boot), choice(boot)
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, olm_neuron[j].esyn_NMDA ,10 , 2 , 2.0e-5 * mag1 , sec = ms_glu[i].soma))
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, olm_neuron[j].esyn_AMPA ,10 , 2 , 2.0e-4 * mag2 , sec = ms_glu[i].soma))
+                if MS_Glu_Stim:
+                    nclist.append(h.NetCon(open_stim, olm_neuron[j].esyn_NMDA ,0 , 2 , 2.0e-5 * mag1))
+                    nclist.append(h.NetCon(open_stim, olm_neuron[j].esyn_AMPA ,0 , 2 , 2.0e-4 * mag2))
+
 
         # connections from Glu to BAS
         for i in range(ncells_ms_glu):
@@ -343,6 +385,10 @@ def main_go():
                 mag1, mag2 = choice(boot), choice(boot)
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, bas_neuron[j].esyn_NMDA ,10 , 2 , 2.0e-5 * mag1 , sec = ms_glu[i].soma))
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, bas_neuron[j].esyn_AMPA ,10 , 2 , 2.0e-5 * mag2 , sec = ms_glu[i].soma))
+                if MS_Glu_Stim:
+                    nclist.append(h.NetCon(open_stim, bas_neuron[j].esyn_NMDA ,0 , 2 , 2.0e-5 * mag1))
+                    nclist.append(h.NetCon(open_stim, bas_neuron[j].esyn_AMPA ,0 , 2 , 2.0e-5 * mag2))
+
 
 
         # connections from Glu to PYR
@@ -352,6 +398,9 @@ def main_go():
                 mag1, mag2 = choice(boot), choice(boot)
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, pyr_neuron[j].esyn_NMDA_MS ,10 , 2 , 2.0e-5 * mag1 , sec = ms_glu[i].soma))
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, pyr_neuron[j].esyn_AMPA_MS ,10 , 2 , 2.0e-5 * mag2 , sec = ms_glu[i].soma))
+                if MS_Glu_Stim:
+                    nclist.append(h.NetCon(open_stim, pyr_neuron[j].esyn_NMDA_MS ,0 , 2 , 2.0e-5 * mag1))
+                    nclist.append(h.NetCon(open_stim, pyr_neuron[j].esyn_AMPA_MS ,0 , 2 , 2.0e-5 * mag2))
 
 
 
@@ -380,30 +429,6 @@ def main_go():
             for j in cell_num:
                 mag1 = choice(boot)
                 nclist.append(h.NetCon(ls[i].soma(0.5)._ref_v, ms_ach[j].isyn_GABA ,10 , 2 , 1.0e-5 * mag1 , sec = ls[i].soma))
-
-
-
-
-
-
-
-        # Open-Loop_Stimulation
-        if MS_Glu_Stim:
-            for j in range(ncells_ms_glu):
-                nclist.append(h.NetCon(open_stim, ms_glu[j].esyn_AMPA ,0 , 0 , 0.02))
-
-        if MS_GABA_Stim:
-            for j in range(ncells_ms_gaba):
-                nclist.append(h.NetCon(open_stim, ms_gaba[j].esyn_AMPA ,0 , 0 , 0.02))
-
-        if MS_ACh_Stim:
-            for j in range(ncells_ms_ach):
-                nclist.append(h.NetCon(open_stim, ms_ach[j].esyn_AMPA ,0 , 0 , 0.02))
-
-
-
-
-
 
 
 
