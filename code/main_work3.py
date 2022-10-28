@@ -979,7 +979,7 @@ def main_go():
 
 
         ax[0].set_title("Raster", x = -0.1, y = 0.4, size = 10)
-        ax[1].set_title("Hist",  x = -0.1, y = 0.4, size = 10)
+        ax[1].set_title("count",  x = -0.1, y = 0.4, size = 10)
         ax[2].set_title("LFP\n(mV)",  x = -0.1, y = 0.4, size = 10) 
 
         plt.suptitle(f"HPC activity (GABA, Glu, ACh) = {MS_GABA_HPC}{MS_Glu_HPC}{MS_ACh_HPC}" ,size = 10, y = 0.955)
@@ -1089,7 +1089,7 @@ def main_go():
 
 
         ax[0].set_title("Raster", x = -0.1, y = 0.4, size = 10)
-        ax[1].set_title("Hist",  x = -0.1, y = 0.4, size = 10)
+        ax[1].set_title("count",  x = -0.1, y = 0.4, size = 10)
 
         plt.suptitle(f"MS activity (GABA, Glu, ACh) = {MS_GABA_HPC}{MS_Glu_HPC}{MS_ACh_HPC}", size = 10, y = 0.955)
         ax[1].legend()
@@ -1175,7 +1175,7 @@ def main_go():
 
 
         ax[0].set_title("Raster", x = -0.1, y = 0.4, size = 10)
-        ax[1].set_title("Hist",  x = -0.1, y = 0.4, size = 10)
+        ax[1].set_title("count",  x = -0.1, y = 0.4, size = 10)
 
         plt.suptitle(f"LS activity (GABA, Glu, ACh) = {MS_GABA_HPC}{MS_Glu_HPC}{MS_ACh_HPC}", size = 10, y = 0.955)
         plt.xlabel("Time (ms)", size = 10)

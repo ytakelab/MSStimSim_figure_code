@@ -64,7 +64,7 @@ def FR(id, projection = "111"):
         plt.hist(Hz, bins = [i for i in np.arange(min(Hz), max(Hz) + bin, bin)])
         plt.xlabel("Firing (Hz)")
         plt.ylabel("count")
-        plt.title(f"Firing rate Histogram ({filename} (Glu, GABA, ACh) = {projection})")
+        plt.title(f"Firing rate Histogram ({filename})")
         plt.savefig(f"./tmp/firingrate/{filename}{id}.png", facecolor = "azure", edgecolor = "coral")
         plt.close()
 

@@ -1,4 +1,5 @@
 # p155 New Program of cosine simularity
+# p157 change weight between brain regions 
 
 import numpy as np
 import matplotlib.pyplot as plt
