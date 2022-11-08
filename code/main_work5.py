@@ -128,7 +128,7 @@ def main_go():
 
         # parameters of Closed-Loop_Stimulation
         closed_delay = 10  # ms
-        threshould = 0.68 * ncells_p  # mV  threshould of LFP in HPC (Trigger of Closed-Loop_Stim into MS)
+        threshould = 0.50 * ncells_p  # mV  threshould of LFP in HPC (Trigger of Closed-Loop_Stim into MS)
 
 
         # connection settings

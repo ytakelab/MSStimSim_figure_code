@@ -2,13 +2,14 @@ import numpy as np
 import scipy.stats as stats
 import matplotlib.pyplot as plt
 
-threshold = 0.68 # mV
+threshold = 0.50 # mV
 n_sim = 20
 ana_start = 1000 #ms
 ana_end =  2000  #ms
 h_dt = 0.1 # NEURON
 OL_Hz = 20 # Hz (Open-Loop-Stimulation)
 
+ana_time = (ana_end - ana_start) / 1000  # s
 
 stim_cnt_CL = []
 stim_cnt_OL = [OL_Hz for _ in range(n_sim)]
@@ -25,7 +26,8 @@ for id in range(1, n_sim + 1):
         if LFP[i] < threshold and LFP[i + 1] >= threshold:
             cnt += 1
 
-    stim_cnt_CL.append(cnt)
+    Hz = cnt / ana_time
+    stim_cnt_CL.append(Hz)
 
 
 # T-test between Open loop and Closed loop
@@ -45,15 +47,14 @@ else:
 fig, ax = plt.subplots()
 ax.boxplot((stim_cnt_OL, stim_cnt_CL), sym = "")
 
-loc_x = 0.745    # location of * mark
+loc_x = 0.775    # location of * mark
 ax.text(loc_x, 0.99, mark, verticalalignment='top', transform=ax.transAxes)
 
 ax.set_xticklabels(["Open loop", "Closed loop"])
 
-plt.ylabel("count")
+plt.ylabel("count (Hz)")
 plt.title(f"Stimulation count into MS (threshold = {threshold} mV) n = {n_sim}")
+plt.savefig(f"../tmp/raster_plot/Stim_count({threshold}mV).png", facecolor = "azure", edgecolor = "coral")
 plt.show()
-#plt.savefig(f"../tmp/raster_plot/Stim_count({threshold}mV).png", facecolor = "azure", edgecolor = "coral")
-
 
 
