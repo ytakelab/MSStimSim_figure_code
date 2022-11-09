@@ -46,8 +46,8 @@ def main_go():
         print(f"start {sim_count + 1} simulation")
 
         # general parameters
-        tstop = 1200
-        tstart = 200    # min of x-axis in graph
+        tstop = 2000
+        tstart = 1000    # min of x-axis in graph
         v_init = -65.0
 
         
