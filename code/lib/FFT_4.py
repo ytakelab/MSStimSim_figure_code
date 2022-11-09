@@ -17,8 +17,8 @@ def FFT():
 	for id in range(1, loop + 1):
 		V_csv = np.loadtxt(f'./tmp/LFP/LFP{id}.csv', delimiter=',')
 
-		tv = V_csv[0][2000:]                  # time    [tstart(NEURON) / h.dt(NEURON) :]
-		LFP = V_csv[1][2000:]
+		tv = V_csv[0][10000:]                  # time    [tstart(NEURON) / h.dt(NEURON) :]
+		LFP = V_csv[1][10000:]
 
 		#print(f"{len(LFP) = }")
 
