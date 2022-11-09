@@ -23,7 +23,7 @@ def main_go():
     
     
     # loop setting
-    simnum = 20
+    simnum = 800
     prep_sum = 0
     calc_sum = 0
     data_sum = 0
@@ -46,8 +46,8 @@ def main_go():
         print(f"start {sim_count + 1} simulation")
 
         # general parameters
-        tstop = 2000
-        tstart = 1000    # min of x-axis in graph
+        tstop = 1200
+        tstart = 200    # min of x-axis in graph
         v_init = -65.0
 
         
@@ -55,11 +55,6 @@ def main_go():
         MS_Glu_Stim = stim_setting[sim_count % 8][0]
         MS_GABA_Stim = stim_setting[sim_count % 8][1]
         MS_ACh_Stim = stim_setting[sim_count % 8][2]
-
-        MS_Glu_Stim = 1
-        MS_GABA_Stim = 1
-        MS_ACh_Stim = 1
-
 
         # seed setting
         seed_con, seed_wei, seed_poisson_timing = np.random.randint(1,10000000), np.random.randint(1,10000000), np.random.randint(1,10000000)
@@ -850,7 +845,7 @@ def main_go():
         plt.suptitle(f"HPC activity (Glu, GABA, ACh) = {MS_Glu_Stim}{MS_GABA_Stim}{MS_ACh_Stim}" ,size = 10, y = 0.955)
         plt.xlabel("Time (ms)", size = 10)
         ax[2].legend()
-        plt.savefig(f"./tmp/raster_plot/HPC{sim_count}.png")
+        #plt.savefig(f"./tmp/raster_plot/HPC{sim_count}.png")
         #plt.show()
         plt.close()
 
@@ -926,7 +921,7 @@ def main_go():
         plt.suptitle(f"MS activity (Glu, GABA, ACh) = {MS_Glu_Stim}{MS_GABA_Stim}{MS_ACh_Stim}", size = 10, y = 0.955)
         ax[1].legend()
         plt.xlabel("Time (ms)", size = 10)
-        plt.savefig(f"./tmp/raster_plot/MS{sim_count}.png")
+        #plt.savefig(f"./tmp/raster_plot/MS{sim_count}.png")
         #plt.show()
         plt.close()
 
@@ -979,7 +974,7 @@ def main_go():
 
         plt.suptitle(f"LS activity (Glu, GABA, ACh) = {MS_Glu_Stim}{MS_GABA_Stim}{MS_ACh_Stim}", size = 10, y = 0.955)
         plt.xlabel("Time (ms)", size = 10)
-        plt.savefig(f"./tmp/raster_plot/LS{sim_count}.png")
+        #plt.savefig(f"./tmp/raster_plot/LS{sim_count}.png")
         #plt.show()
         plt.close()
 
