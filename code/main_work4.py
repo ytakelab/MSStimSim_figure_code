@@ -46,8 +46,8 @@ def main_go():
         print(f"start {sim_count + 1} simulation")
 
         # general parameters
-        tstop = 1200
-        tstart = 200    # min of x-axis in graph
+        tstop = 2000
+        tstart = 1000    # min of x-axis in graph
         v_init = -65.0
 
         
@@ -58,7 +58,7 @@ def main_go():
 
         # parameters of Open-Loop_Stimulation
         open_stim = h.NetStim(0.5)
-        open_stim.start = 200
+        open_stim.start = 0
         open_stim.interval = 50
         open_stim.number = (tstop - open_stim.start) // open_stim.interval
 
