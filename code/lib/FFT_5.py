@@ -1,6 +1,6 @@
 def FFT():
 
-	loop = 800
+	loop = 560
 
 	import matplotlib.pyplot as plt
 	import numpy as np

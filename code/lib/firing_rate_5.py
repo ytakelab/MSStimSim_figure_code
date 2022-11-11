@@ -1,7 +1,7 @@
 import pdb
 
 def FR():
-	loop = 800
+	loop = 560
 
 	import numpy as np
 	import matplotlib.pyplot as plt
