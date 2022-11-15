@@ -39,7 +39,7 @@ def main_go():
     print()
 
 
-    for sim_count in range(simnum):
+    for sim_count in range(100, 100 + simnum):
 
         start = time.time()
         print(f"start {sim_count + 1} simulation")
@@ -188,14 +188,14 @@ def main_go():
             cell_num = np.random.randint(0,ncells_p,input_num_bp)
             for j in cell_num:
                 mag1 = choice(boot)
-                nclist.append(h.NetCon(bas_neuron[i].soma(0.5)._ref_v, pyr_neuron[j].isyn_GABA ,10**6 , 2 , 0.72e-3 * mag1 , sec = bas_neuron[i].soma))
+                nclist.append(h.NetCon(bas_neuron[i].soma(0.5)._ref_v, pyr_neuron[j].isyn_GABA ,10 , 2 , 0.72e-3 * mag1 , sec = bas_neuron[i].soma))
 
         # connections from basket to basket
         for i in range(ncells_b):
             cell_num = np.random.randint(0,ncells_b,input_num_bb)
             for j in cell_num:
                 mag1 = choice(boot)
-                nclist.append(h.NetCon(bas_neuron[i].soma(0.5)._ref_v, bas_neuron[j].isyn_GABA ,10**6 , 2 , 4.5e-3 * mag1 , sec = bas_neuron[i].soma))
+                nclist.append(h.NetCon(bas_neuron[i].soma(0.5)._ref_v, bas_neuron[j].isyn_GABA ,10 , 2 , 4.5e-3 * mag1 , sec = bas_neuron[i].soma))
 
         # connections from OLM to pyramidal
         for i in range(ncells_o):
