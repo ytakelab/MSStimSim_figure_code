@@ -37,6 +37,8 @@ def main_go():
     # with or without activation(Closed-Loop-stimulation) of each MS cell types (1:stim, 0:no stim) (Glu, GABA, ACh)
     stim_setting = [(1,1,1),(1,0,1),(1,1,0),(1,0,0),(0,1,1),(0,0,1),(0,1,0),(0,0,0)] 
 
+    # delay change experiment
+    delay_setting = [0, 10, 20, 30, 40, 50, 60, 70]
 
 
 
@@ -55,6 +57,11 @@ def main_go():
         MS_Glu_Stim = stim_setting[sim_count % 8][0]
         MS_GABA_Stim = stim_setting[sim_count % 8][1]
         MS_ACh_Stim = stim_setting[sim_count % 8][2]
+
+        MS_Glu_Stim = 1
+        MS_GABA_Stim = 1
+        MS_ACh_Stim = 1
+
 
         # seed setting
         seed_con, seed_wei, seed_poisson_timing = np.random.randint(1,10000000), np.random.randint(1,10000000), np.random.randint(1,10000000)
@@ -122,7 +129,8 @@ def main_go():
 
 
         # parameters of Closed-Loop_Stimulation
-        closed_delay = 10  # ms
+        closed_delay = delay_setting[sim_count % 8]
+        #closed_delay = 10  # ms
         threshould = 0.50 * ncells_p  # mV  threshould of LFP in HPC (Trigger of Closed-Loop_Stim into MS)
 
 
@@ -766,7 +774,7 @@ def main_go():
 
 
 
-        
+        """
         # analysis and visualization
         
         spikes = [np.empty(0) for i in range(ncells_p + ncells_b + ncells_o)]
@@ -977,7 +985,7 @@ def main_go():
         #plt.savefig(f"./tmp/raster_plot/LS{sim_count}.png")
         #plt.show()
         plt.close()
-
+        """
 
 
 
