@@ -38,6 +38,10 @@ def main_go():
     stim_setting = [(1,1,1),(1,0,1),(1,1,0),(1,0,0),(0,1,1),(0,0,1),(0,1,0),(0,0,0)] 
 
 
+    # delay change experiment
+    delay_setting = [0, 10, 20, 30, 40, 50, 60, 70]
+
+
 
 
     for sim_count in range(simnum):
@@ -46,8 +50,10 @@ def main_go():
         print(f"start {sim_count + 1} simulation")
 
         # general parameters
-        tstop = 1200
-        tstart = 200    # min of x-axis in graph
+
+        tstop = 2000
+        tstart = 1000    # min of x-axis in graph
+
         v_init = -65.0
 
         
@@ -55,6 +61,11 @@ def main_go():
         MS_Glu_Stim = stim_setting[sim_count % 8][0]
         MS_GABA_Stim = stim_setting[sim_count % 8][1]
         MS_ACh_Stim = stim_setting[sim_count % 8][2]
+
+
+        MS_Glu_Stim = 1
+        MS_GABA_Stim = 1
+        MS_ACh_Stim = 1
 
 
         # seed setting
@@ -123,8 +134,9 @@ def main_go():
 
 
         # parameters of Closed-Loop_Stimulation
-        closed_delay = 10  # ms
-        threshould = 1.25 * ncells_p  # mV  threshould of LFP in HPC (Trigger of Closed-Loop_Stim into MS)
+        closed_delay = delay_setting[sim_count % 8]
+        #closed_delay = 10  # ms
+        threshould = 0.50 * ncells_p  # mV  threshould of LFP in HPC (Trigger of Closed-Loop_Stim into MS)
 
 
         # connection settings
@@ -767,7 +779,8 @@ def main_go():
 
 
 
-        
+
+
         # analysis and visualization
         
         spikes = [np.empty(0) for i in range(ncells_p + ncells_b + ncells_o)]

@@ -27,8 +27,8 @@ def FR():
 	ls_gaba = 30
 
 	#************************************************************
-	tstart = 200    # ms  # from this time, count spike.
-	tstop = 1200    # ms  # this tstop means the tstop of main_work.py
+	tstart = 1000    # ms  # from this time, count spike.
+	tstop = 2000     # ms  # this tstop means the tstop of main_work.py
 	#************************************************************
 	during = (tstop - tstart) / 1000   # s
 
