@@ -1,5 +1,6 @@
 def FFT():
 
+
 	loop = 560
 
 	import matplotlib.pyplot as plt
@@ -188,6 +189,7 @@ def FFT():
 	depict_bar(theta_mean, theta_std, "theta", mark_t)
 	depict_bar(beta_mean, beta_std, "beta", mark_b)
 	depict_bar(gamma_mean, gamma_std, "gamma", mark_g)
+
 
 
 

@@ -176,7 +176,7 @@ def CosSim_TimeDif(sim_id):
 		plt.plot(timelag, mean_values)
 		plt.xlabel("time lag (ms)")
 		plt.ylabel("mean values of cosine simularity")
-		plt.title(f"Cosine Similarity in Time Difference  {area_A} - {area_B}   time_segment = {segment}(ms)")
+		plt.title(f"Cosine Similarity in Time Difference  {area_A} - {area_B}   time_segment = {segment}(ms)", x = 0.5, y = 1.05)
 		plt.savefig(f"../tmp/cos_sim/timedif_{area_A}_{area_B}_{sim_id}.png", facecolor = "azure", edgecolor = "coral")
 		#plt.show()
 		plt.close()

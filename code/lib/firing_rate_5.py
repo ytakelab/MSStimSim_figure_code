@@ -1,6 +1,7 @@
 import pdb
 
 def FR():
+
 	loop = 560
 
 	import numpy as np
@@ -29,6 +30,7 @@ def FR():
 	#************************************************************
 	tstart = 1000    # ms  # from this time, count spike.
 	tstop = 2000     # ms  # this tstop means the tstop of main_work.py
+
 	#************************************************************
 	during = (tstop - tstart) / 1000   # s
 
@@ -202,6 +204,7 @@ def FR():
 
 	for spike_id, filename in zip([firing_id_HPC_PYR, firing_id_HPC_BAS, firing_id_HPC_OLM, firing_id_MS_GABA, firing_id_MS_ACh, firing_id_MS_Glu, firing_id_LS_GABA], ["HPC_PYR", "HPC_BAS", "HPC_OLM", "MS_GABA", "MS_ACh", "MS_Glu", "LS_GABA"]):
 	    CC_Box(spike_id, filename)
+
 
 
 
@@ -413,4 +416,5 @@ def FR_delay():
 
 	for spike_id, filename in zip([firing_id_HPC_PYR, firing_id_HPC_BAS, firing_id_HPC_OLM, firing_id_MS_GABA, firing_id_MS_ACh, firing_id_MS_Glu, firing_id_LS_GABA], ["HPC_PYR", "HPC_BAS", "HPC_OLM", "MS_GABA", "MS_ACh", "MS_Glu", "LS_GABA"]):
 	    CC_Box(spike_id, filename)
+
 
