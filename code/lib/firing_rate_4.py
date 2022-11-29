@@ -1,7 +1,7 @@
 import pdb
 
 def FR():
-	loop = 800
+	loop = 400
 
 	import numpy as np
 	import matplotlib.pyplot as plt
@@ -173,7 +173,7 @@ def FR():
 			plt.plot(c, label = f"{pattern}  {mark}")
 		plt.xlabel("Firing rate(Hz)")
 		plt.ylabel("cumsum_count")
-		plt.title(f"Firing rate Cumulative Curve  ({filename}) n = {loop//8}")
+		plt.title(f"Firing rate Cumulative Curve  ({filename}) n = {loop//8} OL")
 		plt.legend()
 		#plt.show()
 		plt.savefig(f"./tmp/firingrate/{filename}_CC.png", facecolor = "azure", edgecolor = "coral")
@@ -190,7 +190,7 @@ def FR():
 		ax.set_xticklabels(["-\n-\n-", "-\n+\n-", "-\n-\n+", "-\n+\n+", "+\n-\n-", "+\n+\n-", "+\n-\n+", "+\n+\n+"])
 		ax.text(-0.1, -0.02, "Glu\nGABA\nACh", verticalalignment='top', transform=ax.transAxes)
 		plt.ylabel("firing rate(Hz)")
-		plt.title(f"Firing rate BoxPlot ({filename}) n = {loop//8}")
+		plt.title(f"Firing rate BoxPlot ({filename}) n = {loop//8} OL")
 		#plt.show()
 		plt.savefig(f"./tmp/firingrate/Box_{filename}.png", facecolor = "azure", edgecolor = "coral")
 		
