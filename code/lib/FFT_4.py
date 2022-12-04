@@ -1,6 +1,6 @@
 def FFT():
 
-	loop = 800
+	loop = 400
 
 	import matplotlib.pyplot as plt
 	import numpy as np
@@ -177,7 +177,7 @@ def FFT():
 		y_height = (max(y) + max(e)) * 1.2   # y_axis limit
 		plt.ylim(0, y_height)
 		
-		plt.title(f"Power Spectrum {filename}  n = {loop//8}  (mean±SD)", size = 10, y = 1.0)
+		plt.title(f"Power Spectrum {filename}  n = {loop//8}  (mean±SD) OL", size = 10, y = 1.0)
 		plt.ylabel("Amplitude (a.u)", size = 10)
 		plt.savefig(f"./tmp/FFT/HPC_FFT_{filename}.png", facecolor = "azure", edgecolor = "coral")
 		#plt.show()
