@@ -1090,8 +1090,8 @@ def main_go():
         
         
     # Volatge graph setting
-    ax1.set_title("Control", x = -0.1, y = 0.4)
-    ax2.set_title("GABA(+)\nACh(+)", x = -0.1, y = 0.4)
+    ax1.set_title("Control  (mV)", x = -0.1, y = 0.4)
+    ax2.set_title("GABA(+)\n          (mV)\nACh(+)", x = -0.1, y = 0.4)
     ax2.set_xlabel("Time (ms)")
     plt.suptitle("Voltage of MS_Glu cells", y = 0.955)
     plt.show()
