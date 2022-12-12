@@ -61,7 +61,7 @@ def main_go():
         if sim_count == 0:
             MS_Glu_Stim = 0
             MS_GABA_Stim = 0
-            MS_ACh_Stim = 0
+            MS_ACh_Stim = 1
 
         if sim_count == 1:
             MS_Glu_Stim = 0
@@ -752,9 +752,9 @@ def main_go():
 
         ###############################################
         # recording soma Voltage
-        vs_glu = [h.Vector() for i in range(ncells_ms_glu)]
-        for i in range(ncells_ms_glu):
-            vs_glu[i].record(ms_glu[i].soma(0.5)._ref_v)
+        vs_gaba = [h.Vector() for i in range(ncells_ms_gaba)]
+        for i in range(ncells_ms_gaba):
+            vs_gaba[i].record(ms_gaba[i].soma(0.5)._ref_v)
         ###############################################
 
 
@@ -781,10 +781,10 @@ def main_go():
         
         ################################################
         
-        with open("tmp/spike/v_glu_ctrl.csv", "w", newline = "") as f:
+        with open("tmp/spike/v_gaba_CL.csv", "w", newline = "") as f:
             csv.writer(f).writerow(tv)
-            for i in range(ncells_ms_glu):
-                csv.writer(f).writerow(vs_glu[i])
+            for i in range(ncells_ms_gaba):
+                csv.writer(f).writerow(vs_gaba[i])
         
         ################################################
 
