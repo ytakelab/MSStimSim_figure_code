@@ -23,7 +23,7 @@ def main_go():
     
     
     # loop setting
-    simnum = 3
+    simnum = 1
     prep_sum = 0
     calc_sum = 0
     data_sum = 0
@@ -57,6 +57,7 @@ def main_go():
         MS_ACh_Stim = stim_setting[sim_count % 8][2]
 
         ###############################################
+        """
         if sim_count == 0:  # get OL GABA voltage
             MS_Glu_Stim = 0
             MS_GABA_Stim = 0
@@ -71,6 +72,13 @@ def main_go():
             MS_Glu_Stim = 0
             MS_GABA_Stim = 1
             MS_ACh_Stim = 1
+        """
+        
+        if sim_count == 0:  # get OL LS_GABA voltage
+            MS_Glu_Stim = 0
+            MS_GABA_Stim = 1
+            MS_ACh_Stim = 1
+        
         ##############################################
 
         # parameters of Open-Loop_Stimulation
@@ -752,6 +760,7 @@ def main_go():
         
         ###############################################
         # recording soma Voltage
+        """
         if sim_count == 0:
             vs_gaba = [h.Vector() for i in range(ncells_ms_gaba)]
             for i in range(ncells_ms_gaba):
@@ -766,6 +775,12 @@ def main_go():
             vs_glu = [h.Vector() for i in range(ncells_ms_glu)]
             for i in range(ncells_ms_glu):
                 vs_glu[i].record(ms_glu[i].soma(0.5)._ref_v)
+        """
+        
+        if sim_count == 0:
+            vs_gaba = [h.Vector() for i in range(ncells_ls)]
+            for i in range(ncells_ls):
+                vs_gaba[i].record(ls[i].soma(0.5)._ref_v)
 
         ###############################################
 
@@ -795,6 +810,8 @@ def main_go():
 
         ################################################
         
+        
+        """
         if sim_count == 0:
             with open("tmp/spike/v_gaba_OL.csv", "w", newline = "") as f:
                 csv.writer(f).writerow(tv)
@@ -812,6 +829,13 @@ def main_go():
                 csv.writer(f).writerow(tv)
                 for i in range(ncells_ms_glu):
                     csv.writer(f).writerow(vs_glu[i])
+        """
+        
+        if sim_count == 0:
+            with open("tmp/spike/v_gaba(LS)_OL.csv", "w", newline = "") as f:
+                csv.writer(f).writerow(tv)
+                for i in range(ncells_ls):
+                    csv.writer(f).writerow(vs_gaba[i])        
         
         ################################################
 
