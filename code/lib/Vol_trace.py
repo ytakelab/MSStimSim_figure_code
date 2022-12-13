@@ -27,22 +27,22 @@ def voltage_trace(celltypeA, celltypeB, A_id, B_id, title, stim):
 import matplotlib.pyplot as plt
 import numpy as np
 
-V_GABA_CON = np.loadtxt(f'./p175/GABA/ctrl/v_gaba_ctrl.csv', delimiter=',')
-V_ACh_CON = np.loadtxt(f'./p175/ACh/ctrl/v_ach_ctrl.csv', delimiter=',')
-V_Glu_CON = np.loadtxt(f'./p175/Glu/ctrl/v_glu_ctrl.csv', delimiter=',')
+V_GABA_CON = np.loadtxt(f'./p176/GABA/ctrl/v_gaba_ctrl.csv', delimiter=',')
+V_ACh_CON = np.loadtxt(f'./p176/ACh/ctrl/v_ach_ctrl.csv', delimiter=',')
+V_Glu_CON = np.loadtxt(f'./p176/Glu/ctrl/v_glu_ctrl.csv', delimiter=',')
 
-V_GABA_OL = np.loadtxt(f'./p175/GABA/OL/v_gaba_OL.csv', delimiter=',')
-V_ACh_OL = np.loadtxt(f'./p175/ACh/OL/v_ach_OL.csv', delimiter=',')
-V_Glu_OL = np.loadtxt(f'./p175/Glu/OL/v_glu_OL.csv', delimiter=',')
+V_GABA_OL = np.loadtxt(f'./p176/GABA/OL/v_gaba_OL.csv', delimiter=',')
+V_ACh_OL = np.loadtxt(f'./p176/ACh/OL/v_ach_OL.csv', delimiter=',')
+V_Glu_OL = np.loadtxt(f'./p176/Glu/OL/v_glu_OL.csv', delimiter=',')
 
-V_GABA_CL = np.loadtxt(f'./p175/GABA/CL/v_gaba_CL.csv', delimiter=',')
-V_ACh_CL = np.loadtxt(f'./p175/ACh/CL/v_ach_CL.csv', delimiter=',')
-V_Glu_CL = np.loadtxt(f'./p175/Glu/CL/v_glu_CL.csv', delimiter=',')
+V_GABA_CL = np.loadtxt(f'./p176/GABA/CL/v_gaba_CL.csv', delimiter=',')
+V_ACh_CL = np.loadtxt(f'./p176/ACh/CL/v_ach_CL.csv', delimiter=',')
+V_Glu_CL = np.loadtxt(f'./p176/Glu/CL/v_glu_CL.csv', delimiter=',')
 
 
 
-V_LS_GABA_CON = np.loadtxt(f'./p175/LS_GABA/ctrl/v_gaba(LS)_ctrl.csv', delimiter=',')
-V_LS_GABA_OL = np.loadtxt(f'./p175/LS_GABA/OL/v_gaba(LS)_OL.csv', delimiter=',')
+V_LS_GABA_CON = np.loadtxt(f'./p176/LS_GABA/ctrl/v_gaba(LS)_ctrl.csv', delimiter=',')
+V_LS_GABA_OL = np.loadtxt(f'./p176/LS_GABA/OL/v_gaba(LS)_OL.csv', delimiter=',')
 
 
 
