@@ -24,7 +24,7 @@ def main_go():
     
     
     # loop setting
-    simnum = 2
+    simnum = 1
     prep_sum = 0
     calc_sum = 0
     data_sum = 0
@@ -39,7 +39,7 @@ def main_go():
     stim_setting = [(1,1,1),(1,0,1),(1,1,0),(1,0,0),(0,1,1),(0,0,1),(0,1,0),(0,0,0)] 
 
     # preparation of voltage graph
-    fig = plt.figure()
+    #fig = plt.figure()
 
     for sim_count in range(simnum):
 
@@ -61,7 +61,7 @@ def main_go():
         if sim_count == 0:
             MS_Glu_Stim = 0
             MS_GABA_Stim = 0
-            MS_ACh_Stim = 0
+            MS_ACh_Stim = 1
 
         if sim_count == 1:
             MS_Glu_Stim = 0
@@ -752,9 +752,9 @@ def main_go():
 
         ###############################################
         # recording soma Voltage
-        vs_glu = [h.Vector() for i in range(ncells_ms_glu)]
-        for i in range(ncells_ms_glu):
-            vs_glu[i].record(ms_glu[i].soma(0.5)._ref_v)
+        vs_gaba = [h.Vector() for i in range(ncells_ms_gaba)]
+        for i in range(ncells_ms_gaba):
+            vs_gaba[i].record(ms_gaba[i].soma(0.5)._ref_v)
         ###############################################
 
 
@@ -778,8 +778,17 @@ def main_go():
         dif = end - start
         print(f"calculation : {dif // 60} minutes  {dif % 60 : .2f} seconds")
         calc_sum += dif
+        
+        ################################################
+        
+        with open("tmp/spike/v_gaba_CL.csv", "w", newline = "") as f:
+            csv.writer(f).writerow(tv)
+            for i in range(ncells_ms_gaba):
+                csv.writer(f).writerow(vs_gaba[i])
+        
+        ################################################
 
-
+        """
         ################################################
         # plot membrane potential
         if sim_count == 0:
@@ -789,7 +798,7 @@ def main_go():
             ax2 = fig.add_subplot(2,1,2)
             ax2.plot(tv.as_numpy(), vs_glu[10].as_numpy())
         ################################################
-
+        """
 
 
 
@@ -1088,13 +1097,14 @@ def main_go():
         print()
         time.sleep(1)
         
-        
+    """
     # Volatge graph setting
     ax1.set_title("Control  (mV)", x = -0.1, y = 0.4)
     ax2.set_title("GABA(+)\n          (mV)\nACh(+)", x = -0.1, y = 0.4)
     ax2.set_xlabel("Time (ms)")
     plt.suptitle("Voltage of MS_Glu cells", y = 0.955)
     plt.show()
+    """
 
     print()
     print(f"preparation : {prep_sum // 3600} hours  {prep_sum % 3600 // 60} minutes  {int(prep_sum % 3600 % 60)}seconds")
