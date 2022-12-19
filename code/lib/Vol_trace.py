@@ -27,6 +27,7 @@ def voltage_trace(celltypeA, celltypeB, A_id, B_id, title, stim):
 import matplotlib.pyplot as plt
 import numpy as np
 
+
 V_GABA_CON = np.loadtxt(f'./p176/GABA/ctrl/v_gaba_ctrl.csv', delimiter=',')
 V_ACh_CON = np.loadtxt(f'./p176/ACh/ctrl/v_ach_ctrl.csv', delimiter=',')
 V_Glu_CON = np.loadtxt(f'./p176/Glu/ctrl/v_glu_ctrl.csv', delimiter=',')
@@ -45,23 +46,22 @@ V_LS_GABA_CON = np.loadtxt(f'./p176/LS_GABA/ctrl/v_gaba(LS)_ctrl.csv', delimiter
 V_LS_GABA_OL = np.loadtxt(f'./p176/LS_GABA/OL/v_gaba(LS)_OL.csv', delimiter=',')
 
 
-
+"""
 ### OL
 
 voltage_trace(V_GABA_CON, V_GABA_OL, 1, 2, "Voltage of MS_GABA cells", "OL  (mV)\nACh(+)")
 voltage_trace(V_ACh_CON, V_ACh_OL, 0, 8, "Voltage of MS_ACh cells", "OL  (mV)\nGlu(+)")
 voltage_trace(V_Glu_CON, V_Glu_OL, 6, 11, "Voltage of MS_Glu cells", "OL  (mV)\nGABA(+)\nACh(+)")
+"""
+
+voltage_trace(V_LS_GABA_CON, V_LS_GABA_OL, 7, 1, "Voltage of LS_GABA cells", "OL  (mV)\nGABA(+)\nACh(+)")
 
 
-
-voltage_trace(V_LS_GABA_CON, V_LS_GABA_OL, 7, 0, "Voltage of LS_GABA cells", "OL  (mV)\nGABA(+)\nACh(+)")
-
-
-
+"""
 ### CL
 voltage_trace(V_GABA_CON, V_GABA_CL, 1, 12, "Voltage of MS_GABA cells", "CL  (mV)\nACh(+)")
 voltage_trace(V_ACh_CON, V_ACh_CL, 0, 33, "Voltage of MS_ACh cells", "CL  (mV)\nGlu(+)")
 voltage_trace(V_Glu_CON, V_Glu_CL, 6, 3, "Voltage of MS_Glu cells", "CL  (mV)\nGABA(+)\nACh(+)")
-
+"""
 
 
