@@ -53,10 +53,10 @@ V_LS_GABA_OL = np.loadtxt(f'./p176/LS_GABA/OL/v_gaba(LS)_OL.csv', delimiter=',')
 
 ### OL
 
-#voltage_trace(V_GABA_CON, V_GABA_OL, 1, i, "Voltage of MS_GABA cells", "OL  (mV)\nACh(+)")
-#voltage_trace(V_ACh_CON, V_ACh_OL, 0, i, "Voltage of MS_ACh cells", "OL  (mV)\nGlu(+)")
+voltage_trace(V_GABA_CON, V_GABA_OL, 1, 2, "Voltage of MS_GABA cells", "OL  (mV)\nACh(+)")
+voltage_trace(V_ACh_CON, V_ACh_OL, 0, 8, "Voltage of MS_ACh cells", "OL  (mV)\nGlu(+)")
 
-voltage_trace(V_Glu_CON, V_Glu_OL, 6, 2, "Voltage of MS_Glu cells", "OL  (mV)\nGABA(+)\nACh(+)")
+#voltage_trace(V_Glu_CON, V_Glu_OL, 6, 2, "Voltage of MS_Glu cells", "OL  (mV)\nGABA(+)\nACh(+)")
 
 
 #voltage_trace(V_LS_GABA_CON, V_LS_GABA_OL, 7, 1, "Voltage of LS_GABA cells", "OL  (mV)\nGABA(+)\nACh(+)")
@@ -65,12 +65,12 @@ voltage_trace(V_Glu_CON, V_Glu_OL, 6, 2, "Voltage of MS_Glu cells", "OL  (mV)\nG
 
 ### CL
 
-#voltage_trace(V_GABA_CON2, V_GABA_CL, 7, 12, "Voltage of MS_GABA cells", "CL  (mV)\nACh(+)")
+voltage_trace(V_GABA_CON2, V_GABA_CL, 7, 12, "Voltage of MS_GABA cells", "CL  (mV)\nACh(+)")
 
-#voltage_trace(V_ACh_CON2, V_ACh_CL, 1, i, "Voltage of MS_ACh cells", "CL  (mV)\nGlu(+)")
+voltage_trace(V_ACh_CON2, V_ACh_CL, 1, 33, "Voltage of MS_ACh cells", "CL  (mV)\nGlu(+)")
 
 
-#voltage_trace(V_Glu_CON2, V_Glu_CL, 4, 23, "Voltage of MS_Glu cells", "CL  (mV)\nGABA(+)\nACh(+)")
+voltage_trace(V_Glu_CON2, V_Glu_CL, 4, 3, "Voltage of MS_Glu cells", "CL  (mV)\nGABA(+)\nACh(+)")
 
 
 
