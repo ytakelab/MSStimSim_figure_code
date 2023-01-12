@@ -1,5 +1,3 @@
-import pdb
-
 def FR():
 	loop = 400
 
@@ -13,18 +11,11 @@ def FR():
 	firing_id_HPC_PYR = [[] for i in range(5)]
 	firing_id_HPC_BAS = [[] for i in range(5)]
 	firing_id_HPC_OLM = [[] for i in range(5)]
-	firing_id_MS_GABA = [[] for i in range(5)]
-	firing_id_MS_Glu = [[] for i in range(5)]
-	firing_id_MS_ACh = [[] for i in range(5)]
-	firing_id_LS_GABA = [[] for i in range(5)]
 
 	hpc_pyr = 800
 	hpc_bas = 200
 	hpc_olm = 200
-	ms_gaba = 15
-	ms_ach = 35
-	ms_glu = 55
-	ls_gaba = 30
+
 
 	#************************************************************
 	tstart = 1000    # ms  # from this time, count spike.
@@ -37,8 +28,6 @@ def FR():
 	for sim_id in range(1, loop + 1):
 		# load spike data
 		spike_HPC = np.loadtxt("./0/spike/" + f"spike_HPC{sim_id}.csv", delimiter = ",")
-		spike_MS = np.loadtxt("./0/spike/" + f"spike_MS{sim_id}.csv", delimiter = ",")
-		spike_LS = np.loadtxt("./0/spike/" + f"spike_LS{sim_id}.csv", delimiter = ",")
 
 		# In each area, get spike id
 		spike_HPC_PYR = spike_HPC[:, (spike_HPC[1] <= hpc_pyr - 1) & (tstart <= spike_HPC[0])]
@@ -50,17 +39,6 @@ def FR():
 		spike_HPC_OLM = spike_HPC[:, (hpc_pyr + hpc_bas <= spike_HPC[1]) & (spike_HPC[1] <= hpc_pyr + hpc_bas + hpc_olm - 1) & (tstart <= spike_HPC[0])]
 		HPC_OLM_id = spike_HPC_OLM[1] - hpc_pyr - hpc_bas
 
-		spike_MS_GABA = spike_MS[:, (spike_MS[1] <= ms_gaba - 1) & (tstart <= spike_MS[0])]
-		MS_GABA_id = spike_MS_GABA[1]
-
-		spike_MS_ACh = spike_MS[:, (ms_gaba <= spike_MS[1]) & (spike_MS[1] <= ms_gaba + ms_ach - 1) & (tstart <= spike_MS[0])]
-		MS_ACh_id = spike_MS_ACh[1] - ms_gaba
-
-		spike_MS_Glu = spike_MS[:, (ms_gaba + ms_ach <= spike_MS[1]) & (spike_MS[1] <= ms_gaba + ms_ach  + ms_glu - 1) & (tstart <= spike_MS[0])]
-		MS_Glu_id = spike_MS_Glu[1] - ms_gaba - ms_ach
-
-		spike_LS_GABA = spike_LS[:, (spike_LS[1] <= ls_gaba - 1) & (tstart <= spike_LS[0])]
-		LS_GABA_id = spike_LS_GABA[1]
 
 		# save spike_id in list of each activation(stimulation) pattern
 		if sim_id % 8 == 1:  # +++
@@ -82,30 +60,10 @@ def FR():
 			firing_id_HPC_BAS[index].append(i)
 		for i in HPC_OLM_id:
 			firing_id_HPC_OLM[index].append(i)
-		for i in MS_GABA_id:
-			firing_id_MS_GABA[index].append(i)
-		for i in MS_Glu_id:
-			firing_id_MS_Glu[index].append(i)
-		for i in MS_ACh_id:
-			firing_id_MS_ACh[index].append(i)
-		for i in LS_GABA_id:
-			firing_id_LS_GABA[index].append(i)
-		
-
-	def cumsum(nums):    
-	    tmp_sum = 0
-	    cum_sum = [0]
-
-	    for i in nums:
-	        tmp_sum += i
-	        cum_sum.append(tmp_sum)
-
-	    return cum_sum
 
 
-	def CC_Box(spike_id, filename):
+	def Box(spike_id, filename):
 		Hz_list = []     # Hz in each activation(stimulation) pattern
-		cum_Hz_list = [] # cumsum count of Hz (in each activation(stimulation) pattern) 
 		
 		for i in range(5):
 			Hz = np.array([]) # Hz in the activation(stimulation) pattern
@@ -115,27 +73,11 @@ def FR():
 			    Hz = np.append(Hz, hz)
 			Hz_list.append(Hz)
 			
-			bin = 1 # Hz # width of bar
-			count_Hz = plt.hist(Hz, bins = [i for i in np.arange(min(Hz), max(Hz) + bin, bin)])
-			plt.close()
-			cum_Hz = np.array(cumsum(count_Hz[0]))
-			cum_Hz_list.append(cum_Hz)
 		
-		
-		
-		# Check values of variable before Test
-		#pdb.set_trace()
-		
-		
-		
-		# Kolmogorov-Smirnov Test(Cumulative Curve) , and  Mann-Whitney U Test (Box graph) 
-		p_value_ks = []
+		# Mann-Whitney U Test (Box graph) 
 		p_value_mwu = []
 		
 		for i in range(1, 5):
-			ks_value = stats.ks_2samp(Hz_list[0], Hz_list[i])
-			p_value_ks.append(ks_value[1])
-			
 			mwu_value = stats.mannwhitneyu(Hz_list[0], Hz_list[i], alternative='two-sided')
 			p_value_mwu.append(mwu_value[1])
 		
@@ -143,28 +85,13 @@ def FR():
 		def bonferroni(p_value_list):
 			result = multipletests(p_value_list, method = "bonferroni")
 			return result[1]  # this is np.array consisted of p-value(after bonferroni)
-		
-		p_ks_bon = bonferroni(p_value_ks)
+			
 		p_mwu_bon = bonferroni(p_value_mwu)
 		
 		# save p-value
-		with open(f"./0/firingrate/fig2_OL_{filename}_KS.csv", "a", newline = "") as f:
-			csv.writer(f).writerow(p_ks_bon)
-		with open(f"./0/firingrate/fig2_OL_{filename}_MWU.csv", "a", newline = "") as f:
+		with open(f"./result/firingrate/fig2_OL_{filename}_MWU.csv", "a", newline = "") as f:
 			csv.writer(f).writerow(p_mwu_bon)
 		
-		# prepare * mark according to p-value(KS test)
-		mark_ks = [""]
-		for p in p_ks_bon:
-			if p <= 0.001:
-				mark_ks.append("***")
-			elif p <= 0.01:
-				mark_ks.append("**")
-			elif p <= 0.05:
-				mark_ks.append("*")
-			else:
-				mark_ks.append("") 
-
 		# prepare * mark according to p-value(MW-U test)
 		mark_mwu = [""]
 		for p in p_mwu_bon:
@@ -178,23 +105,17 @@ def FR():
 				mark_mwu.append("") 
 		
 		
-		
-		"""
-		# depict Cumulative Curve
-		fig, ax = plt.subplots()
-		for c, pattern, mark in zip(cum_Hz_list, ["000","010","001","011","100","110","101","111"], mark_ks):
-			plt.plot(c, label = f"{pattern}  {mark}")
-		plt.xlabel("Firing rate(Hz)")
-		plt.ylabel("cumsum_count")
-		plt.title(f"Firing rate Cumulative Curve  ({filename}) n = {loop//8} OL")
-		plt.legend()
-		#plt.show()
-		plt.savefig(f"./tmp/firingrate/{filename}_CC.png", facecolor = "azure", edgecolor = "coral")
-		"""
-		
 		# depict Box graph
 		fig, ax = plt.subplots()
-		ax.boxplot((Hz_list[0],Hz_list[1],Hz_list[2],Hz_list[3],Hz_list[4]), sym = "")
+		colors = ["white", "gray", "gray", "gray", "gray"]
+		bp = ax.boxplot((Hz_list[0],Hz_list[1],Hz_list[2],Hz_list[3],Hz_list[4]),
+					sym = "",
+					patch_artist = True,  # enable detail setting
+					medianprops = dict(color = 'black', linewidth=1))
+
+		for b, c in zip(bp['boxes'], colors):
+			b.set(color = 'black', linewidth=1)
+			b.set_facecolor(c)
 		
 		loc_x_list = [0, 0.3, 0.49, 0.7, 0.89]    # location of each * mark
 		for m, loc_x in zip(mark_mwu, loc_x_list):
@@ -204,8 +125,12 @@ def FR():
 		ax.text(-0.1, -0.02, "Glu\nGABA\nACh", verticalalignment='top', transform=ax.transAxes)
 		plt.ylabel("firing rate(Hz)")
 		plt.title(f"Firing rate BoxPlot ({filename}) n = {loop//8} OL")
+		
+		plt.gca().spines['right'].set_visible(False)
+		plt.gca().spines['top'].set_visible(False)
+		
 		#plt.show()
-		plt.savefig(f"./0/firingrate/fig2_OL_Box_{filename}.png", facecolor = "azure", edgecolor = "coral")
+		plt.savefig(f"./result/firingrate/fig2_OL_Box_{filename}.svg", facecolor = "white", edgecolor = "coral")
 		
 		
 
@@ -213,6 +138,6 @@ def FR():
 
 
 
-	for spike_id, filename in zip([firing_id_HPC_PYR, firing_id_HPC_BAS, firing_id_HPC_OLM, firing_id_MS_GABA, firing_id_MS_ACh, firing_id_MS_Glu, firing_id_LS_GABA], ["HPC_PYR", "HPC_BAS", "HPC_OLM", "MS_GABA", "MS_ACh", "MS_Glu", "LS_GABA"]):
-	    CC_Box(spike_id, filename)
+	for spike_id, filename in zip([firing_id_HPC_PYR, firing_id_HPC_BAS, firing_id_HPC_OLM], ["HPC_PYR", "HPC_BAS", "HPC_OLM"]):
+	    Box(spike_id, filename)
 

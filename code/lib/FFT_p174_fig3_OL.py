@@ -125,13 +125,13 @@ def FFT():
 	p_beta_bon = bonferroni(p_value_beta)
 	p_gamma_bon = bonferroni(p_value_gamma)
 	
-	with open(f"./0/FFT/fig3_OL_delta_ttest.csv", "w", newline = "") as f:
+	with open(f"./result/FFT/fig3_OL_delta_ttest.csv", "w", newline = "") as f:
 		csv.writer(f).writerow(p_delta_bon)
-	with open(f"./0/FFT/fig3_OL_theta_ttest.csv", "w", newline = "") as f:
+	with open(f"./result/FFT/fig3_OL_theta_ttest.csv", "w", newline = "") as f:
 		csv.writer(f).writerow(p_theta_bon)
-	with open(f"./0/FFT/fig3_OL_beta_ttest.csv", "w", newline = "") as f:
+	with open(f"./result/FFT/fig3_OL_beta_ttest.csv", "w", newline = "") as f:
 		csv.writer(f).writerow(p_beta_bon)
-	with open(f"./0/FFT/fig3_OL_gamma_ttest.csv", "w", newline = "") as f:
+	with open(f"./result/FFT/fig3_OL_gamma_ttest.csv", "w", newline = "") as f:
 		csv.writer(f).writerow(p_gamma_bon)
 
 
@@ -172,7 +172,9 @@ def FFT():
 		        yerr = e, 
 		        tick_label = label,
 		        error_kw = error_bar_set,
-		        align = "center" )
+		        align = "center",
+		        color = ["white", "gray"],
+		        edgecolor = "black")
 		
 		
 		loc_x = 0.99   # location of * mark
@@ -183,10 +185,15 @@ def FFT():
 		
 		y_height = (max(y) + max(e)) * 1.2   # y_axis limit
 		plt.ylim(0, y_height)
+
+		plt.gca().spines['right'].set_visible(False)
+		plt.gca().spines['top'].set_visible(False)
 		
 		plt.title(f"Power Spectrum {filename}  n = {loop//8}  (mean±SD) OL", size = 10, y = 1.0)
 		plt.ylabel("Amplitude (a.u)", size = 10)
-		plt.savefig(f"./0/FFT/fig3_OL_FFT_{filename}.png", facecolor = "azure", edgecolor = "coral")
+		plt.savefig(f"./result/FFT/fig3_OL_FFT_{filename}.svg", facecolor = "white", edgecolor = "coral")
+		
+		
 		#plt.show()
 		plt.close()
 
