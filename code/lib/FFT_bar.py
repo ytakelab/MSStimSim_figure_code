@@ -1,10 +1,10 @@
-def FFT(id, projection = "111"):
+def FFT():
 	import matplotlib.pyplot as plt
 	import numpy as np
 	from scipy import signal
 
 
-	V_csv = np.loadtxt(f'./tmp/LFP/LFP{id}.csv', delimiter=',')
+	V_csv = np.loadtxt(f'./tmp/LFP/LFP1.csv', delimiter=',')
 
 	tv = V_csv[0][2000:]                  # time    [tstart(NEURON) / h.dt(NEURON) :]
 	LFP = V_csv[1][2000:]
@@ -118,11 +118,13 @@ def FFT(id, projection = "111"):
 	x = np.arange(4)
 	label = np.array(["δ(delta)", "Θ(theta)", "β(beta)", "γ(gamma)"])
 	y = np.array([delta_amp, theta_amp, beta_amp, gamma_amp])
-	plt.bar(x, y, tick_label = label, align = "center" )
+	plt.bar(x, y, tick_label = label, align = "center", color = ["black" for _ in range(4)])
+	
+	plt.gca().spines['right'].set_visible(False)
+	plt.gca().spines['top'].set_visible(False)
 
-
-	plt.title(f"Power Spectrum", size = 10, y = 1.0)
-	plt.ylabel("Amplitude (a.u)", size = 25)
-	plt.savefig(f"./tmp/FFT/HPC_FFT{id}.png", facecolor = "azure", edgecolor = "coral")
+	plt.title(f"Power Spectrum", y = 1.0)
+	plt.ylabel("Amplitude (a.u)")
+	plt.savefig(f"./tmp/FFT/HPC_FFT.png", facecolor = "white", edgecolor = "coral")
 	#plt.show()
 	plt.close()
