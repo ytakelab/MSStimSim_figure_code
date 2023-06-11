@@ -345,6 +345,18 @@ class Poistim2():
 
 
 
+class Msinput():   # implemented as a external input
+    def __init__(self, tstop):
+        self.poistim = h.NetStim(0.5)
+
+        self.poistim.interval = 150
+        self.poistim.number = tstop / self.poistim.interval 
+        self.poistim.start = 0
+        self.poistim.noise = 0  # not random
+
+
+
+
 
 
 
