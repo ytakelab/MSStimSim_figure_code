@@ -218,8 +218,8 @@ def main_go():
             cell_num = np.random.randint(0,ncells_b,input_num_pb)
             for j in cell_num:
                 mag1, mag2 = choice(boot), choice(boot)
-                nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, bas_neuron[j].esyn_AMPA ,10 , 2 , 0.36e-2 * mag1 , sec = pyr_neuron[i].soma))  # baseline 0.36e-3
-                nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, bas_neuron[j].esyn_NMDA ,10 , 2 , 1.38e-4 * mag2 , sec = pyr_neuron[i].soma))  # baseline 1.38e-5
+                nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, bas_neuron[j].esyn_AMPA ,10 , 2 , 0.36e-3 * mag1 , sec = pyr_neuron[i].soma))  # baseline 0.36e-3
+                nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, bas_neuron[j].esyn_NMDA ,10 , 2 , 1.38e-5 * mag2 , sec = pyr_neuron[i].soma))  # baseline 1.38e-5
                 if mag1 == mag2 == purpose_magA:
                     connection_save_mag("PYR_BAS", purpose_magA, i, j, sim_count, seed_con, seed_wei)
                 if mag1 == mag2 == purpose_magB:
@@ -401,7 +401,7 @@ def main_go():
             cell_num = np.random.randint(0,ncells_o,input_gaba_olm)
             for j in cell_num:
                 mag1 = choice(boot)
-                nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, olm_neuron[j].isyn_GABA ,10 , 2 , 2.0e-4 * mag1 , sec = ms_gaba[i].soma))
+                nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, olm_neuron[j].isyn_GABA ,10 , 2 , 2.0e-4 * mag1 , sec = ms_gaba[i].soma))  # baseline 2.0e-4
                 if mag1 == purpose_magA:
                     connection_save_mag("GABA_OLM", purpose_magA, i, j, sim_count, seed_con, seed_wei)
                 if mag1 == purpose_magB:
@@ -413,7 +413,7 @@ def main_go():
             cell_num = np.random.randint(0,ncells_b,input_gaba_bas)
             for j in cell_num:
                 mag1 = choice(boot)
-                nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, bas_neuron[j].isyn_GABA2 ,10 , 2 , 2.0e-4 * mag1 , sec = ms_gaba[i].soma))
+                nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, bas_neuron[j].isyn_GABA2 ,10 , 2 , 2.0e-4 * mag1 , sec = ms_gaba[i].soma))  # baseline 2.0e-4
                 if mag1 == purpose_magA:
                     connection_save_mag("GABA_BAS", purpose_magA, i, j, sim_count, seed_con, seed_wei)
                 if mag1 == purpose_magB:
@@ -738,6 +738,36 @@ def main_go():
 
 
 
+        # MS input (implemented as a external input)
+        stimMSinp1 = [Kmodel.Msinput(tstop) for i in range(ncells_b)]
+        #random_weight = boot_weight(1.6e-3)
+        for j in range(ncells_b):
+            #nclist.append(h.NetCon(stim10[j].poistim, bas_neuron[j].isyn_GABA2, 0 , 0 , choice(random_weight)))
+            nclist.append(h.NetCon(stimMSinp1[j].poistim, bas_neuron[j].isyn_GABA2, 0 , 0 , 1.6))  # Table 1.6e-3
+
+        """
+        rds10 = [h.Random() for i in range(ncells_b)]
+        for j in range(ncells_b):
+            rds1[j].negexp(1)           
+            rds1[j].MCellRan4(seed + 9000 + j, seed + 9000 + j)		
+            stim1[j].poistim.noiseFromRandom(rds1[j])
+        """
+
+        stimMSinp2 = [Kmodel.Msinput(tstop) for i in range(ncells_o)]
+        #random_weight = boot_weight(1.6e-3)
+        for j in range(ncells_o):
+            #nclist.append(h.NetCon(stim11[j].poistim, olm_neuron[j].isyn_GABA, 0 , 0 , choice(random_weight)))
+            nclist.append(h.NetCon(stimMSinp2[j].poistim, olm_neuron[j].isyn_GABA, 0 , 0 , 1.6))  # Table 1.6e-3
+
+        """
+        rds11 = [h.Random() for i in range(ncells_o)]
+        for j in range(ncells_o):
+            rds2[j].negexp(1)           
+            rds2[j].MCellRan4(seed + 10000 + j, seed + 10000 + j)		
+            stim2[j].poistim.noiseFromRandom(rds2[j])
+        """
+
+
 
 
 
@@ -943,7 +973,7 @@ def main_go():
         ax[2].plot(tv.as_numpy(), vs_LFP.as_numpy()/ncells_p)
         ax[2].set_xlim(tstart,tstop)
         #ax[2].set_ylim(0,2)  # Focus on little change of LFP.
-        ax[2].set_ylim(1,4)
+        #ax[2].set_ylim(0.8, 3)
 
 
 
