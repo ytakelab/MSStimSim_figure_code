@@ -5,6 +5,20 @@ normal script with direct main function
 Copyright (C) 2022 Takeuchi lab
 """
 
+"""
+Full Scale model for epileptic occur.
+
+MS input was implemented as direct external inputs into BAS, OLM.
+It was constant timing(per 150ms) and constant weight (MS input had no randomness).
+MS input weight was normally 1.6e-3 (based on Ketamine article table).
+
+But, 
+1.6e-1 (value of table * 100) ->  probably baseline activity.
+1.6    (value of table * 1000) ->  Epilepsy ?
+
+
+"""
+
 def main_go():
     # import libraries
     import sys
@@ -30,19 +44,9 @@ def main_go():
     result_fldr = "../results/"
     fig_file_name = "fig_template.pdf"
 
-    """
-    # import seed values of purposed magnification connection
-    seed_tmp = np.loadtxt('tmp/connection_mag/seed_purposedmag/seed_purposedmag.csv', delimiter = ',', dtype = 'int64')
-    seed_tmp = [list(i) for i in seed_tmp]
-    seed_list = []
-    for i in seed_tmp:
-        if i not in seed_list:
-            seed_list.append(i)
-    """
     
     # loop setting
-    #simnum = len(seed_list)
-    simnum = 1
+    simnum = 50
     prep_sum = 0
     calc_sum = 0
     data_sum = 0
@@ -63,16 +67,13 @@ def main_go():
 
         # general parameters
         tstop = 2000
-        tstart = 200  # just a min of x-axis
+        tstart = 1000  # just a min of x-axis
         v_init = -65.0
 
         # seed setting
         seed_con, seed_wei, seed_poisson_timing = np.random.randint(1,10000000), np.random.randint(1,10000000), np.random.randint(1,10000000)
-        #seed_con = seed_list[sim_count][0]  
         print(f"seed_connection = {seed_con}")
         np.random.seed(seed_con)
-        
-        #seed_wei = seed_list[sim_count][1]  
         print(f"seed_weight = {seed_wei}")
         random.seed(seed_wei)
 
@@ -136,18 +137,6 @@ def main_go():
 
 
 
-
-        # initilize connection csv file
-        connection_pattern = ["PYR_PYR", "PYR_BAS", "PYR_OLM", "BAS_PYR", "BAS_BAS", "OLM_PYR",
-                              "GABA_ACh", "GABA_Glu", "ACh_GABA", "ACh_Glu", "Glu_GABA", "Glu_Ach",
-                              "ACh_OLM", "ACh_BAS", "ACh_PYR", "GABA_OLM", "GABA_BAS", "Glu_OLM", "Glu_BAS", "Glu_PYR",
-                              "PYR_LS", "LS_GABA", "LS_ACh" ]
-        #for filename in connection_pattern:
-            #initialize_connection_file(filename, sim_count)
-
-
-
-
         # connection settings
         nclist = []
         nclist_MS = []
@@ -194,10 +183,6 @@ def main_go():
             for j in range(dist[i]):
                 boot.append(weight_list[i])   # boot is magnification
 
-        purpose_magA = 100
-        purpose_magB = 100
-
-
 
 
         # connections from pyramidal to pyramidal
@@ -207,11 +192,6 @@ def main_go():
                 mag1, mag2 = choice(boot), choice(boot)
                 nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, pyr_neuron[j].esyn_AMPA ,10 , 2 , 0.02e-3 * mag1 , sec = pyr_neuron[i].soma))
                 nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, pyr_neuron[j].esyn_NMDA ,10 , 2 , 0.004e-3 * mag2 , sec = pyr_neuron[i].soma))
-                if mag1 == mag2 == purpose_magA:
-                    connection_save_mag("PYR_PYR", purpose_magA, i, j, sim_count, seed_con, seed_wei)
-                if mag1 == mag2 == purpose_magB:
-                    connection_save_mag("PYR_PYR", purpose_magB, i, j, sim_count, seed_con, seed_wei)
-            #connection_save("PYR_PYR", cell_num, sim_count)
            
         # connections from pyramidal to basket
         for i in range(ncells_p):
@@ -220,11 +200,6 @@ def main_go():
                 mag1, mag2 = choice(boot), choice(boot)
                 nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, bas_neuron[j].esyn_AMPA ,10 , 2 , 0.36e-3 * mag1 , sec = pyr_neuron[i].soma))  # baseline 0.36e-3
                 nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, bas_neuron[j].esyn_NMDA ,10 , 2 , 1.38e-5 * mag2 , sec = pyr_neuron[i].soma))  # baseline 1.38e-5
-                if mag1 == mag2 == purpose_magA:
-                    connection_save_mag("PYR_BAS", purpose_magA, i, j, sim_count, seed_con, seed_wei)
-                if mag1 == mag2 == purpose_magB:
-                    connection_save_mag("PYR_BAS", purpose_magB, i, j, sim_count, seed_con, seed_wei)
-            #connection_save("PYR_BAS", cell_num, sim_count)
 
         # connections from pyramidal to OLM
         for i in range(ncells_p):
@@ -233,11 +208,7 @@ def main_go():
                 mag1, mag2 = choice(boot), choice(boot)
                 nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, olm_neuron[j].esyn_AMPA ,10 , 2 , 0.36e-3 * mag1 , sec = pyr_neuron[i].soma))
                 nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, olm_neuron[j].esyn_NMDA ,10 , 2 , 0.7e-3 * mag2 , sec = pyr_neuron[i].soma))
-                if mag1 == mag2 == purpose_magA:
-                    connection_save_mag("PYR_OLM", purpose_magA, i, j, sim_count, seed_con, seed_wei)
-                if mag1 == mag2 == purpose_magB:
-                    connection_save_mag("PYR_OLM", purpose_magB, i, j, sim_count, seed_con, seed_wei)
-            #connection_save("PYR_OLM", cell_num, sim_count)
+
 
         # connections from basket to pyramidal
         for i in range(ncells_b):
@@ -245,11 +216,6 @@ def main_go():
             for j in cell_num:
                 mag1 = choice(boot)
                 nclist.append(h.NetCon(bas_neuron[i].soma(0.5)._ref_v, pyr_neuron[j].isyn_GABA ,10 , 2 , 0.72e-3 * mag1 , sec = bas_neuron[i].soma))
-                if mag1 == purpose_magA:
-                    connection_save_mag("BAS_PYR", purpose_magA, i, j, sim_count, seed_con, seed_wei)
-                if mag1 == purpose_magB:
-                    connection_save_mag("BAS_PYR", purpose_magB, i, j, sim_count, seed_con, seed_wei)
-            #connection_save("BAS_PYR", cell_num, sim_count)
 
         # connections from basket to basket
         for i in range(ncells_b):
@@ -257,11 +223,7 @@ def main_go():
             for j in cell_num:
                 mag1 = choice(boot)
                 nclist.append(h.NetCon(bas_neuron[i].soma(0.5)._ref_v, bas_neuron[j].isyn_GABA ,10 , 2 , 4.5e-3 * mag1 , sec = bas_neuron[i].soma))
-                if mag1 == purpose_magA:
-                    connection_save_mag("BAS_BAS", purpose_magA, i, j, sim_count, seed_con, seed_wei)
-                if mag1 == purpose_magB:
-                    connection_save_mag("BAS_BAS", purpose_magB, i, j, sim_count, seed_con, seed_wei)
-            #connection_save("BAS_BAS", cell_num, sim_count)
+
 
         # connections from OLM to pyramidal
         for i in range(ncells_o):
@@ -269,11 +231,6 @@ def main_go():
             for j in cell_num:
                 mag1 = choice(boot)
                 nclist.append(h.NetCon(olm_neuron[i].soma(0.5)._ref_v, pyr_neuron[j].isyn_GABA2 ,10 , 2 , 72e-3 * mag1 , sec = olm_neuron[i].soma))  # baseline 72e-3
-                if mag1 == purpose_magA:
-                    connection_save_mag("OLM_PYR", purpose_magA, i, j, sim_count, seed_con, seed_wei)
-                if mag1 == purpose_magB:
-                    connection_save_mag("OLM_PYR", purpose_magB, i, j, sim_count, seed_con, seed_wei)
-            #connection_save("OLM_PYR", cell_num, sim_count)
 
 
 
@@ -284,11 +241,7 @@ def main_go():
             for j in cell_num:
                 mag1 = choice(boot)
                 nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, ms_ach[j].isyn_GABA ,10 , 2 , 1.0e-5 * mag1 , sec = ms_gaba[i].soma))
-                if mag1 == purpose_magA:
-                    connection_save_mag("GABA_ACh", purpose_magA, i, j, sim_count, seed_con, seed_wei)
-                if mag1 == purpose_magB:
-                    connection_save_mag("GABA_ACh", purpose_magB, i, j, sim_count, seed_con, seed_wei)
-            #connection_save("GABA_ACh", cell_num, sim_count)
+
 
         # connections from GABA to Glu
         for i in range(ncells_ms_gaba):
@@ -296,11 +249,7 @@ def main_go():
             for j in cell_num:
                 mag1 = choice(boot)
                 nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, ms_glu[j].isyn_GABA ,10 , 2 , 1.0e-5 * mag1 , sec = ms_gaba[i].soma))
-                if mag1 == purpose_magA:
-                    connection_save_mag("GABA_Glu", purpose_magA, i, j, sim_count, seed_con, seed_wei)
-                if mag1 == purpose_magB:
-                    connection_save_mag("GABA_Glu", purpose_magB, i, j, sim_count, seed_con, seed_wei)
-            #connection_save("GABA_Glu", cell_num, sim_count)
+
 
         # connections from Ach to GABA
         for i in range(ncells_ms_ach):
@@ -309,11 +258,7 @@ def main_go():
                 mag1, mag2 = choice(boot), choice(boot)
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, ms_gaba[j].esyn_Nicotine ,10 , 2 , 23.8e-6 * mag1 , sec = ms_ach[i].soma))
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, ms_gaba[j].esyn_Muscarine ,10 , 2 , 6.71e-6 * mag2 , sec = ms_ach[i].soma)) 
-                if mag1 == mag2 == purpose_magA:
-                    connection_save_mag("ACh_GABA", purpose_magA, i, j, sim_count, seed_con, seed_wei)
-                if mag1 == mag2 == purpose_magB:
-                    connection_save_mag("ACh_GABA", purpose_magB, i, j, sim_count, seed_con, seed_wei) 
-            #connection_save("ACh_GABA", cell_num, sim_count) 
+
 
         # connections from Ach to Glu
         for i in range(ncells_ms_ach):
@@ -322,11 +267,7 @@ def main_go():
                 mag1, mag2 = choice(boot), choice(boot)
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, ms_glu[j].esyn_Nicotine ,10 , 2 , 23.8e-6 * mag1 , sec = ms_ach[i].soma))
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, ms_glu[j].esyn_Muscarine ,10 , 2 , 6.71e-6 * mag2 , sec = ms_ach[i].soma)) 
-                if mag1 == mag2 == purpose_magA:
-                    connection_save_mag("ACh_Glu", purpose_magA, i, j, sim_count, seed_con, seed_wei)
-                if mag1 == mag2 == purpose_magB:
-                    connection_save_mag("ACh_Glu", purpose_magB, i, j, sim_count, seed_con, seed_wei) 
-            #connection_save("ACh_Glu", cell_num, sim_count)   
+
 
         # connections from Glu to GABA
         for i in range(ncells_ms_glu):
@@ -335,11 +276,7 @@ def main_go():
                 mag1, mag2 = choice(boot), choice(boot)
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, ms_gaba[j].esyn_NMDA ,10 , 2 , 2.0e-5 * mag1 , sec = ms_glu[i].soma))
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, ms_gaba[j].esyn_AMPA ,10 , 2 , 2.0e-5 * mag2 , sec = ms_glu[i].soma))
-                if mag1 == mag2 == purpose_magA:
-                    connection_save_mag("Glu_GABA", purpose_magA, i, j, sim_count, seed_con, seed_wei)
-                if mag1 == mag2 == purpose_magB:
-                    connection_save_mag("Glu_GABA", purpose_magB, i, j, sim_count, seed_con, seed_wei) 
-            #connection_save("Glu_GABA", cell_num, sim_count)
+
 
         # connections from Glu to Ach
         for i in range(ncells_ms_glu):
@@ -348,11 +285,7 @@ def main_go():
                 mag1, mag2 = choice(boot), choice(boot)
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, ms_ach[j].esyn_NMDA ,10 , 2 , 2.0e-5 * mag1 , sec = ms_glu[i].soma))
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, ms_ach[j].esyn_AMPA ,10 , 2 , 2.0e-3 * mag2 , sec = ms_glu[i].soma))
-                if mag1 == mag2 == purpose_magA:
-                    connection_save_mag("Glu_ACh", purpose_magA, i, j, sim_count, seed_con, seed_wei)
-                if mag1 == mag2 == purpose_magB:
-                    connection_save_mag("Glu_ACh", purpose_magB, i, j, sim_count, seed_con, seed_wei) 
-            #connection_save("Glu_ACh", cell_num, sim_count)
+
 
 
 
@@ -364,11 +297,7 @@ def main_go():
                 mag1, mag2 = choice(boot), choice(boot)
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, olm_neuron[j].esyn_Nicotine ,10 , 2 , 23.8e-5 * mag1 , sec = ms_ach[i].soma))
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, olm_neuron[j].esyn_Muscarine ,10 , 2 , 6.71e-5 * mag2 , sec = ms_ach[i].soma)) 
-                if mag1 == mag2 == purpose_magA:
-                    connection_save_mag("ACh_OLM", purpose_magA, i, j, sim_count, seed_con, seed_wei)
-                if mag1 == mag2 == purpose_magB:
-                    connection_save_mag("ACh_OLM", purpose_magB, i, j, sim_count, seed_con, seed_wei) 
-            #connection_save("ACh_OLM", cell_num, sim_count) 
+
 
         # connections from Ach to BAS
         for i in range(ncells_ms_ach):
@@ -377,11 +306,7 @@ def main_go():
                 mag1, mag2 = choice(boot), choice(boot)
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, bas_neuron[j].esyn_Nicotine ,10 , 2 , 23.8e-5 * mag1 , sec = ms_ach[i].soma))
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, bas_neuron[j].esyn_Muscarine ,10 , 2 , 6.71e-5 * mag2 , sec = ms_ach[i].soma))  
-                if mag1 == mag2 == purpose_magA:
-                    connection_save_mag("ACh_BAS", purpose_magA, i, j, sim_count, seed_con, seed_wei)
-                if mag1 == mag2 == purpose_magB:
-                    connection_save_mag("ACh_BAS", purpose_magB, i, j, sim_count, seed_con, seed_wei) 
-            #connection_save("ACh_BAS", cell_num, sim_count)
+
 
         # connections from Ach to PYR
         for i in range(ncells_ms_ach):
@@ -390,11 +315,7 @@ def main_go():
                 mag1, mag2 = choice(boot), choice(boot)
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, pyr_neuron[j].esyn_Nicotine ,10 , 2 , 23.8e-4 * mag1 , sec = ms_ach[i].soma))
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, pyr_neuron[j].esyn_Muscarine ,10 , 2 , 6.71e-4 * mag2 , sec = ms_ach[i].soma))
-                if mag1 == mag2 == purpose_magA:
-                    connection_save_mag("ACh_PYR", purpose_magA, i, j, sim_count, seed_con, seed_wei)
-                if mag1 == mag2 == purpose_magB:
-                    connection_save_mag("ACh_PYR", purpose_magB, i, j, sim_count, seed_con, seed_wei) 
-            #connection_save("ACh_PYR", cell_num, sim_count)
+
 
         # connections from GABA to OLM
         for i in range(ncells_ms_gaba):
@@ -402,11 +323,7 @@ def main_go():
             for j in cell_num:
                 mag1 = choice(boot)
                 nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, olm_neuron[j].isyn_GABA ,10 , 2 , 2.0e-4 * mag1 , sec = ms_gaba[i].soma))  # baseline 2.0e-4
-                if mag1 == purpose_magA:
-                    connection_save_mag("GABA_OLM", purpose_magA, i, j, sim_count, seed_con, seed_wei)
-                if mag1 == purpose_magB:
-                    connection_save_mag("GABA_OLM", purpose_magB, i, j, sim_count, seed_con, seed_wei)
-            #connection_save("GABA_OLM", cell_num, sim_count)
+
 
         # connections from GABA to BAS
         for i in range(ncells_ms_gaba):
@@ -414,11 +331,7 @@ def main_go():
             for j in cell_num:
                 mag1 = choice(boot)
                 nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, bas_neuron[j].isyn_GABA2 ,10 , 2 , 2.0e-4 * mag1 , sec = ms_gaba[i].soma))  # baseline 2.0e-4
-                if mag1 == purpose_magA:
-                    connection_save_mag("GABA_BAS", purpose_magA, i, j, sim_count, seed_con, seed_wei)
-                if mag1 == purpose_magB:
-                    connection_save_mag("GABA_BAS", purpose_magB, i, j, sim_count, seed_con, seed_wei)
-            #connection_save("GABA_BAS", cell_num, sim_count)
+
 
         # connections from Glu to OLM
         for i in range(ncells_ms_glu):
@@ -427,11 +340,7 @@ def main_go():
                 mag1, mag2 = choice(boot), choice(boot)
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, olm_neuron[j].esyn_NMDA ,10 , 2 , 2.0e-5 * mag1 , sec = ms_glu[i].soma))
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, olm_neuron[j].esyn_AMPA ,10 , 2 , 2.0e-4 * mag2 , sec = ms_glu[i].soma))
-                if mag1 == mag2 == purpose_magA:
-                    connection_save_mag("Glu_OLM", purpose_magA, i, j, sim_count, seed_con, seed_wei)
-                if mag1 == mag2 == purpose_magB:
-                    connection_save_mag("Glu_OLM", purpose_magB, i, j, sim_count, seed_con, seed_wei) 
-            #connection_save("Glu_OLM", cell_num, sim_count)
+
 
         # connections from Glu to BAS
         for i in range(ncells_ms_glu):
@@ -440,11 +349,7 @@ def main_go():
                 mag1, mag2 = choice(boot), choice(boot)
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, bas_neuron[j].esyn_NMDA ,10 , 2 , 2.0e-5 * mag1 , sec = ms_glu[i].soma))
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, bas_neuron[j].esyn_AMPA ,10 , 2 , 2.0e-5 * mag2 , sec = ms_glu[i].soma))
-                if mag1 == mag2 == purpose_magA:
-                    connection_save_mag("Glu_BAS", purpose_magA, i, j, sim_count, seed_con, seed_wei)
-                if mag1 == mag2 == purpose_magB:
-                    connection_save_mag("Glu_BAS", purpose_magB, i, j, sim_count, seed_con, seed_wei) 
-            #connection_save("Glu_BAS", cell_num, sim_count)
+
 
         # connections from Glu to PYR
         for i in range(ncells_ms_glu):
@@ -453,11 +358,7 @@ def main_go():
                 mag1, mag2 = choice(boot), choice(boot)
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, pyr_neuron[j].esyn_NMDA_MS ,10 , 2 , 2.0e-5 * mag1 , sec = ms_glu[i].soma))
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, pyr_neuron[j].esyn_AMPA_MS ,10 , 2 , 2.0e-5 * mag2 , sec = ms_glu[i].soma))
-                if mag1 == mag2 == purpose_magA:
-                    connection_save_mag("Glu_PYR", purpose_magA, i, j, sim_count, seed_con, seed_wei)
-                if mag1 == mag2 == purpose_magB:
-                    connection_save_mag("Glu_PYR", purpose_magB, i, j, sim_count, seed_con, seed_wei) 
-            #connection_save("Glu_PYR", cell_num, sim_count)
+
 
 
 
@@ -468,11 +369,7 @@ def main_go():
                 mag1, mag2 = choice(boot), choice(boot)
                 nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, ls[j].esyn_AMPA ,10 , 2 , 2.0e-4 * mag1 , sec = pyr_neuron[i].soma))
                 nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, ls[j].esyn_NMDA ,10 , 2 , 2.0e-4 * mag2 , sec = pyr_neuron[i].soma))
-                if mag1 == mag2 == purpose_magA:
-                    connection_save_mag("PYR_LS", purpose_magA, i, j, sim_count, seed_con, seed_wei)
-                if mag1 == mag2 == purpose_magB:
-                    connection_save_mag("PYR_LS", purpose_magB, i, j, sim_count, seed_con, seed_wei) 
-            #connection_save("PYR_LS", cell_num, sim_count)
+
 
         # connections from LS to GABA
         for i in range(ncells_ls):
@@ -480,11 +377,7 @@ def main_go():
             for j in cell_num:
                 mag1 = choice(boot)
                 nclist.append(h.NetCon(ls[i].soma(0.5)._ref_v, ms_gaba[j].isyn_GABA ,10 , 2 , 1.0e-6 * mag1 , sec = ls[i].soma))
-                if mag1 == purpose_magA:
-                    connection_save_mag("LS_GABA", purpose_magA, i, j, sim_count, seed_con, seed_wei)
-                if mag1 == purpose_magB:
-                    connection_save_mag("LS_GABA", purpose_magB, i, j, sim_count, seed_con, seed_wei) 
-            #connection_save("LS_GABA", cell_num, sim_count)
+
 
         # connections from LS to Ach
         for i in range(ncells_ls):
@@ -492,11 +385,7 @@ def main_go():
             for j in cell_num:
                 mag1 = choice(boot)
                 nclist.append(h.NetCon(ls[i].soma(0.5)._ref_v, ms_ach[j].isyn_GABA ,10 , 2 , 1.0e-5 * mag1 , sec = ls[i].soma))
-                if mag1 == purpose_magA:
-                    connection_save_mag("LS_ACh", purpose_magA, i, j, sim_count, seed_con, seed_wei)
-                if mag1 == purpose_magB:
-                    connection_save_mag("LS_ACh", purpose_magB, i, j, sim_count, seed_con, seed_wei) 
-            #connection_save("LS_ACh", cell_num, sim_count)
+
 
 
 
@@ -527,7 +416,6 @@ def main_go():
 
 
         seed = seed_poisson_timing
-        #seed = 6574487
         print(f"seed_poisson_timing = {seed}")
 
         # random backgroud activity according to Poisson process ( HPC )
@@ -743,7 +631,7 @@ def main_go():
         #random_weight = boot_weight(1.6e-3)
         for j in range(ncells_b):
             #nclist.append(h.NetCon(stim10[j].poistim, bas_neuron[j].isyn_GABA2, 0 , 0 , choice(random_weight)))
-            nclist.append(h.NetCon(stimMSinp1[j].poistim, bas_neuron[j].isyn_GABA2, 0 , 0 , 1.6))  # Table 1.6e-3
+            nclist.append(h.NetCon(stimMSinp1[j].poistim, bas_neuron[j].isyn_GABA2, 0 , 0 , 1.6e-1))  # Table 1.6e-3
 
         """
         rds10 = [h.Random() for i in range(ncells_b)]
@@ -757,7 +645,7 @@ def main_go():
         #random_weight = boot_weight(1.6e-3)
         for j in range(ncells_o):
             #nclist.append(h.NetCon(stim11[j].poistim, olm_neuron[j].isyn_GABA, 0 , 0 , choice(random_weight)))
-            nclist.append(h.NetCon(stimMSinp2[j].poistim, olm_neuron[j].isyn_GABA, 0 , 0 , 1.6))  # Table 1.6e-3
+            nclist.append(h.NetCon(stimMSinp2[j].poistim, olm_neuron[j].isyn_GABA, 0 , 0 , 1.6e-1))  # Table 1.6e-3
 
         """
         rds11 = [h.Random() for i in range(ncells_o)]
@@ -921,7 +809,7 @@ def main_go():
         for i in range(int(tvec.size())):
             j = int(idvec.x[i])
             spikes[j] = np.append(spikes[j], tvec.x[i])
-
+        """
         f, ax = plt.subplots(3, sharex = True)
         colors_p = [[1,0,0] for i in range(ncells_p)]
         colors_b = [[0,0,1] for i in range(ncells_b)]
@@ -972,7 +860,7 @@ def main_go():
 
         ax[2].plot(tv.as_numpy(), vs_LFP.as_numpy()/ncells_p)
         ax[2].set_xlim(tstart,tstop)
-        #ax[2].set_ylim(0,2)  # Focus on little change of LFP.
+        ax[2].set_ylim(0,3)  # Focus on little change of LFP.
         #ax[2].set_ylim(0.8, 3)
 
 
@@ -986,7 +874,7 @@ def main_go():
         ax[1].legend()
         plt.show()
         #plt.savefig(result_fldr + fig_file_name)
-
+        """
 
 
         """
@@ -1038,7 +926,7 @@ def main_go():
         for i in range(int(tvec_ms.size())):
             j = int(idvec_ms.x[i])
             spikes_ms[j] = np.append(spikes_ms[j], tvec_ms.x[i])
-
+        """
         f, ax = plt.subplots(2, sharex = True)
         colors_gaba = [[0,1,0] for i in range(ncells_ms_gaba)]
         colors_ach = [[0,0,1] for i in range(ncells_ms_ach)]
@@ -1094,7 +982,7 @@ def main_go():
         ax[1].legend()
         plt.xlabel("Time (ms)", size = 25)
         plt.show()
-
+        """
 
 
 
@@ -1142,12 +1030,12 @@ def main_go():
 
 
 
-
+        
         spikes_ls = [np.empty(0) for i in range(ncells_ls)]
         for i in range(int(tvec_ls.size())):
             j = int(idvec_ls.x[i])
             spikes_ls[j] = np.append(spikes_ls[j], tvec_ls.x[i])
-
+        """
         f, ax = plt.subplots(2, sharex = True)
         colors_ls = [[0,1,0] for i in range(ncells_ls)]
         ax[0].eventplot(spikes_ls, colors = colors_ls)
@@ -1178,7 +1066,7 @@ def main_go():
         plt.suptitle("LS activity", size = 25, y = 0.955)
         plt.xlabel("Time (ms)", size = 25)
         plt.show()
-
+        """
 
 
 
