@@ -19,10 +19,16 @@ But,
 
 """
 
-def main_go():
+
+RunSimulation = True  # Do you want to run simulation ?  (If you want only analysis, False.)
+RunFFT = True
+
+
+
+
+if RunSimulation:
     # import libraries
     import sys
-    sys.path.append("../code/helper")
     sys.path.append("../code/lib")
     import Kmodel
     from neuron import h
@@ -31,19 +37,11 @@ def main_go():
     import matplotlib.pyplot as plt
     import csv
     import time
-    from func import initialize_connection_file
-    from func import connection_save
-    from func import connection_save_mag
     from func import boot_weight
     from random import choice
     import random
     
     
-    # inputs and outputs
-    data_fldr = "../data/"
-    result_fldr = "../results/"
-    fig_file_name = "fig_template.pdf"
-
     
     # loop setting
     simnum = 50
@@ -627,32 +625,33 @@ def main_go():
 
 
         # MS input (implemented as a external input)
+        
         stimMSinp1 = [Kmodel.Msinput(tstop) for i in range(ncells_b)]
-        #random_weight = boot_weight(1.6e-3)
+        #random_weight = boot_weight(1.6e-1) # Table 1.6e-3
         for j in range(ncells_b):
-            #nclist.append(h.NetCon(stim10[j].poistim, bas_neuron[j].isyn_GABA2, 0 , 0 , choice(random_weight)))
+            #nclist.append(h.NetCon(stimMSinp1[j].poistim, bas_neuron[j].isyn_GABA2, 0 , 0 , choice(random_weight)))  # randomness of weight
             nclist.append(h.NetCon(stimMSinp1[j].poistim, bas_neuron[j].isyn_GABA2, 0 , 0 , 1.6e-1))  # Table 1.6e-3
 
         """
-        rds10 = [h.Random() for i in range(ncells_b)]
+        rdsMSinp1 = [h.Random() for i in range(ncells_b)]
         for j in range(ncells_b):
-            rds1[j].negexp(1)           
-            rds1[j].MCellRan4(seed + 9000 + j, seed + 9000 + j)		
-            stim1[j].poistim.noiseFromRandom(rds1[j])
+            rdsMSinp1[j].negexp(1)           
+            rdsMSinp1[j].MCellRan4(seed + 17000 + j, seed + 17000 + j)		
+            stimMSinp1[j].poistim.noiseFromRandom(rdsMSinp1[j])
         """
 
         stimMSinp2 = [Kmodel.Msinput(tstop) for i in range(ncells_o)]
-        #random_weight = boot_weight(1.6e-3)
+        #random_weight = boot_weight(1.6e-1)  # Table 1.6e-3
         for j in range(ncells_o):
-            #nclist.append(h.NetCon(stim11[j].poistim, olm_neuron[j].isyn_GABA, 0 , 0 , choice(random_weight)))
+            #nclist.append(h.NetCon(stimMSinp2[j].poistim, olm_neuron[j].isyn_GABA, 0 , 0 , choice(random_weight)))  # randomness of weight
             nclist.append(h.NetCon(stimMSinp2[j].poistim, olm_neuron[j].isyn_GABA, 0 , 0 , 1.6e-1))  # Table 1.6e-3
 
         """
-        rds11 = [h.Random() for i in range(ncells_o)]
+        rdsMSinp2 = [h.Random() for i in range(ncells_o)]
         for j in range(ncells_o):
-            rds2[j].negexp(1)           
-            rds2[j].MCellRan4(seed + 10000 + j, seed + 10000 + j)		
-            stim2[j].poistim.noiseFromRandom(rds2[j])
+            rdsMSinp2[j].negexp(1)           
+            rdsMSinp2[j].MCellRan4(seed + 18000 + j, seed + 18000 + j)		
+            stimMSinp2[j].poistim.noiseFromRandom(rdsMSinp2[j])
         """
 
 
@@ -873,7 +872,7 @@ def main_go():
         plt.xlabel("Time (ms)", size = 25)
         ax[1].legend()
         plt.show()
-        #plt.savefig(result_fldr + fig_file_name)
+        #plt.savefig(hogehoge)
         """
 
 
@@ -1228,6 +1227,16 @@ def main_go():
 
 
 
+print()
 
-if __name__ == '__main__':
-    main_go()
+
+
+if RunFFT:
+    print("start FFT")
+    from lib import FFT_bar
+    FFT_bar.FFT_multi()
+    print("end FFT")
+
+
+
+
