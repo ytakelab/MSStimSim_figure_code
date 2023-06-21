@@ -9,7 +9,8 @@ Copyright (C) 2022 Takeuchi lab
 Full Scale model for epileptic occur.
 
 MS input was implemented as direct external inputs into BAS, OLM.
-It was constant timing(per 150ms) and constant weight (MS input had no randomness).
+It was constant timing(per 150ms) and constant weight (MS input had no randomness), 
+but this randomness can be adjusted, so you should check it before simulation.
 MS input weight was normally 1.6e-3 (based on Ketamine article table).
 
 But, 
@@ -20,10 +21,10 @@ But,
 """
 
 
-RunSimulation = False  # Do you want to run simulation ?  (If you want only analysis, False.)
-RunFFT = False
-RunFR = False
-SaveData = False  # Do you want to save raw data of LFP or spike as a .csv file ?
+RunSimulation = True  # Do you want to run simulation ?  (If you want only analysis, False.)
+RunFFT = True
+RunFR = True
+SaveData = True  # Do you want to save raw data of LFP or spike as a .csv file ?
 Visualize_HPC = False  # visualize from now temporal simulation.
 Visualize_MS = False
 Visualize_LS = False
@@ -48,7 +49,7 @@ if RunSimulation:
     
     
     # loop setting
-    simnum = 1
+    simnum = 50
     prep_sum = 0
     calc_sum = 0
     data_sum = 0
@@ -631,31 +632,35 @@ if RunSimulation:
         # MS input (implemented as a external input)
         
         stimMSinp1 = [Kmodel.Msinput(tstop) for i in range(ncells_b)]
-        #random_weight = boot_weight(1.6e-1) # Table 1.6e-3
+        random_weight = boot_weight(1.6e-1) # Table 1.6e-3
         for j in range(ncells_b):
-            #nclist.append(h.NetCon(stimMSinp1[j].poistim, bas_neuron[j].isyn_GABA2, 0 , 0 , choice(random_weight)))  # randomness of weight
-            nclist.append(h.NetCon(stimMSinp1[j].poistim, bas_neuron[j].isyn_GABA2, 0 , 0 , 1.6e-1))  # Table 1.6e-3
+            nclist.append(h.NetCon(stimMSinp1[j].poistim, bas_neuron[j].isyn_GABA2, 0 , 0 , choice(random_weight)))  # randomness of weight
+            #nclist.append(h.NetCon(stimMSinp1[j].poistim, bas_neuron[j].isyn_GABA2, 0 , 0 , 1.6e-1))  # Table 1.6e-3
 
         """
+        # randomness of timing 
         rdsMSinp1 = [h.Random() for i in range(ncells_b)]
         for j in range(ncells_b):
             rdsMSinp1[j].negexp(1)           
             rdsMSinp1[j].MCellRan4(seed + 17000 + j, seed + 17000 + j)		
             stimMSinp1[j].poistim.noiseFromRandom(rdsMSinp1[j])
+            stimMSinp1[j].poistim.noise = 1
         """
 
         stimMSinp2 = [Kmodel.Msinput(tstop) for i in range(ncells_o)]
-        #random_weight = boot_weight(1.6e-1)  # Table 1.6e-3
+        random_weight = boot_weight(1.6e-1)  # Table 1.6e-3
         for j in range(ncells_o):
-            #nclist.append(h.NetCon(stimMSinp2[j].poistim, olm_neuron[j].isyn_GABA, 0 , 0 , choice(random_weight)))  # randomness of weight
-            nclist.append(h.NetCon(stimMSinp2[j].poistim, olm_neuron[j].isyn_GABA, 0 , 0 , 1.6e-1))  # Table 1.6e-3
+            nclist.append(h.NetCon(stimMSinp2[j].poistim, olm_neuron[j].isyn_GABA, 0 , 0 , choice(random_weight)))  # randomness of weight
+            #nclist.append(h.NetCon(stimMSinp2[j].poistim, olm_neuron[j].isyn_GABA, 0 , 0 , 1.6e-1))  # Table 1.6e-3
 
         """
+        # randomness of timing
         rdsMSinp2 = [h.Random() for i in range(ncells_o)]
         for j in range(ncells_o):
             rdsMSinp2[j].negexp(1)           
             rdsMSinp2[j].MCellRan4(seed + 18000 + j, seed + 18000 + j)		
             stimMSinp2[j].poistim.noiseFromRandom(rdsMSinp2[j])
+            stimMSinp2[j].poistim.noise = 1
         """
 
 
