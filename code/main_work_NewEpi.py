@@ -27,7 +27,7 @@ SaveData = False  # Do you want to save raw data of LFP or spike as a .csv file 
 Visualize_HPC = False  # visualize from now temporal simulation.
 Visualize_MS = False
 Visualize_LS = False
-Visualize_CSV = True  # visualize from stored data.
+Visualize_CSV = False  # visualize from stored data.
 
 
 if RunSimulation:
@@ -68,8 +68,8 @@ if RunSimulation:
         print(f"start {sim_count + 1} simulation")
 
         # general parameters
-        tstop = 10
-        tstart = 0  # just a min of x-axis
+        tstop = 2000
+        tstart = 1000  # just a min of x-axis
         v_init = -65.0
 
         # seed setting
