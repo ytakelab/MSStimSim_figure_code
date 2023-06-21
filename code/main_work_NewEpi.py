@@ -20,8 +20,9 @@ But,
 """
 
 
-RunSimulation = True  # Do you want to run simulation ?  (If you want only analysis, False.)
-RunFFT = True
+RunSimulation = False  # Do you want to run simulation ?  (If you want only analysis, False.)
+RunFFT = False
+RunFR = True
 
 
 
@@ -1233,10 +1234,16 @@ print()
 
 if RunFFT:
     print("start FFT")
-    from lib import FFT_bar
-    FFT_bar.FFT_multi()
+    from lib import FFT
+    FFT.FFT_multi()
     print("end FFT")
 
 
+
+if RunFR:
+    print("start FR analysis")
+    from lib import FR
+    FR.FR()
+    print("end FR analysis")
 
 
