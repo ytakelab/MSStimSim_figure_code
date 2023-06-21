@@ -22,9 +22,12 @@ But,
 
 RunSimulation = False  # Do you want to run simulation ?  (If you want only analysis, False.)
 RunFFT = False
-RunFR = True
-
-
+RunFR = False
+SaveData = False  # Do you want to save raw data of LFP or spike as a .csv file ?
+Visualize_HPC = False  # visualize from now temporal simulation.
+Visualize_MS = False
+Visualize_LS = False
+Visualize_CSV = True  # visualize from stored data.
 
 
 if RunSimulation:
@@ -45,7 +48,7 @@ if RunSimulation:
     
     
     # loop setting
-    simnum = 50
+    simnum = 1
     prep_sum = 0
     calc_sum = 0
     data_sum = 0
@@ -65,8 +68,8 @@ if RunSimulation:
         print(f"start {sim_count + 1} simulation")
 
         # general parameters
-        tstop = 2000
-        tstart = 1000  # just a min of x-axis
+        tstop = 10
+        tstart = 0  # just a min of x-axis
         v_init = -65.0
 
         # seed setting
@@ -809,72 +812,73 @@ if RunSimulation:
         for i in range(int(tvec.size())):
             j = int(idvec.x[i])
             spikes[j] = np.append(spikes[j], tvec.x[i])
-        """
-        f, ax = plt.subplots(3, sharex = True)
-        colors_p = [[1,0,0] for i in range(ncells_p)]
-        colors_b = [[0,0,1] for i in range(ncells_b)]
-        colors_o = [[0,1,0] for i in range(ncells_o)]
-        colors_pbo = colors_p + colors_b + colors_o
-        ax[0].eventplot(spikes, colors = colors_pbo)
+            
+        if Visualize_HPC:
+            f, ax = plt.subplots(3, sharex = True)
+            colors_p = [[1,0,0] for i in range(ncells_p)]
+            colors_b = [[0,0,1] for i in range(ncells_b)]
+            colors_o = [[0,1,0] for i in range(ncells_o)]
+            colors_pbo = colors_p + colors_b + colors_o
+            ax[0].eventplot(spikes, colors = colors_pbo)
 
 
 
-        tbin = 0.2
-        nbin = int((tstop / tbin)) + 1
-        ht = np.linspace(0, tstop, nbin)
+            tbin = 0.2
+            nbin = int((tstop / tbin)) + 1
+            ht = np.linspace(0, tstop, nbin)
 
-        idvec_p_index = [i for i, x in enumerate(idvec) if 0 <= x <= 799]
-        tvec_p = []
-        for i in idvec_p_index:
-            tvec_p.append(tvec[i])
+            idvec_p_index = [i for i, x in enumerate(idvec) if 0 <= x <= 799]
+            tvec_p = []
+            for i in idvec_p_index:
+                tvec_p.append(tvec[i])
 
-        idvec_b_index = [i for i, x in enumerate(idvec) if 800 <= x <= 999]
-        tvec_b = []
-        for i in idvec_b_index:
-            tvec_b.append(tvec[i])
+            idvec_b_index = [i for i, x in enumerate(idvec) if 800 <= x <= 999]
+            tvec_b = []
+            for i in idvec_b_index:
+                tvec_b.append(tvec[i])
 
-        idvec_o_index = [i for i, x in enumerate(idvec) if 1000 <= x <= 1199]
-        tvec_o = []
-        for i in idvec_o_index:
-            tvec_o.append(tvec[i])
+            idvec_o_index = [i for i, x in enumerate(idvec) if 1000 <= x <= 1199]
+            tvec_o = []
+            for i in idvec_o_index:
+                tvec_o.append(tvec[i])
 
-        hg_p = np.zeros(nbin, dtype = int)
-        for i in range(int(len(tvec_p))):
-            ix = int(tvec_p[i]/ tbin)
-            hg_p[ix] = hg_p[ix] + 1
+            hg_p = np.zeros(nbin, dtype = int)
+            for i in range(int(len(tvec_p))):
+                ix = int(tvec_p[i]/ tbin)
+                hg_p[ix] = hg_p[ix] + 1
 
-        hg_b = np.zeros(nbin, dtype = int)
-        for i in range(int(len(tvec_b))):
-            ix = int(tvec_b[i]/ tbin)
-            hg_b[ix] = hg_b[ix] + 1
+            hg_b = np.zeros(nbin, dtype = int)
+            for i in range(int(len(tvec_b))):
+                ix = int(tvec_b[i]/ tbin)
+                hg_b[ix] = hg_b[ix] + 1
 
-        hg_o = np.zeros(nbin, dtype = int)
-        for i in range(int(len(tvec_o))):
-            ix = int(tvec_o[i]/ tbin)
-            hg_o[ix] = hg_o[ix] + 1
+            hg_o = np.zeros(nbin, dtype = int)
+            for i in range(int(len(tvec_o))):
+                ix = int(tvec_o[i]/ tbin)
+                hg_o[ix] = hg_o[ix] + 1
 
-        ax[1].plot(ht, hg_p, color = "red", label = "PYR")
-        ax[1].plot(ht, hg_b, color = "blue", label = "BAS")
-        ax[1].plot(ht, hg_o, color = "green", label = "OLM")
-        ax[1].set_ylim(0,30)
+            ax[1].plot(ht, hg_p, color = "red", label = "PYR")
+            ax[1].plot(ht, hg_b, color = "blue", label = "BAS")
+            ax[1].plot(ht, hg_o, color = "green", label = "OLM")
+            ax[1].set_ylim(0,30)
 
-        ax[2].plot(tv.as_numpy(), vs_LFP.as_numpy()/ncells_p)
-        ax[2].set_xlim(tstart,tstop)
-        ax[2].set_ylim(0,3)  # Focus on little change of LFP.
-        #ax[2].set_ylim(0.8, 3)
+            ax[2].plot(tv.as_numpy(), vs_LFP.as_numpy()/ncells_p)
+            ax[2].set_xlim(tstart,tstop)
+            ax[2].set_ylim(0,3)  # Focus on little change of LFP.
+            #ax[2].set_ylim(0.8, 3)
 
 
 
-        ax[0].set_title("Raster", x = -0.1, y = 0.4, size = 25)
-        ax[1].set_title("Histogram",  x = -0.1, y = 0.4, size = 10)
-        ax[2].set_title("LFP\n(mV)",  x = -0.1, y = 0.4, size = 25) 
+            ax[0].set_title("Raster", x = -0.1, y = 0.4, size = 25)
+            ax[1].set_title("Count",  x = -0.1, y = 0.4, size = 25)
+            ax[2].set_title("LFP\n(mV)",  x = -0.1, y = 0.4, size = 25) 
 
-        plt.suptitle("HPC activity", size = 25, y = 0.955)
-        plt.xlabel("Time (ms)", size = 25)
-        ax[1].legend()
-        plt.show()
-        #plt.savefig(hogehoge)
-        """
+            plt.suptitle("HPC activity", size = 25, y = 0.955)
+            plt.xlabel("Time (ms)", size = 25)
+            ax[1].legend(loc = 'upper right', bbox_to_anchor=(1.0, 2.6))
+            plt.show()
+            
+            
 
 
         """
@@ -926,63 +930,64 @@ if RunSimulation:
         for i in range(int(tvec_ms.size())):
             j = int(idvec_ms.x[i])
             spikes_ms[j] = np.append(spikes_ms[j], tvec_ms.x[i])
-        """
-        f, ax = plt.subplots(2, sharex = True)
-        colors_gaba = [[0,1,0] for i in range(ncells_ms_gaba)]
-        colors_ach = [[0,0,1] for i in range(ncells_ms_ach)]
-        colors_glu = [[1,0,0] for i in range(ncells_ms_glu)]
-        colors_ms = colors_gaba + colors_ach + colors_glu
-        ax[0].eventplot(spikes_ms, colors = colors_ms)
+        
+        if Visualize_MS:
+            f, ax = plt.subplots(2, sharex = True)
+            colors_gaba = [[0,1,0] for i in range(ncells_ms_gaba)]
+            colors_ach = [[0,0,1] for i in range(ncells_ms_ach)]
+            colors_glu = [[1,0,0] for i in range(ncells_ms_glu)]
+            colors_ms = colors_gaba + colors_ach + colors_glu
+            ax[0].eventplot(spikes_ms, colors = colors_ms)
 
 
 
-        tbin = 0.2
-        nbin = int((tstop / tbin)) + 1
-        ht = np.linspace(0, tstop, nbin)
+            tbin = 0.2
+            nbin = int((tstop / tbin)) + 1
+            ht = np.linspace(0, tstop, nbin)
 
-        idvec_gaba_index = [i for i, x in enumerate(idvec_ms) if 0 <= x <= ncells_ms_gaba - 1]
-        tvec_gaba = []
-        for i in idvec_gaba_index:
-            tvec_gaba.append(tvec_ms[i])
+            idvec_gaba_index = [i for i, x in enumerate(idvec_ms) if 0 <= x <= ncells_ms_gaba - 1]
+            tvec_gaba = []
+            for i in idvec_gaba_index:
+                tvec_gaba.append(tvec_ms[i])
 
-        idvec_ach_index = [i for i, x in enumerate(idvec_ms) if ncells_ms_gaba <= x <= ncells_ms_gaba + ncells_ms_ach - 1]
-        tvec_ach = []
-        for i in idvec_ach_index:
-            tvec_ach.append(tvec_ms[i])
+            idvec_ach_index = [i for i, x in enumerate(idvec_ms) if ncells_ms_gaba <= x <= ncells_ms_gaba + ncells_ms_ach - 1]
+            tvec_ach = []
+            for i in idvec_ach_index:
+                tvec_ach.append(tvec_ms[i])
 
-        idvec_glu_index = [i for i, x in enumerate(idvec_ms) if ncells_ms_gaba + ncells_ms_ach <= x <= ncells_ms_gaba + ncells_ms_ach + ncells_ms_glu - 1]
-        tvec_glu = []
-        for i in idvec_glu_index:
-            tvec_glu.append(tvec_ms[i])
+            idvec_glu_index = [i for i, x in enumerate(idvec_ms) if ncells_ms_gaba + ncells_ms_ach <= x <= ncells_ms_gaba + ncells_ms_ach + ncells_ms_glu - 1]
+            tvec_glu = []
+            for i in idvec_glu_index:
+                tvec_glu.append(tvec_ms[i])
 
-        hg_gaba = np.zeros(nbin, dtype = int)
-        for i in range(int(len(tvec_gaba))):
-            ix = int(tvec_gaba[i]/ tbin)
-            hg_gaba[ix] = hg_gaba[ix] + 1
+            hg_gaba = np.zeros(nbin, dtype = int)
+            for i in range(int(len(tvec_gaba))):
+                ix = int(tvec_gaba[i]/ tbin)
+                hg_gaba[ix] = hg_gaba[ix] + 1
 
-        hg_ach = np.zeros(nbin, dtype = int)
-        for i in range(int(len(tvec_ach))):
-            ix = int(tvec_ach[i]/ tbin)
-            hg_ach[ix] = hg_ach[ix] + 1
+            hg_ach = np.zeros(nbin, dtype = int)
+            for i in range(int(len(tvec_ach))):
+                ix = int(tvec_ach[i]/ tbin)
+                hg_ach[ix] = hg_ach[ix] + 1
 
-        hg_glu = np.zeros(nbin, dtype = int)
-        for i in range(int(len(tvec_glu))):
-            ix = int(tvec_glu[i]/ tbin)
-            hg_glu[ix] = hg_glu[ix] + 1
+            hg_glu = np.zeros(nbin, dtype = int)
+            for i in range(int(len(tvec_glu))):
+                ix = int(tvec_glu[i]/ tbin)
+                hg_glu[ix] = hg_glu[ix] + 1
 
-        ax[1].plot(ht, hg_gaba, color = "green", label = "GABA")
-        ax[1].plot(ht, hg_ach, color = "blue", label = "Ach")
-        ax[1].plot(ht, hg_glu, color = "red", label = "Glu")
+            ax[1].plot(ht, hg_gaba, color = "green", label = "GABA")
+            ax[1].plot(ht, hg_ach, color = "blue", label = "Ach")
+            ax[1].plot(ht, hg_glu, color = "red", label = "Glu")
 
 
-        ax[0].set_title("Raster", x = -0.1, y = 0.4, size = 25)
-        ax[1].set_title("Histogram",  x = -0.1, y = 0.4, size = 10)
+            ax[0].set_title("Raster", x = -0.1, y = 0.4, size = 25)
+            ax[1].set_title("Count",  x = -0.1, y = 0.4, size = 25)
 
-        plt.suptitle("MS activity", size = 25, y = 0.955)
-        ax[1].legend()
-        plt.xlabel("Time (ms)", size = 25)
-        plt.show()
-        """
+            plt.suptitle("MS activity", size = 25, y = 0.955)
+            ax[1].legend(loc = 'upper right', bbox_to_anchor=(1.0, 2.45))
+            plt.xlabel("Time (ms)", size = 25)
+            plt.show()
+        
 
 
 
@@ -1035,38 +1040,39 @@ if RunSimulation:
         for i in range(int(tvec_ls.size())):
             j = int(idvec_ls.x[i])
             spikes_ls[j] = np.append(spikes_ls[j], tvec_ls.x[i])
-        """
-        f, ax = plt.subplots(2, sharex = True)
-        colors_ls = [[0,1,0] for i in range(ncells_ls)]
-        ax[0].eventplot(spikes_ls, colors = colors_ls)
+        
+        if Visualize_LS:
+            f, ax = plt.subplots(2, sharex = True)
+            colors_ls = [[0,1,0] for i in range(ncells_ls)]
+            ax[0].eventplot(spikes_ls, colors = colors_ls)
 
 
 
-        tbin = 0.2
-        nbin = int((tstop / tbin)) + 1
-        ht = np.linspace(0, tstop, nbin)
+            tbin = 0.2
+            nbin = int((tstop / tbin)) + 1
+            ht = np.linspace(0, tstop, nbin)
 
-        idvec_ls_index = [i for i, x in enumerate(idvec_ls) if 0 <= x <= ncells_ls - 1]
-        tvec_ls_gaba = []
-        for i in idvec_ls_index:
-            tvec_ls_gaba.append(tvec_ls[i])
+            idvec_ls_index = [i for i, x in enumerate(idvec_ls) if 0 <= x <= ncells_ls - 1]
+            tvec_ls_gaba = []
+            for i in idvec_ls_index:
+                tvec_ls_gaba.append(tvec_ls[i])
 
-        hg_ls = np.zeros(nbin, dtype = int)
-        for i in range(int(len(tvec_ls_gaba))):
-            ix = int(tvec_ls_gaba[i]/ tbin)
-            hg_ls[ix] = hg_ls[ix] + 1
-
-
-        ax[1].plot(ht, hg_ls, color = "green")
+            hg_ls = np.zeros(nbin, dtype = int)
+            for i in range(int(len(tvec_ls_gaba))):
+                ix = int(tvec_ls_gaba[i]/ tbin)
+                hg_ls[ix] = hg_ls[ix] + 1
 
 
-        ax[0].set_title("Raster", x = -0.1, y = 0.4, size = 25)
-        ax[1].set_title("Histogram",  x = -0.1, y = 0.4, size = 15)
+            ax[1].plot(ht, hg_ls, color = "green")
 
-        plt.suptitle("LS activity", size = 25, y = 0.955)
-        plt.xlabel("Time (ms)", size = 25)
-        plt.show()
-        """
+
+            ax[0].set_title("Raster", x = -0.1, y = 0.4, size = 25)
+            ax[1].set_title("Count",  x = -0.1, y = 0.4, size = 25)
+
+            plt.suptitle("LS activity", size = 25, y = 0.955)
+            plt.xlabel("Time (ms)", size = 25)
+            plt.show()
+        
 
 
 
@@ -1157,54 +1163,50 @@ if RunSimulation:
 
         
         # data output
-        print("data outputting...")
-        start = time.time()
+        if SaveData:
+            print("data outputting...")
+            start = time.time()
 
 
-        spikes = [np.empty(0) for i in range(ncells_p + ncells_b + ncells_o)]
-        for i in range(int(tvec.size())):
-            j = int(idvec.x[i])
-            spikes[j] = np.append(spikes[j], tvec.x[i])
+            spikes = [np.empty(0) for i in range(ncells_p + ncells_b + ncells_o)]
+            for i in range(int(tvec.size())):
+                j = int(idvec.x[i])
+                spikes[j] = np.append(spikes[j], tvec.x[i])
 
-        spikes_ms = [np.empty(0) for i in range(ncells_ms_gaba + ncells_ms_ach + ncells_ms_glu)]
-        for i in range(int(tvec_ms.size())):
-            j = int(idvec_ms.x[i])
-            spikes_ms[j] = np.append(spikes_ms[j], tvec_ms.x[i])
+            spikes_ms = [np.empty(0) for i in range(ncells_ms_gaba + ncells_ms_ach + ncells_ms_glu)]
+            for i in range(int(tvec_ms.size())):
+                j = int(idvec_ms.x[i])
+                spikes_ms[j] = np.append(spikes_ms[j], tvec_ms.x[i])
 
-        spikes_ls = [np.empty(0) for i in range(ncells_ls)]
-        for i in range(int(tvec_ls.size())):
-            j = int(idvec_ls.x[i])
-            spikes_ls[j] = np.append(spikes_ls[j], tvec_ls.x[i])
+            spikes_ls = [np.empty(0) for i in range(ncells_ls)]
+            for i in range(int(tvec_ls.size())):
+                j = int(idvec_ls.x[i])
+                spikes_ls[j] = np.append(spikes_ls[j], tvec_ls.x[i])
 
 
-
-        with open("tmp/LFP/" + f"LFP{sim_count + 1}.csv" , "w", newline = "") as f:
-            csv.writer(f).writerow(tv)
-            csv.writer(f).writerow(vs_LFP.as_numpy()/ncells_p)
+            
+            with open("tmp/LFP/" + f"LFP{sim_count + 1}.csv" , "w", newline = "") as f:
+                csv.writer(f).writerow(tv)
+                csv.writer(f).writerow(vs_LFP.as_numpy()/ncells_p)
         
-        with open("tmp/spike/" + f"spike_HPC{sim_count + 1}.csv", "w", newline = "") as f:
-            csv.writer(f).writerow(tvec)
-            csv.writer(f).writerow(np.array(idvec, dtype = "int32"))
+            with open("tmp/spike/" + f"spike_HPC{sim_count + 1}.csv", "w", newline = "") as f:
+                csv.writer(f).writerow(tvec)
+                csv.writer(f).writerow(np.array(idvec, dtype = "int32"))
 
-        with open("tmp/spike/" + f"spike_MS{sim_count + 1}.csv", "w", newline = "") as f:
-            csv.writer(f).writerow(tvec_ms)
-            csv.writer(f).writerow(np.array(idvec_ms, dtype = "int32"))
+            with open("tmp/spike/" + f"spike_MS{sim_count + 1}.csv", "w", newline = "") as f:
+                csv.writer(f).writerow(tvec_ms)
+                csv.writer(f).writerow(np.array(idvec_ms, dtype = "int32"))
 
-        with open("tmp/spike/" + f"spike_LS{sim_count + 1}.csv", "w", newline = "") as f:
-            csv.writer(f).writerow(tvec_ls)
-            csv.writer(f).writerow(np.array(idvec_ls, dtype = "int32"))
-
-
-
-
-        
+            with open("tmp/spike/" + f"spike_LS{sim_count + 1}.csv", "w", newline = "") as f:
+                csv.writer(f).writerow(tvec_ls)
+                csv.writer(f).writerow(np.array(idvec_ls, dtype = "int32"))
 
 
 
-        end = time.time()
-        dif = end - start
-        print(f"data outout : {dif // 60} minutes  {dif % 60 : .2f} seconds")
-        data_sum += dif
+            end = time.time()
+            dif = end - start
+            print(f"data outout : {dif // 60} minutes  {dif % 60 : .2f} seconds")
+            data_sum += dif
         
 
 
@@ -1246,4 +1248,10 @@ if RunFR:
     FR.FR()
     print("end FR analysis")
 
+
+if Visualize_CSV:
+    print("start visualization from stored data")
+    from lib import visualize
+    visualize.visualize()
+    print("end visualization from stored data")
 
