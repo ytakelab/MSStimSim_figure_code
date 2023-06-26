@@ -51,7 +51,7 @@ if RunSimulation:
 
 
     # loop setting
-    simnum = 50
+    simnum = 400  # total loop. If n = 50 * 8 patter stim, this param is 400. 
     prep_sum = 0
     calc_sum = 0
     data_sum = 0
