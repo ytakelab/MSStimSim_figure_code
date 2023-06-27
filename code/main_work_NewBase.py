@@ -6,10 +6,10 @@ Copyright (C) 2022 Takeuchi lab
 """
 
 """
-Full Scale model for epileptic occur.
+Full Scale model for epileptic occur.  (Baseline or Epileptic activity)
 
 MS input was implemented as direct external inputs into BAS, OLM.
-It was constant timing(per 150ms) and constant weight (MS input had no randomness), 
+It was constant timing(per 150ms) and it's weight has randomness of boot trap, 
 but this randomness can be adjusted, so you should check it before simulation.
 MS input weight was normally 1.6e-3 (based on Ketamine article table).
 
