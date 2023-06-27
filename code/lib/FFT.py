@@ -5,10 +5,10 @@ def FFT():
 	from scipy import signal
 
 
-	V_csv = np.loadtxt(f'./tmp/LFP/n1_baseline/LFP1.csv', delimiter=',')
+	V_csv = np.loadtxt(f'./tmp/LFP/LFP1.csv', delimiter=',')
 
-	tv = V_csv[0][2000:]                  # time    [tstart(NEURON) / h.dt(NEURON) :]
-	LFP = V_csv[1][2000:]
+	tv = V_csv[0][10000:]                  # time    [tstart(NEURON) / h.dt(NEURON) :]
+	LFP = V_csv[1][10000:]
 
 
 
