@@ -53,7 +53,7 @@ if RunSimulation:
 
 
     # loop setting
-    simnum = 20  # total loop. If n = 50 * 8 patter stim, this param is 400. 
+    simnum = 400  # total loop. If n = 50 * 8 patter stim, this param is 400. 
     prep_sum = 0
     calc_sum = 0
     data_sum = 0
@@ -65,8 +65,7 @@ if RunSimulation:
 
 
     # with or without activation(Closed-Loop-stimulation) of each MS cell types (1:stim, 0:no stim) (Glu, GABA, ACh)
-    #stim_setting = [(0,0,0),(0,1,0),(0,0,1),(0,1,1),(1,0,0),(1,1,0),(1,0,1),(1,1,1)]
-    stim_setting = [(1,1,1) for _ in range(8)] 
+    stim_setting = [(0,0,0),(0,1,0),(0,0,1),(0,1,1),(1,0,0),(1,1,0),(1,0,1),(1,1,1)]
 
 
 
