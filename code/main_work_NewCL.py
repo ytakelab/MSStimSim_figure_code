@@ -16,16 +16,18 @@ But,
 1.6e-1 (value of table * 100) ->  probably baseline activity.
 1.6    (value of table * 1000) ->  Epilepsy ?
 
-This code was implemented OL stim into MS three types cells.
-In actual, this OL stim was implemented synaptic transmission into target cells.
-For example, OL stim into MS GABA means that occurring synaptic transmission into BAS and OLM and MS ACh and MS Glu. (MS GABA projected those cells) 
+This code was implemented CL stim into MS three types cells.
+In actual, this CL stim was implemented synaptic transmission into target cells.
+For example, CL stim into MS GABA means that occurring synaptic transmission into BAS and OLM and MS ACh and MS Glu. (MS GABA projected those cells) 
+
+threshold of LFP in HPC should be 0.9 mV in this circuit's epileptic activity. (almost same to 20 Hz (OL stim))
 
 """
 
 
-RunSimulation = True  # Do you want to run OL simulation ?  (If you want only analysis, False.)
-RunFFT = True
-RunFR = True
+RunSimulation = True  # Do you want to run CL simulation ?  (If you want only analysis, False.)
+RunFFT = False
+RunFR = False
 SaveData = True  # Do you want to save raw data of LFP or spike as a .csv file ?
 Visualize_HPC = False  # visualize from now temporal simulation.
 Visualize_MS = False
@@ -51,7 +53,7 @@ if RunSimulation:
 
 
     # loop setting
-    simnum = 400  # total loop. If n = 50 * 8 patter stim, this param is 400. 
+    simnum = 20  # total loop. If n = 50 * 8 patter stim, this param is 400. 
     prep_sum = 0
     calc_sum = 0
     data_sum = 0
@@ -62,8 +64,9 @@ if RunSimulation:
 
 
 
-    # with or without activation(Open-Loop-stimulation) of each MS cell types (1:stim, 0:no stim) (Glu, GABA, ACh)
-    stim_setting = [(0,0,0),(0,1,0),(0,0,1),(0,1,1),(1,0,0),(1,1,0),(1,0,1),(1,1,1)] 
+    # with or without activation(Closed-Loop-stimulation) of each MS cell types (1:stim, 0:no stim) (Glu, GABA, ACh)
+    #stim_setting = [(0,0,0),(0,1,0),(0,0,1),(0,1,1),(1,0,0),(1,1,0),(1,0,1),(1,1,1)]
+    stim_setting = [(1,1,1) for _ in range(8)] 
 
 
 
@@ -79,17 +82,10 @@ if RunSimulation:
         v_init = -65.0
 
         
-        # with or without activation(Open-Loop-stimulation) of each MS cell types (1:stim, 0:no stim) (Glu, GABA, ACh)
+        # with or without activation(Closed-Loop-stimulation) of each MS cell types (1:stim, 0:no stim) (Glu, GABA, ACh)
         MS_Glu_Stim = stim_setting[sim_count % 8][0]
         MS_GABA_Stim = stim_setting[sim_count % 8][1]
         MS_ACh_Stim = stim_setting[sim_count % 8][2]
-
-
-        # parameters of Open-Loop_Stimulation
-        open_stim = h.NetStim(0.5)
-        open_stim.start = 0
-        open_stim.interval = 50  # For example, 50ms is equal to 20 Hz stimulation.
-        open_stim.number = (tstop - open_stim.start) // open_stim.interval
 
 
         # seed setting
@@ -157,12 +153,16 @@ if RunSimulation:
         ls = [Kmodel.LS() for i in range(ncells_ls)]
 
 
-
+        # parameters of Closed-Loop_Stimulation
+        closed_delay = 10  # ms
+        threshold = 0.9 * ncells_p  # mV  threshold of LFP in HPC * ncells_p (Trigger of Closed-Loop_Stim into MS)
+        
 
         # connection settings
         nclist = []
         nclist_MS = []
         nclist_LS = []
+        nclist_LFP = []
 
         # connections for raster plot
 
@@ -194,7 +194,7 @@ if RunSimulation:
             nclist_LS.append(h.NetCon(ls[i].soma(0.5)._ref_v, None ,10 , 0 , 0 , sec = ls[i].soma))
 
 
-
+        nclist_LFP.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, None ,threshold , 0 , 0 , sec = LFP_neuron2.soma))  # CL stim trigger time record
 
 
 
@@ -271,7 +271,7 @@ if RunSimulation:
                 mag1 = choice(boot)
                 nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, ms_ach[j].isyn_GABA ,10 , 2 , 1.0e-5 * mag1 , sec = ms_gaba[i].soma))
                 if MS_GABA_Stim:
-                    nclist.append(h.NetCon(open_stim, ms_ach[j].isyn_GABA ,0 , 2 , 1.0e-5 * mag1))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, ms_ach[j].isyn_GABA, threshold , closed_delay + 2 , 1.0e-5 * mag1, sec = LFP_neuron2.soma))
                 
 
 
@@ -282,7 +282,7 @@ if RunSimulation:
                 mag1 = choice(boot)
                 nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, ms_glu[j].isyn_GABA ,10 , 2 , 1.0e-5 * mag1 , sec = ms_gaba[i].soma))
                 if MS_GABA_Stim:
-                    nclist.append(h.NetCon(open_stim, ms_glu[j].isyn_GABA ,0 , 2 , 1.0e-5 * mag1))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, ms_glu[j].isyn_GABA, threshold , closed_delay + 2 , 1.0e-5 * mag1, sec = LFP_neuron2.soma))
                
 
         # connections from Ach to GABA
@@ -293,8 +293,8 @@ if RunSimulation:
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, ms_gaba[j].esyn_Nicotine ,10 , 2 , 23.8e-6 * mag1 , sec = ms_ach[i].soma))
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, ms_gaba[j].esyn_Muscarine ,10 , 2 , 6.71e-6 * mag2 , sec = ms_ach[i].soma))
                 if MS_ACh_Stim:                 
-                    nclist.append(h.NetCon(open_stim, ms_gaba[j].esyn_Nicotine ,0 , 2 , 23.8e-6 * mag1))
-                    nclist.append(h.NetCon(open_stim, ms_gaba[j].esyn_Muscarine ,0 , 2 , 6.71e-6 * mag2))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, ms_gaba[j].esyn_Nicotine, threshold , closed_delay + 2 , 23.8e-6 * mag1, sec = LFP_neuron2.soma))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, ms_gaba[j].esyn_Muscarine, threshold , closed_delay + 2 , 6.71e-6 * mag2, sec = LFP_neuron2.soma))
 
 
         # connections from Ach to Glu
@@ -305,8 +305,8 @@ if RunSimulation:
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, ms_glu[j].esyn_Nicotine ,10 , 2 , 23.8e-6 * mag1 , sec = ms_ach[i].soma))
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, ms_glu[j].esyn_Muscarine ,10 , 2 , 6.71e-6 * mag2 , sec = ms_ach[i].soma))
                 if MS_ACh_Stim:
-                    nclist.append(h.NetCon(open_stim, ms_glu[j].esyn_Nicotine ,0 , 2 , 23.8e-6 * mag1))
-                    nclist.append(h.NetCon(open_stim, ms_glu[j].esyn_Muscarine ,0 , 2 , 6.71e-6 * mag2))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, ms_glu[j].esyn_Nicotine, threshold , closed_delay + 2 , 23.8e-6 * mag1, sec = LFP_neuron2.soma))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, ms_glu[j].esyn_Muscarine, threshold , closed_delay + 2 , 6.71e-6 * mag2, sec = LFP_neuron2.soma))
                  
 
 
@@ -318,8 +318,8 @@ if RunSimulation:
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, ms_gaba[j].esyn_NMDA ,10 , 2 , 2.0e-5 * mag1 , sec = ms_glu[i].soma))
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, ms_gaba[j].esyn_AMPA ,10 , 2 , 2.0e-5 * mag2 , sec = ms_glu[i].soma))
                 if MS_Glu_Stim:
-                    nclist.append(h.NetCon(open_stim, ms_gaba[j].esyn_NMDA ,0 , 2 , 2.0e-5 * mag1))
-                    nclist.append(h.NetCon(open_stim, ms_gaba[j].esyn_AMPA ,0 , 2 , 2.0e-5 * mag2))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, ms_gaba[j].esyn_NMDA ,threshold , closed_delay + 2 , 2.0e-5 * mag1, sec = LFP_neuron2.soma))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, ms_gaba[j].esyn_AMPA ,threshold , closed_delay + 2 , 2.0e-5 * mag2, sec = LFP_neuron2.soma))
                 
 
         # connections from Glu to Ach
@@ -330,8 +330,8 @@ if RunSimulation:
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, ms_ach[j].esyn_NMDA ,10 , 2 , 2.0e-5 * mag1 , sec = ms_glu[i].soma))
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, ms_ach[j].esyn_AMPA ,10 , 2 , 2.0e-3 * mag2 , sec = ms_glu[i].soma))
                 if MS_Glu_Stim:
-                    nclist.append(h.NetCon(open_stim, ms_ach[j].esyn_NMDA ,0 , 2 , 2.0e-5 * mag1))
-                    nclist.append(h.NetCon(open_stim, ms_ach[j].esyn_AMPA ,0 , 2 , 2.0e-3 * mag2))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, ms_ach[j].esyn_NMDA ,threshold , closed_delay + 2 , 2.0e-5 * mag1, sec = LFP_neuron2.soma))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, ms_ach[j].esyn_AMPA ,threshold , closed_delay + 2 , 2.0e-3 * mag2, sec = LFP_neuron2.soma))
 
 
 
@@ -343,8 +343,8 @@ if RunSimulation:
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, olm_neuron[j].esyn_Nicotine ,10 , 2 , 23.8e-5 * mag1 , sec = ms_ach[i].soma))
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, olm_neuron[j].esyn_Muscarine ,10 , 2 , 6.71e-5 * mag2 , sec = ms_ach[i].soma)) 
                 if MS_ACh_Stim:
-                    nclist.append(h.NetCon(open_stim, olm_neuron[j].esyn_Nicotine ,0 , 2 , 23.8e-5 * mag1))
-                    nclist.append(h.NetCon(open_stim, olm_neuron[j].esyn_Muscarine ,0 , 2 , 6.71e-5 * mag2)) 
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, olm_neuron[j].esyn_Nicotine ,threshold , closed_delay + 2 , 23.8e-5 * mag1, sec = LFP_neuron2.soma))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, olm_neuron[j].esyn_Muscarine ,threshold , closed_delay + 2 , 6.71e-5 * mag2, sec = LFP_neuron2.soma)) 
                 
 
 
@@ -356,8 +356,8 @@ if RunSimulation:
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, bas_neuron[j].esyn_Nicotine ,10 , 2 , 23.8e-5 * mag1 , sec = ms_ach[i].soma))
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, bas_neuron[j].esyn_Muscarine ,10 , 2 , 6.71e-5 * mag2 , sec = ms_ach[i].soma))  
                 if MS_ACh_Stim:
-                    nclist.append(h.NetCon(open_stim, bas_neuron[j].esyn_Nicotine ,0 , 2 , 23.8e-5 * mag1))
-                    nclist.append(h.NetCon(open_stim, bas_neuron[j].esyn_Muscarine ,0 , 2 , 6.71e-5 * mag2))  
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, bas_neuron[j].esyn_Nicotine ,threshold , closed_delay + 2 , 23.8e-5 * mag1, sec = LFP_neuron2.soma))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, bas_neuron[j].esyn_Muscarine ,threshold , closed_delay + 2 , 6.71e-5 * mag2, sec = LFP_neuron2.soma))  
                     
 
 
@@ -369,8 +369,8 @@ if RunSimulation:
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, pyr_neuron[j].esyn_Nicotine ,10 , 2 , 23.8e-4 * mag1 , sec = ms_ach[i].soma))
                 nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, pyr_neuron[j].esyn_Muscarine ,10 , 2 , 6.71e-4 * mag2 , sec = ms_ach[i].soma))
                 if MS_ACh_Stim:
-                    nclist.append(h.NetCon(open_stim, pyr_neuron[j].esyn_Nicotine ,0 , 2 , 23.8e-4 * mag1))
-                    nclist.append(h.NetCon(open_stim, pyr_neuron[j].esyn_Muscarine ,0 , 2 , 6.71e-4 * mag2))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, pyr_neuron[j].esyn_Nicotine ,threshold , closed_delay + 2 , 23.8e-4 * mag1, sec = LFP_neuron2.soma))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, pyr_neuron[j].esyn_Muscarine ,threshold , closed_delay + 2 , 6.71e-4 * mag2, sec = LFP_neuron2.soma))
                 
 
 
@@ -381,7 +381,7 @@ if RunSimulation:
                 mag1 = choice(boot)
                 nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, olm_neuron[j].isyn_GABA ,10 , 2 , 2.0e-4 * mag1 , sec = ms_gaba[i].soma))
                 if MS_GABA_Stim:
-                    nclist.append(h.NetCon(open_stim, olm_neuron[j].isyn_GABA ,0 , 2 , 2.0e-4 * mag1))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, olm_neuron[j].isyn_GABA ,threshold , closed_delay + 2 , 2.0e-4 * mag1, sec = LFP_neuron2.soma))
                 
 
         # connections from GABA to BAS
@@ -391,7 +391,7 @@ if RunSimulation:
                 mag1 = choice(boot)
                 nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, bas_neuron[j].isyn_GABA2 ,10 , 2 , 2.0e-4 * mag1 , sec = ms_gaba[i].soma))
                 if MS_GABA_Stim:
-                    nclist.append(h.NetCon(open_stim, bas_neuron[j].isyn_GABA2 ,0 , 2 , 2.0e-4 * mag1))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, bas_neuron[j].isyn_GABA2 ,threshold , closed_delay + 2 , 2.0e-4 * mag1, sec = LFP_neuron2.soma))
 
 
 
@@ -403,8 +403,8 @@ if RunSimulation:
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, olm_neuron[j].esyn_NMDA ,10 , 2 , 2.0e-5 * mag1 , sec = ms_glu[i].soma))
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, olm_neuron[j].esyn_AMPA ,10 , 2 , 2.0e-4 * mag2 , sec = ms_glu[i].soma))
                 if MS_Glu_Stim:
-                    nclist.append(h.NetCon(open_stim, olm_neuron[j].esyn_NMDA ,0 , 2 , 2.0e-5 * mag1))
-                    nclist.append(h.NetCon(open_stim, olm_neuron[j].esyn_AMPA ,0 , 2 , 2.0e-4 * mag2))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, olm_neuron[j].esyn_NMDA ,threshold , closed_delay + 2 , 2.0e-5 * mag1, sec = LFP_neuron2.soma))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, olm_neuron[j].esyn_AMPA ,threshold , closed_delay + 2 , 2.0e-4 * mag2, sec = LFP_neuron2.soma))
 
 
         # connections from Glu to BAS
@@ -415,8 +415,8 @@ if RunSimulation:
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, bas_neuron[j].esyn_NMDA ,10 , 2 , 2.0e-5 * mag1 , sec = ms_glu[i].soma))
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, bas_neuron[j].esyn_AMPA ,10 , 2 , 2.0e-5 * mag2 , sec = ms_glu[i].soma))
                 if MS_Glu_Stim:
-                    nclist.append(h.NetCon(open_stim, bas_neuron[j].esyn_NMDA ,0 , 2 , 2.0e-5 * mag1))
-                    nclist.append(h.NetCon(open_stim, bas_neuron[j].esyn_AMPA ,0 , 2 , 2.0e-5 * mag2))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, bas_neuron[j].esyn_NMDA ,threshold , closed_delay + 2 , 2.0e-5 * mag1, sec = LFP_neuron2.soma))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, bas_neuron[j].esyn_AMPA ,threshold , closed_delay + 2 , 2.0e-5 * mag2, sec = LFP_neuron2.soma))
 
 
 
@@ -428,8 +428,8 @@ if RunSimulation:
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, pyr_neuron[j].esyn_NMDA_MS ,10 , 2 , 2.0e-5 * mag1 , sec = ms_glu[i].soma))
                 nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, pyr_neuron[j].esyn_AMPA_MS ,10 , 2 , 2.0e-5 * mag2 , sec = ms_glu[i].soma))
                 if MS_Glu_Stim:
-                    nclist.append(h.NetCon(open_stim, pyr_neuron[j].esyn_NMDA_MS ,0 , 2 , 2.0e-5 * mag1))
-                    nclist.append(h.NetCon(open_stim, pyr_neuron[j].esyn_AMPA_MS ,0 , 2 , 2.0e-5 * mag2))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, pyr_neuron[j].esyn_NMDA_MS ,threshold , closed_delay + 2 , 2.0e-5 * mag1, sec = LFP_neuron2.soma))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, pyr_neuron[j].esyn_AMPA_MS ,threshold , closed_delay + 2 , 2.0e-5 * mag2, sec = LFP_neuron2.soma))
 
 
 
@@ -789,7 +789,8 @@ if RunSimulation:
             nc_ls.record(tvec_ls, idvec_ls, i)
 
 
-
+        nc_LFP = nclist_LFP[0]
+        nc_LFP.record(tvec_LFP, idvec_LFP, 0)  # CL stim trigger time record
 
 
         vs_LFP = h.Vector()
@@ -840,12 +841,22 @@ if RunSimulation:
             spikes[j] = np.append(spikes[j], tvec.x[i])
         
         if Visualize_HPC:
-            f, ax = plt.subplots(3, sharex = True)
+            f, ax = plt.subplots(4, sharex = True)
             colors_p = [[1,0,0] for i in range(ncells_p)]
             colors_b = [[0,0,1] for i in range(ncells_b)]
             colors_o = [[0,1,0] for i in range(ncells_o)]
             colors_pbo = colors_p + colors_b + colors_o
             ax[0].eventplot(spikes, colors = colors_pbo)
+
+
+            # CL stim trigger timing visulaize
+            CL_trigger = [np.empty(0)]
+            for i in range(int(tvec_LFP.size())):
+                j = int(idvec_LFP.x[i])
+                CL_trigger[j] = np.append(CL_trigger[j], tvec_LFP.x[i] + closed_delay)
+
+            colors_cl = [[0,0,0]]
+            ax[1].eventplot(CL_trigger, colors = colors_cl)
 
 
 
@@ -883,25 +894,28 @@ if RunSimulation:
                 ix = int(tvec_o[i]/ tbin)
                 hg_o[ix] = hg_o[ix] + 1
 
-            ax[1].plot(ht, hg_p, color = "red", label = "PYR")
-            ax[1].plot(ht, hg_b, color = "blue", label = "BAS")
-            ax[1].plot(ht, hg_o, color = "green", label = "OLM")
-            ax[1].set_ylim(0,30)
+            ax[2].plot(ht, hg_p, color = "red", label = "PYR")
+            ax[2].plot(ht, hg_b, color = "blue", label = "BAS")
+            ax[2].plot(ht, hg_o, color = "green", label = "OLM")
+            ax[2].set_ylim(0,30)
 
-            ax[2].plot(tv.as_numpy(), vs_LFP.as_numpy()/ncells_p)
-            ax[2].set_xlim(tstart,tstop)
-            ax[2].set_ylim(0,3)  # Focus on little change of LFP.
-            #ax[2].set_ylim(0.8, 3)
+            ax[3].plot(tv.as_numpy(), vs_LFP.as_numpy()/ncells_p)
+            ax[3].plot(tv.as_numpy(), np.full(len(tv.as_numpy()), threshold / ncells_p))
+            ax[3].set_xlim(tstart,tstop)
+            ax[3].set_ylim(0,3)  # Focus on little change of LFP.
+            #ax[3].set_ylim(0.8, 3)
 
 
 
             ax[0].set_title("Raster", x = -0.1, y = 0.4, size = 25)
-            ax[1].set_title("Count",  x = -0.1, y = 0.4, size = 25)
-            ax[2].set_title("LFP\n(mV)",  x = -0.1, y = 0.4, size = 25) 
+            ax[1].set_title("CL stim", x = -0.1, y = 0.4, size = 25)
+            ax[2].set_title("Count",  x = -0.1, y = 0.4, size = 25)
+            ax[3].set_title("LFP\n(mV)",  x = -0.1, y = 0.4, size = 25)
+
 
             plt.suptitle("HPC activity", size = 25, y = 0.955)
             plt.xlabel("Time (ms)", size = 25)
-            ax[1].legend(loc = 'upper right', bbox_to_anchor=(1.0, 2.6))
+            ax[2].legend(loc = 'upper right', bbox_to_anchor=(1.0, 2.6))
             plt.show()
 
 
@@ -1143,7 +1157,7 @@ if RunFR:
 if Visualize_CSV:
     print("start visualization from stored data")
     from lib import visualize
-    visualize.visualize()
+    visualize.visualize_CL()
     print("end visualization from stored data")
 
 
