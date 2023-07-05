@@ -333,6 +333,6 @@ def FR_stim():
 
 	for spike_id, filename in zip([firing_id_HPC_PYR, firing_id_HPC_BAS, firing_id_HPC_OLM, firing_id_MS_GABA, firing_id_MS_ACh, firing_id_MS_Glu, firing_id_LS_GABA], 
 	                              ["HPC_PYR", "HPC_BAS", "HPC_OLM", "MS_GABA", "MS_ACh", "MS_Glu", "LS_GABA"]):
-	    Box(spike_id, filename, "Open loop")
+	    Box(spike_id, filename, "Closed loop")
 
 
