@@ -1,0 +1,1160 @@
+# -*- coding: utf-8 -*-
+"""
+main_template.py for NEURON simulator
+normal script with direct main function
+Copyright (C) 2022 Takeuchi lab
+"""
+
+"""
+Full Scale model for epileptic occur.
+
+MS input was implemented as direct external inputs into BAS, OLM.
+It was constant timing(per 150ms) and weight has randomness of boot trap. 
+MS input weight was normally 1.6e-3 (based on Ketamine article table).
+
+But, 
+1.6e-1 (value of table * 100) ->  probably baseline activity.
+1.6    (value of table * 1000) ->  Epilepsy ?
+
+This code was implemented CL stim into MS three types cells.
+In actual, this CL stim was implemented synaptic transmission into target cells.
+For example, CL stim into MS GABA means that occurring synaptic transmission into BAS and OLM and MS ACh and MS Glu. (MS GABA projected those cells) 
+
+threshold of LFP in HPC should be 0.9 mV in this circuit's epileptic activity. (almost same to 20 Hz (OL stim))
+
+In this file experiment, specific delay of CL stim at (+, +, +) is focused. 
+
+"""
+
+
+RunSimulation = True  # Do you want to run CL simulation ?  (If you want only analysis, False.)
+RunFFT = False
+RunFR = False
+SaveData = True  # Do you want to save raw data of LFP or spike as a .csv file ?
+Visualize_HPC = False  # visualize from now temporal simulation.
+Visualize_MS = False
+Visualize_LS = False
+Visualize_CSV = False  # visualize from stored data.
+
+
+if RunSimulation:
+    # import libraries
+    import sys
+    sys.path.append("../code/helper")
+    sys.path.append("../code/lib")
+    import Kmodel
+    from neuron import h
+    import neuron
+    import numpy as np
+    import matplotlib.pyplot as plt
+    import csv
+    import time
+    from func import boot_weight
+    from random import choice
+    import random
+
+
+    # loop setting
+    simnum = 50  # total loop.
+    prep_sum = 0
+    calc_sum = 0
+    data_sum = 0
+    print()
+    print(f"Loop is repeated {simnum} times." )
+    print()
+    print()
+
+
+
+    # with or without activation(Closed-Loop-stimulation) of each MS cell types (1:stim, 0:no stim) (Glu, GABA, ACh)
+    #stim_setting = [(0,0,0),(0,1,0),(0,0,1),(0,1,1),(1,0,0),(1,1,0),(1,0,1),(1,1,1)]
+
+
+
+
+    for sim_count in range(simnum):
+
+        start = time.time()
+        print(f"start {sim_count + 1} simulation")
+
+        # general parameters
+        tstop = 2000
+        tstart = 1000    # min of x-axis in graph
+        v_init = -65.0
+
+        
+        # with or without activation(Closed-Loop-stimulation) of each MS cell types (1:stim, 0:no stim) (Glu, GABA, ACh)
+        #MS_Glu_Stim = stim_setting[sim_count % 8][0]
+        #MS_GABA_Stim = stim_setting[sim_count % 8][1]
+        #MS_ACh_Stim = stim_setting[sim_count % 8][2]
+        
+        MS_Glu_Stim, MS_GABA_Stim, MS_ACh_Stim = [1, 1, 1]  # (+, +, +) 
+
+
+        # seed setting
+        seed_con, seed_wei, seed_poisson_timing = np.random.randint(1,10000000), np.random.randint(1,10000000), np.random.randint(1,10000000)
+        print(f"seed_connection = {seed_con}")
+        np.random.seed(seed_con)
+        print(f"seed_weight = {seed_wei}")
+        random.seed(seed_wei)
+
+        # settings
+        h.dt = 0.1
+
+        # cell paramerters
+        ncells_p = 800
+        input_num_pp = 25
+        input_num_pb = 100
+        input_num_po = 10
+        input_pyr_ls = 1
+        pyr_neuron = [Kmodel.Pyramidal() for i in range(ncells_p)]
+
+        ncells_b = 200
+        input_num_bp = 50
+        input_num_bb = 60
+        bas_neuron = [Kmodel.Basket() for i in range(ncells_b)]
+
+        ncells_o = 200
+        input_num_op = 20
+        olm_neuron = [Kmodel.OLM() for i in range(ncells_o)]
+
+
+        LFP_neuron = Kmodel.LFP_cell()
+        LFP_neuron2 = Kmodel.LFP_cell()
+
+
+        ncells_ms_gaba = 15
+        input_gaba_ach = 10
+        input_gaba_glu = 10
+        input_gaba_olm = 174
+        input_gaba_bas = 174
+        ms_gaba = [Kmodel.ms_gaba() for i in range(ncells_ms_gaba)]
+
+
+        ncells_ms_ach = 35
+        input_ach_gaba = 10
+        input_ach_glu = 10
+        input_ach_olm = 31
+        input_ach_bas = 31
+        input_ach_pyr = 171
+        ms_ach = [Kmodel.ms_ach() for i in range(ncells_ms_ach)]
+
+
+        ncells_ms_glu = 55
+        input_glu_gaba = 10
+        input_glu_ach = 10
+        input_glu_olm = 54
+        input_glu_bas = 54
+        input_glu_pyr = 18
+
+        ms_glu = [Kmodel.ms_glu() for i in range(ncells_ms_glu)]
+
+
+        ncells_ls = 30
+        input_ls_gaba = 10
+        input_ls_ach = 10
+        ls = [Kmodel.LS() for i in range(ncells_ls)]
+
+
+        # parameters of Closed-Loop_Stimulation
+        closed_delay = 40  # ms  this param is important for this delay experiment.
+        threshold = 0.9 * ncells_p  # mV  threshold of LFP in HPC * ncells_p (Trigger of Closed-Loop_Stim into MS)
+        
+
+        # connection settings
+        nclist = []
+        nclist_MS = []
+        nclist_LS = []
+        nclist_LFP = []
+
+        # connections for raster plot
+
+        for i in range(ncells_p):
+            nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, None ,10 , 0 , 0 , sec = pyr_neuron[i].soma))
+
+        for i in range(ncells_b):
+            nclist.append(h.NetCon(bas_neuron[i].soma(0.5)._ref_v, None ,10 , 0 , 0 , sec = bas_neuron[i].soma))
+
+        for i in range(ncells_o):
+            nclist.append(h.NetCon(olm_neuron[i].soma(0.5)._ref_v, None ,10 , 0 , 0 , sec = olm_neuron[i].soma))
+
+
+
+        for i in range(ncells_ms_gaba):
+            nclist_MS.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, None ,10 , 0 , 0 , sec = ms_gaba[i].soma))
+
+
+        for i in range(ncells_ms_ach):
+            nclist_MS.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, None ,10 , 0 , 0 , sec = ms_ach[i].soma))
+
+
+        for i in range(ncells_ms_glu):
+            nclist_MS.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, None ,10 , 0 , 0 , sec = ms_glu[i].soma))
+
+
+
+        for i in range(ncells_ls):
+            nclist_LS.append(h.NetCon(ls[i].soma(0.5)._ref_v, None ,10 , 0 , 0 , sec = ls[i].soma))
+
+
+        nclist_LFP.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, None ,threshold , 0 , 0 , sec = LFP_neuron2.soma))  # CL stim trigger time record
+
+
+
+        dist = [100, 50, 50, 20, 20, 5, 5, 2, 2]
+        weight_list = [1, 1/3, 3, 1/10, 10, 1/30, 30, 1/100, 100]
+        boot = []
+        for i in range(len(dist)):
+            for j in range(dist[i]):
+                boot.append(weight_list[i])   # boot is magnification
+
+
+
+
+
+
+        # connections from pyramidal to pyramidal
+        for i in range(ncells_p):
+            cell_num = np.random.randint(0,ncells_p,input_num_pp)
+            for j in cell_num:
+                mag1, mag2 = choice(boot), choice(boot)
+                nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, pyr_neuron[j].esyn_AMPA ,10 , 2 , 0.02e-3 * mag1 , sec = pyr_neuron[i].soma))
+                nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, pyr_neuron[j].esyn_NMDA ,10 , 2 , 0.004e-3 * mag2 , sec = pyr_neuron[i].soma))
+
+
+           
+        # connections from pyramidal to basket
+        for i in range(ncells_p):
+            cell_num = np.random.randint(0,ncells_b,input_num_pb)
+            for j in cell_num:
+                mag1, mag2 = choice(boot), choice(boot)
+                nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, bas_neuron[j].esyn_AMPA ,10 , 2 , 0.36e-3 * mag1 , sec = pyr_neuron[i].soma))
+                nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, bas_neuron[j].esyn_NMDA ,10 , 2 , 1.38e-5 * mag2 , sec = pyr_neuron[i].soma))
+
+
+        # connections from pyramidal to OLM
+        for i in range(ncells_p):
+            cell_num = np.random.randint(0,ncells_o,input_num_po)
+            for j in cell_num:
+                mag1, mag2 = choice(boot), choice(boot)
+                nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, olm_neuron[j].esyn_AMPA ,10 , 2 , 0.36e-3 * mag1 , sec = pyr_neuron[i].soma))
+                nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, olm_neuron[j].esyn_NMDA ,10 , 2 , 0.7e-3 * mag2 , sec = pyr_neuron[i].soma))
+
+
+        # connections from basket to pyramidal
+        for i in range(ncells_b):
+            cell_num = np.random.randint(0,ncells_p,input_num_bp)
+            for j in cell_num:
+                mag1 = choice(boot)
+                nclist.append(h.NetCon(bas_neuron[i].soma(0.5)._ref_v, pyr_neuron[j].isyn_GABA ,10 , 2 , 0.72e-3 * mag1 , sec = bas_neuron[i].soma))
+
+
+        # connections from basket to basket
+        for i in range(ncells_b):
+            cell_num = np.random.randint(0,ncells_b,input_num_bb)
+            for j in cell_num:
+                mag1 = choice(boot)
+                nclist.append(h.NetCon(bas_neuron[i].soma(0.5)._ref_v, bas_neuron[j].isyn_GABA ,10 , 2 , 4.5e-3 * mag1 , sec = bas_neuron[i].soma))
+
+        # connections from OLM to pyramidal
+        for i in range(ncells_o):
+            cell_num = np.random.randint(0,ncells_p,input_num_op)
+            for j in cell_num:
+                mag1 = choice(boot)
+                nclist.append(h.NetCon(olm_neuron[i].soma(0.5)._ref_v, pyr_neuron[j].isyn_GABA2 ,10 , 2 , 72e-3 * mag1 , sec = olm_neuron[i].soma))
+
+
+
+
+
+        # connections from GABA to Ach
+        for i in range(ncells_ms_gaba):
+            cell_num = np.random.randint(0,ncells_ms_ach,input_gaba_ach)
+            for j in cell_num:
+                mag1 = choice(boot)
+                nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, ms_ach[j].isyn_GABA ,10 , 2 , 1.0e-5 * mag1 , sec = ms_gaba[i].soma))
+                if MS_GABA_Stim:
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, ms_ach[j].isyn_GABA, threshold , closed_delay + 2 , 1.0e-5 * mag1, sec = LFP_neuron2.soma))
+                
+
+
+        # connections from GABA to Glu
+        for i in range(ncells_ms_gaba):
+            cell_num = np.random.randint(0,ncells_ms_glu,input_gaba_glu)
+            for j in cell_num:
+                mag1 = choice(boot)
+                nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, ms_glu[j].isyn_GABA ,10 , 2 , 1.0e-5 * mag1 , sec = ms_gaba[i].soma))
+                if MS_GABA_Stim:
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, ms_glu[j].isyn_GABA, threshold , closed_delay + 2 , 1.0e-5 * mag1, sec = LFP_neuron2.soma))
+               
+
+        # connections from Ach to GABA
+        for i in range(ncells_ms_ach):
+            cell_num = np.random.randint(0,ncells_ms_gaba,input_ach_gaba)
+            for j in cell_num:
+                mag1, mag2 = choice(boot), choice(boot)
+                nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, ms_gaba[j].esyn_Nicotine ,10 , 2 , 23.8e-6 * mag1 , sec = ms_ach[i].soma))
+                nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, ms_gaba[j].esyn_Muscarine ,10 , 2 , 6.71e-6 * mag2 , sec = ms_ach[i].soma))
+                if MS_ACh_Stim:                 
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, ms_gaba[j].esyn_Nicotine, threshold , closed_delay + 2 , 23.8e-6 * mag1, sec = LFP_neuron2.soma))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, ms_gaba[j].esyn_Muscarine, threshold , closed_delay + 2 , 6.71e-6 * mag2, sec = LFP_neuron2.soma))
+
+
+        # connections from Ach to Glu
+        for i in range(ncells_ms_ach):
+            cell_num = np.random.randint(0,ncells_ms_glu,input_ach_glu)
+            for j in cell_num:
+                mag1, mag2 = choice(boot), choice(boot)
+                nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, ms_glu[j].esyn_Nicotine ,10 , 2 , 23.8e-6 * mag1 , sec = ms_ach[i].soma))
+                nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, ms_glu[j].esyn_Muscarine ,10 , 2 , 6.71e-6 * mag2 , sec = ms_ach[i].soma))
+                if MS_ACh_Stim:
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, ms_glu[j].esyn_Nicotine, threshold , closed_delay + 2 , 23.8e-6 * mag1, sec = LFP_neuron2.soma))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, ms_glu[j].esyn_Muscarine, threshold , closed_delay + 2 , 6.71e-6 * mag2, sec = LFP_neuron2.soma))
+                 
+
+
+        # connections from Glu to GABA
+        for i in range(ncells_ms_glu):
+            cell_num = np.random.randint(0,ncells_ms_gaba,input_glu_gaba)
+            for j in cell_num:
+                mag1, mag2 = choice(boot), choice(boot)
+                nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, ms_gaba[j].esyn_NMDA ,10 , 2 , 2.0e-5 * mag1 , sec = ms_glu[i].soma))
+                nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, ms_gaba[j].esyn_AMPA ,10 , 2 , 2.0e-5 * mag2 , sec = ms_glu[i].soma))
+                if MS_Glu_Stim:
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, ms_gaba[j].esyn_NMDA ,threshold , closed_delay + 2 , 2.0e-5 * mag1, sec = LFP_neuron2.soma))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, ms_gaba[j].esyn_AMPA ,threshold , closed_delay + 2 , 2.0e-5 * mag2, sec = LFP_neuron2.soma))
+                
+
+        # connections from Glu to Ach
+        for i in range(ncells_ms_glu):
+            cell_num = np.random.randint(0,ncells_ms_ach,input_glu_ach)
+            for j in cell_num:
+                mag1, mag2 = choice(boot), choice(boot)
+                nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, ms_ach[j].esyn_NMDA ,10 , 2 , 2.0e-5 * mag1 , sec = ms_glu[i].soma))
+                nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, ms_ach[j].esyn_AMPA ,10 , 2 , 2.0e-3 * mag2 , sec = ms_glu[i].soma))
+                if MS_Glu_Stim:
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, ms_ach[j].esyn_NMDA ,threshold , closed_delay + 2 , 2.0e-5 * mag1, sec = LFP_neuron2.soma))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, ms_ach[j].esyn_AMPA ,threshold , closed_delay + 2 , 2.0e-3 * mag2, sec = LFP_neuron2.soma))
+
+
+
+        # connections from Ach to OLM
+        for i in range(ncells_ms_ach):
+            cell_num = np.random.randint(0,ncells_o,input_ach_olm)
+            for j in cell_num:
+                mag1, mag2 = choice(boot), choice(boot)
+                nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, olm_neuron[j].esyn_Nicotine ,10 , 2 , 23.8e-5 * mag1 , sec = ms_ach[i].soma))
+                nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, olm_neuron[j].esyn_Muscarine ,10 , 2 , 6.71e-5 * mag2 , sec = ms_ach[i].soma)) 
+                if MS_ACh_Stim:
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, olm_neuron[j].esyn_Nicotine ,threshold , closed_delay + 2 , 23.8e-5 * mag1, sec = LFP_neuron2.soma))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, olm_neuron[j].esyn_Muscarine ,threshold , closed_delay + 2 , 6.71e-5 * mag2, sec = LFP_neuron2.soma)) 
+                
+
+
+        # connections from Ach to BAS
+        for i in range(ncells_ms_ach):
+            cell_num = np.random.randint(0,ncells_b,input_ach_bas)
+            for j in cell_num:
+                mag1, mag2 = choice(boot), choice(boot)
+                nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, bas_neuron[j].esyn_Nicotine ,10 , 2 , 23.8e-5 * mag1 , sec = ms_ach[i].soma))
+                nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, bas_neuron[j].esyn_Muscarine ,10 , 2 , 6.71e-5 * mag2 , sec = ms_ach[i].soma))  
+                if MS_ACh_Stim:
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, bas_neuron[j].esyn_Nicotine ,threshold , closed_delay + 2 , 23.8e-5 * mag1, sec = LFP_neuron2.soma))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, bas_neuron[j].esyn_Muscarine ,threshold , closed_delay + 2 , 6.71e-5 * mag2, sec = LFP_neuron2.soma))  
+                    
+
+
+        # connections from Ach to PYR
+        for i in range(ncells_ms_ach):
+            cell_num = np.random.randint(0,ncells_p,input_ach_pyr)
+            for j in cell_num:
+                mag1, mag2 = choice(boot), choice(boot)
+                nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, pyr_neuron[j].esyn_Nicotine ,10 , 2 , 23.8e-4 * mag1 , sec = ms_ach[i].soma))
+                nclist.append(h.NetCon(ms_ach[i].soma(0.5)._ref_v, pyr_neuron[j].esyn_Muscarine ,10 , 2 , 6.71e-4 * mag2 , sec = ms_ach[i].soma))
+                if MS_ACh_Stim:
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, pyr_neuron[j].esyn_Nicotine ,threshold , closed_delay + 2 , 23.8e-4 * mag1, sec = LFP_neuron2.soma))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, pyr_neuron[j].esyn_Muscarine ,threshold , closed_delay + 2 , 6.71e-4 * mag2, sec = LFP_neuron2.soma))
+                
+
+
+        # connections from GABA to OLM
+        for i in range(ncells_ms_gaba):
+            cell_num = np.random.randint(0,ncells_o,input_gaba_olm)
+            for j in cell_num:
+                mag1 = choice(boot)
+                nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, olm_neuron[j].isyn_GABA ,10 , 2 , 2.0e-4 * mag1 , sec = ms_gaba[i].soma))
+                if MS_GABA_Stim:
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, olm_neuron[j].isyn_GABA ,threshold , closed_delay + 2 , 2.0e-4 * mag1, sec = LFP_neuron2.soma))
+                
+
+        # connections from GABA to BAS
+        for i in range(ncells_ms_gaba):
+            cell_num = np.random.randint(0,ncells_b,input_gaba_bas)
+            for j in cell_num:
+                mag1 = choice(boot)
+                nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, bas_neuron[j].isyn_GABA2 ,10 , 2 , 2.0e-4 * mag1 , sec = ms_gaba[i].soma))
+                if MS_GABA_Stim:
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, bas_neuron[j].isyn_GABA2 ,threshold , closed_delay + 2 , 2.0e-4 * mag1, sec = LFP_neuron2.soma))
+
+
+
+        # connections from Glu to OLM
+        for i in range(ncells_ms_glu):
+            cell_num = np.random.randint(0,ncells_o,input_glu_olm)
+            for j in cell_num:
+                mag1, mag2 = choice(boot), choice(boot)
+                nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, olm_neuron[j].esyn_NMDA ,10 , 2 , 2.0e-5 * mag1 , sec = ms_glu[i].soma))
+                nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, olm_neuron[j].esyn_AMPA ,10 , 2 , 2.0e-4 * mag2 , sec = ms_glu[i].soma))
+                if MS_Glu_Stim:
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, olm_neuron[j].esyn_NMDA ,threshold , closed_delay + 2 , 2.0e-5 * mag1, sec = LFP_neuron2.soma))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, olm_neuron[j].esyn_AMPA ,threshold , closed_delay + 2 , 2.0e-4 * mag2, sec = LFP_neuron2.soma))
+
+
+        # connections from Glu to BAS
+        for i in range(ncells_ms_glu):
+            cell_num = np.random.randint(0,ncells_b,input_glu_bas)
+            for j in cell_num:
+                mag1, mag2 = choice(boot), choice(boot)
+                nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, bas_neuron[j].esyn_NMDA ,10 , 2 , 2.0e-5 * mag1 , sec = ms_glu[i].soma))
+                nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, bas_neuron[j].esyn_AMPA ,10 , 2 , 2.0e-5 * mag2 , sec = ms_glu[i].soma))
+                if MS_Glu_Stim:
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, bas_neuron[j].esyn_NMDA ,threshold , closed_delay + 2 , 2.0e-5 * mag1, sec = LFP_neuron2.soma))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, bas_neuron[j].esyn_AMPA ,threshold , closed_delay + 2 , 2.0e-5 * mag2, sec = LFP_neuron2.soma))
+
+
+
+        # connections from Glu to PYR
+        for i in range(ncells_ms_glu):
+            cell_num = np.random.randint(0,ncells_p,input_glu_pyr)
+            for j in cell_num:
+                mag1, mag2 = choice(boot), choice(boot)
+                nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, pyr_neuron[j].esyn_NMDA_MS ,10 , 2 , 2.0e-5 * mag1 , sec = ms_glu[i].soma))
+                nclist.append(h.NetCon(ms_glu[i].soma(0.5)._ref_v, pyr_neuron[j].esyn_AMPA_MS ,10 , 2 , 2.0e-5 * mag2 , sec = ms_glu[i].soma))
+                if MS_Glu_Stim:
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, pyr_neuron[j].esyn_NMDA_MS ,threshold , closed_delay + 2 , 2.0e-5 * mag1, sec = LFP_neuron2.soma))
+                    nclist.append(h.NetCon(LFP_neuron2.soma(0.5)._ref_v, pyr_neuron[j].esyn_AMPA_MS ,threshold , closed_delay + 2 , 2.0e-5 * mag2, sec = LFP_neuron2.soma))
+
+
+
+
+
+        # connections from pyramidal to LS
+        for i in range(ncells_p):
+            cell_num = np.random.randint(0,ncells_ls,input_pyr_ls)
+            for j in cell_num:
+                mag1, mag2 = choice(boot), choice(boot)
+                nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, ls[j].esyn_AMPA ,10 , 2 , 2.0e-4 * mag1 , sec = pyr_neuron[i].soma))
+                nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, ls[j].esyn_NMDA ,10 , 2 , 2.0e-4 * mag2 , sec = pyr_neuron[i].soma))
+
+
+        # connections from LS to GABA
+        for i in range(ncells_ls):
+            cell_num = np.random.randint(0,ncells_ms_gaba,input_ls_gaba)
+            for j in cell_num:
+                mag1 = choice(boot)
+                nclist.append(h.NetCon(ls[i].soma(0.5)._ref_v, ms_gaba[j].isyn_GABA ,10 , 2 , 1.0e-6 * mag1 , sec = ls[i].soma))
+
+
+        # connections from LS to Ach
+        for i in range(ncells_ls):
+            cell_num = np.random.randint(0,ncells_ms_ach,input_ls_ach)
+            for j in cell_num:
+                mag1 = choice(boot)
+                nclist.append(h.NetCon(ls[i].soma(0.5)._ref_v, ms_ach[j].isyn_GABA ,10 , 2 , 1.0e-5 * mag1 , sec = ls[i].soma))
+
+
+
+
+
+
+        
+        # preparation for LFP
+
+        gap_junction = [h.gap(1, sec = LFP_neuron.soma) for i in range(ncells_p)]
+        for i in range(ncells_p):
+            gap_junction[i].r = 100
+            h.setpointer(pyr_neuron[i].ap_dend3(1)._ref_v, 'vgap', gap_junction[i])
+
+        revgap_junction = [h.revgap(1, sec = LFP_neuron.soma) for i in range(ncells_p)]
+        for i in range(ncells_p):
+            revgap_junction[i].r = 100
+            h.setpointer(pyr_neuron[i].ba_dend(0)._ref_v, 'vgap', revgap_junction[i])
+
+        revgap_junction2 = h.revgap(1, sec = LFP_neuron2.soma)
+        revgap_junction2.r = 100
+        h.setpointer(LFP_neuron.soma(0)._ref_v, 'vgap', revgap_junction2)
+              
+
+
+
+
+
+        seed = seed_poisson_timing
+        print(f"seed_poisson_timing = {seed}")
+
+        # random backgroud activity according to Poisson process ( HPC )
+
+        stim1 = [Kmodel.Poistim1(tstop) for i in range(ncells_p)]
+        random_weight = boot_weight(0.012e-3)
+        for j in range(ncells_p):
+            nclist.append(h.NetCon(stim1[j].poistim, pyr_neuron[j].isyn_GABA_back1 ,0 , 0 , choice(random_weight)))
+
+        rds1 = [h.Random() for i in range(ncells_p)]
+        for j in range(ncells_p):
+            rds1[j].negexp(1)           
+            rds1[j].MCellRan4(seed + j ,seed + j)		
+            stim1[j].poistim.noiseFromRandom(rds1[j])
+
+        stim2 = [Kmodel.Poistim2(tstop) for i in range(ncells_p)]
+        random_weight = boot_weight(6.5e-3)
+        for j in range(ncells_p):
+            nclist.append(h.NetCon(stim2[j].poistim, pyr_neuron[j].esyn_NMDA_back1 ,0 , 0 , choice(random_weight)))
+
+        rds2 = [h.Random() for i in range(ncells_p)]
+        for j in range(ncells_p):
+            rds2[j].negexp(1)           
+            rds2[j].MCellRan4(seed + 1000 + j, seed + 1000 + j)		
+            stim2[j].poistim.noiseFromRandom(rds2[j])
+
+        stim3 = [Kmodel.Poistim1(tstop) for i in range(ncells_p)]
+        random_weight = boot_weight(0.05e-3)
+        for j in range(ncells_p):
+            nclist.append(h.NetCon(stim3[j].poistim, pyr_neuron[j].esyn_AMPA_back1 ,0 , 0 , choice(random_weight)))
+
+        rds3 = [h.Random() for i in range(ncells_p)]
+        for j in range(ncells_p):
+            rds3[j].negexp(1)           
+            rds3[j].MCellRan4(seed + 2000 + j, seed + 2000 + j)		
+            stim3[j].poistim.noiseFromRandom(rds3[j])
+
+        stim4 = [Kmodel.Poistim1(tstop) for i in range(ncells_p)]
+        random_weight = boot_weight(0.012e-3)
+        for j in range(ncells_p):
+            nclist.append(h.NetCon(stim4[j].poistim, pyr_neuron[j].isyn_GABA_back2 ,0 , 0 , choice(random_weight)))
+
+        rds4 = [h.Random() for i in range(ncells_p)]
+        for j in range(ncells_p):
+            rds4[j].negexp(1)           
+            rds4[j].MCellRan4(seed + 3000 + j,seed + 3000 + j)		
+            stim4[j].poistim.noiseFromRandom(rds4[j])
+
+        stim5 = [Kmodel.Poistim1(tstop) for i in range(ncells_p)]
+        random_weight = boot_weight(0.05e-3)
+        for j in range(ncells_p):
+            nclist.append(h.NetCon(stim5[j].poistim, pyr_neuron[j].esyn_AMPA_back2 ,0 , 0 , choice(random_weight)))
+
+        rds5 = [h.Random() for i in range(ncells_p)]
+        for j in range(ncells_p):
+            rds5[j].negexp(1)           
+            rds5[j].MCellRan4(seed + 4000 + j, seed + 4000 + j)		
+            stim5[j].poistim.noiseFromRandom(rds5[j])
+
+        stim6 =  [Kmodel.Poistim1(tstop) for i in range(ncells_b)]
+        random_weight = boot_weight(0.02e-3)
+        for j in range(ncells_b):
+            nclist.append(h.NetCon(stim6[j].poistim, bas_neuron[j].esyn_AMPA_back ,0 , 0 , choice(random_weight)))
+
+        rds6 = [h.Random() for i in range(ncells_b)]
+        for j in range(ncells_b):
+            rds6[j].negexp(1)           
+            rds6[j].MCellRan4(seed + 5000 + j,seed + 5000 + j)		
+            stim6[j].poistim.noiseFromRandom(rds6[j])
+
+        stim7 =  [Kmodel.Poistim1(tstop) for i in range(ncells_b)]
+        random_weight = boot_weight(0.2e-3)
+        for j in range(ncells_b):
+            nclist.append(h.NetCon(stim7[j].poistim, bas_neuron[j].isyn_GABA_back ,0 , 0 , choice(random_weight)))
+
+        rds7 = [h.Random() for i in range(ncells_b)]
+        for j in range(ncells_b):
+            rds7[j].negexp(1)           
+            rds7[j].MCellRan4(seed + 6000 + j, seed + 6000 + j)		
+            stim7[j].poistim.noiseFromRandom(rds7[j])
+
+        stim8 = [Kmodel.Poistim1(tstop) for i in range(ncells_o)]
+        random_weight = boot_weight(0.0625e-3)
+        for j in range(ncells_o):
+            nclist.append(h.NetCon(stim8[j].poistim, olm_neuron[j].esyn_AMPA_back ,0 , 0 , choice(random_weight)))
+
+        rds8 = [h.Random() for i in range(ncells_o)]
+        for j in range(ncells_o):
+            rds8[j].negexp(1)           
+            rds8[j].MCellRan4(seed + 7000 + j, seed + 7000 + j)		
+            stim8[j].poistim.noiseFromRandom(rds8[j])
+
+        stim9 =  [Kmodel.Poistim1(tstop) for i in range(ncells_o)]
+        random_weight = boot_weight(0.2e-3)
+        for j in range(ncells_o):
+            nclist.append(h.NetCon(stim9[j].poistim, olm_neuron[j].isyn_GABA_back ,0 , 0 , choice(random_weight)))
+
+        rds9 = [h.Random() for i in range(ncells_o)]
+        for j in range(ncells_o):
+            rds9[j].negexp(1)           
+            rds9[j].MCellRan4(seed + 8000 + j, seed + 8000 + j)		
+            stim9[j].poistim.noiseFromRandom(rds9[j])
+
+
+
+
+
+
+        # random backgroud activity according to Poisson process ( LS )
+
+        stim10 = [Kmodel.Poistim1(tstop) for i in range(ncells_ls)]
+        random_weight = boot_weight(0.05e-3)
+        for j in range(ncells_ls):
+            nclist.append(h.NetCon(stim10[j].poistim, ls[j].esyn_AMPA_back ,0 , 0 , choice(random_weight)))
+
+        rds10 = [h.Random() for i in range(ncells_ls)]
+        for j in range(ncells_ls):
+            rds10[j].negexp(1)           
+            rds10[j].MCellRan4(seed + 9000 + j, seed + 9000 + j)		
+            stim10[j].poistim.noiseFromRandom(rds10[j])
+
+        stim11 =  [Kmodel.Poistim2(tstop) for i in range(ncells_ls)]
+        random_weight = boot_weight(6.5e-3)
+        for j in range(ncells_ls):
+            nclist.append(h.NetCon(stim11[j].poistim, ls[j].esyn_NMDA_back ,0 , 0 , choice(random_weight)))
+
+        rds11 = [h.Random() for i in range(ncells_ls)]
+        for j in range(ncells_ls):
+            rds11[j].negexp(1)           
+            rds11[j].MCellRan4(seed + 10000 + j, seed + 10000 + j)		
+            stim11[j].poistim.noiseFromRandom(rds11[j])
+
+
+
+
+
+
+
+        # random backgroud activity according to Poisson process ( MS )
+
+        stim12 = [Kmodel.Poistim1(tstop) for i in range(ncells_ms_glu)]
+        random_weight = boot_weight(0.02e-1)
+        for j in range(ncells_ms_glu):
+            nclist.append(h.NetCon(stim12[j].poistim, ms_glu[j].esyn_AMPA_back ,0 , 0 , choice(random_weight)))
+
+        rds12 = [h.Random() for i in range(ncells_ms_glu)]
+        for j in range(ncells_ms_glu):
+            rds12[j].negexp(1)           
+            rds12[j].MCellRan4(seed + 11000 + j, seed + 11000 + j)		
+            stim12[j].poistim.noiseFromRandom(rds12[j])
+
+        stim13 =  [Kmodel.Poistim1(tstop) for i in range(ncells_ms_glu)]
+        random_weight = boot_weight(0.02e-3)
+        for j in range(ncells_ms_glu):
+            nclist.append(h.NetCon(stim13[j].poistim, ms_glu[j].isyn_GABA_back ,0 , 0 , choice(random_weight)))
+
+        rds13 = [h.Random() for i in range(ncells_ms_glu)]
+        for j in range(ncells_ms_glu):
+            rds13[j].negexp(1)           
+            rds13[j].MCellRan4(seed + 12000 + j, seed + 12000 + j)		
+            stim13[j].poistim.noiseFromRandom(rds13[j])
+
+        stim14 = [Kmodel.Poistim1(tstop) for i in range(ncells_ms_gaba)]
+        random_weight = boot_weight(0.02e-3)
+        for j in range(ncells_ms_gaba):
+            nclist.append(h.NetCon(stim14[j].poistim, ms_gaba[j].esyn_AMPA_back ,0 , 0 , choice(random_weight)))
+
+        rds14 = [h.Random() for i in range(ncells_ms_gaba)]
+        for j in range(ncells_ms_gaba):
+            rds14[j].negexp(1)           
+            rds14[j].MCellRan4(seed + 13000 + j, seed + 13000 + j)		
+            stim14[j].poistim.noiseFromRandom(rds14[j])
+
+        stim15 =  [Kmodel.Poistim1(tstop) for i in range(ncells_ms_gaba)]
+        random_weight = boot_weight(0.00002e-3)
+        for j in range(ncells_ms_gaba):
+            nclist.append(h.NetCon(stim15[j].poistim, ms_gaba[j].isyn_GABA_back ,0 , 0 , choice(random_weight)))
+
+        rds15 = [h.Random() for i in range(ncells_ms_gaba)]
+        for j in range(ncells_ms_gaba):
+            rds15[j].negexp(1)           
+            rds15[j].MCellRan4(seed + 14000 + j, seed + 14000 + j)		
+            stim15[j].poistim.noiseFromRandom(rds15[j])
+
+        stim16 = [Kmodel.Poistim1(tstop) for i in range(ncells_ms_ach)]
+        random_weight = boot_weight(0.02e-3)
+        for j in range(ncells_ms_ach):
+            nclist.append(h.NetCon(stim16[j].poistim, ms_ach[j].esyn_AMPA_back ,0 , 0 , choice(random_weight)))
+
+        rds16 = [h.Random() for i in range(ncells_ms_ach)]
+        for j in range(ncells_ms_ach):
+            rds16[j].negexp(1)           
+            rds16[j].MCellRan4(seed + 15000 + j, seed + 15000 + j)		
+            stim16[j].poistim.noiseFromRandom(rds16[j])
+
+        stim17 =  [Kmodel.Poistim1(tstop) for i in range(ncells_ms_ach)]
+        random_weight = boot_weight(0.000002e-3)
+        for j in range(ncells_ms_ach):
+            nclist.append(h.NetCon(stim17[j].poistim, ms_ach[j].isyn_GABA_back ,0 , 0 , choice(random_weight)))
+
+        rds17 = [h.Random() for i in range(ncells_ms_ach)]
+        for j in range(ncells_ms_ach):
+            rds17[j].negexp(1)           
+            rds17[j].MCellRan4(seed + 16000 + j, seed + 16000 + j)		
+            stim17[j].poistim.noiseFromRandom(rds17[j])
+
+
+
+
+
+        # MS input (implemented as a external input)
+        
+        stimMSinp1 = [Kmodel.Msinput(tstop) for i in range(ncells_b)]
+        random_weight = boot_weight(1.6) # Table 1.6e-3
+        for j in range(ncells_b):
+            nclist.append(h.NetCon(stimMSinp1[j].poistim, bas_neuron[j].isyn_GABA2, 0 , 0 , choice(random_weight)))  # randomness of weight
+            #nclist.append(h.NetCon(stimMSinp1[j].poistim, bas_neuron[j].isyn_GABA2, 0 , 0 , 1.6e-1))  # Table 1.6e-3
+
+        """
+        # randomness of timing 
+        rdsMSinp1 = [h.Random() for i in range(ncells_b)]
+        for j in range(ncells_b):
+            rdsMSinp1[j].negexp(1)           
+            rdsMSinp1[j].MCellRan4(seed + 17000 + j, seed + 17000 + j)		
+            stimMSinp1[j].poistim.noiseFromRandom(rdsMSinp1[j])
+            stimMSinp1[j].poistim.noise = 1
+        """
+
+        stimMSinp2 = [Kmodel.Msinput(tstop) for i in range(ncells_o)]
+        random_weight = boot_weight(1.6)  # Table 1.6e-3
+        for j in range(ncells_o):
+            nclist.append(h.NetCon(stimMSinp2[j].poistim, olm_neuron[j].isyn_GABA, 0 , 0 , choice(random_weight)))  # randomness of weight
+            #nclist.append(h.NetCon(stimMSinp2[j].poistim, olm_neuron[j].isyn_GABA, 0 , 0 , 1.6e-1))  # Table 1.6e-3
+
+        """
+        # randomness of timing
+        rdsMSinp2 = [h.Random() for i in range(ncells_o)]
+        for j in range(ncells_o):
+            rdsMSinp2[j].negexp(1)           
+            rdsMSinp2[j].MCellRan4(seed + 18000 + j, seed + 18000 + j)		
+            stimMSinp2[j].poistim.noiseFromRandom(rdsMSinp2[j])
+            stimMSinp2[j].poistim.noise = 1
+        """
+
+
+
+
+
+
+        # Current injection for baseline activity
+        ic = [h.IClamp(0.5, sec = pyr_neuron[i].soma) for i in range(ncells_p)]
+
+        for j in range(ncells_p):
+            ic[j].delay = 0.0
+            ic[j].dur = tstop
+            ic[j].amp = 0.5 #nA
+
+        ic2 = [h.IClamp(0.5, sec = olm_neuron[i].soma) for i in range(ncells_o)]
+
+        for j in range(ncells_o):
+            ic2[j].delay = 0.0
+            ic2[j].dur = tstop
+            ic2[j].amp = -0.025 #nA
+
+
+
+
+
+
+        # simulation settings
+        tv = h.Vector()
+        tv.record(h._ref_t)
+
+        tvec = h.Vector()
+        idvec = h.Vector()
+
+        tvec_LFP = h.Vector()
+        idvec_LFP = h.Vector()
+
+        tvec_ms = h.Vector()
+        idvec_ms = h.Vector()
+
+        tvec_ls = h.Vector()
+        idvec_ls = h.Vector()
+
+
+
+
+        # recording spike (raster)
+        for i in range(ncells_p + ncells_b + ncells_o):
+            nc = nclist[i]
+            nc.record(tvec, idvec, i)
+
+        for i in range(ncells_ms_gaba + ncells_ms_ach + ncells_ms_glu):
+            nc_ms = nclist_MS[i]
+            nc_ms.record(tvec_ms, idvec_ms, i)
+
+        for i in range(ncells_ls):
+            nc_ls = nclist_LS[i]
+            nc_ls.record(tvec_ls, idvec_ls, i)
+
+
+        nc_LFP = nclist_LFP[0]
+        nc_LFP.record(tvec_LFP, idvec_LFP, 0)  # CL stim trigger time record
+
+
+        vs_LFP = h.Vector()
+        vs_LFP.record(LFP_neuron2.soma(0.5)._ref_v)
+        
+        
+        
+
+
+
+
+
+
+
+        end = time.time()
+        dif = end - start
+        print(f"preparation : {dif // 60} minutes  {dif % 60 : .2f} seconds")
+        prep_sum += dif
+
+
+
+        # calculation
+        print("calculating...")
+        h.finitialize(v_init)
+        start = time.time()
+        neuron.run(tstop)
+        end = time.time()
+        dif = end - start
+        print(f"calculation : {dif // 60} minutes  {dif % 60 : .2f} seconds")
+        calc_sum += dif
+
+
+
+
+
+
+
+
+
+
+
+        
+        # analysis and visualization
+        
+        spikes = [np.empty(0) for i in range(ncells_p + ncells_b + ncells_o)]
+        for i in range(int(tvec.size())):
+            j = int(idvec.x[i])
+            spikes[j] = np.append(spikes[j], tvec.x[i])
+        
+        if Visualize_HPC:
+            f, ax = plt.subplots(4, sharex = True)
+            colors_p = [[1,0,0] for i in range(ncells_p)]
+            colors_b = [[0,0,1] for i in range(ncells_b)]
+            colors_o = [[0,1,0] for i in range(ncells_o)]
+            colors_pbo = colors_p + colors_b + colors_o
+            ax[0].eventplot(spikes, colors = colors_pbo)
+
+
+            # CL stim trigger timing visulaize
+            CL_trigger = [np.empty(0)]
+            for i in range(int(tvec_LFP.size())):
+                j = int(idvec_LFP.x[i])
+                CL_trigger[j] = np.append(CL_trigger[j], tvec_LFP.x[i] + closed_delay)
+
+            colors_cl = [[0,0,0]]
+            ax[1].eventplot(CL_trigger, colors = colors_cl)
+
+
+
+            tbin = 0.2
+            nbin = int((tstop / tbin)) + 1
+            ht = np.linspace(0, tstop, nbin)
+
+            idvec_p_index = [i for i, x in enumerate(idvec) if 0 <= x <= 799]
+            tvec_p = []
+            for i in idvec_p_index:
+                tvec_p.append(tvec[i])
+
+            idvec_b_index = [i for i, x in enumerate(idvec) if 800 <= x <= 999]
+            tvec_b = []
+            for i in idvec_b_index:
+                tvec_b.append(tvec[i])
+
+            idvec_o_index = [i for i, x in enumerate(idvec) if 1000 <= x <= 1199]
+            tvec_o = []
+            for i in idvec_o_index:
+                tvec_o.append(tvec[i])
+
+            hg_p = np.zeros(nbin, dtype = int)
+            for i in range(int(len(tvec_p))):
+                ix = int(tvec_p[i]/ tbin)
+                hg_p[ix] = hg_p[ix] + 1
+
+            hg_b = np.zeros(nbin, dtype = int)
+            for i in range(int(len(tvec_b))):
+                ix = int(tvec_b[i]/ tbin)
+                hg_b[ix] = hg_b[ix] + 1
+
+            hg_o = np.zeros(nbin, dtype = int)
+            for i in range(int(len(tvec_o))):
+                ix = int(tvec_o[i]/ tbin)
+                hg_o[ix] = hg_o[ix] + 1
+
+            ax[2].plot(ht, hg_p, color = "red", label = "PYR")
+            ax[2].plot(ht, hg_b, color = "blue", label = "BAS")
+            ax[2].plot(ht, hg_o, color = "green", label = "OLM")
+            ax[2].set_ylim(0,30)
+
+            ax[3].plot(tv.as_numpy(), vs_LFP.as_numpy()/ncells_p)
+            ax[3].plot(tv.as_numpy(), np.full(len(tv.as_numpy()), threshold / ncells_p))
+            ax[3].set_xlim(tstart,tstop)
+            ax[3].set_ylim(0,3)  # Focus on little change of LFP.
+            #ax[3].set_ylim(0.8, 3)
+
+
+
+            ax[0].set_title("Raster", x = -0.1, y = 0.4, size = 25)
+            ax[1].set_title("CL stim", x = -0.1, y = 0.4, size = 25)
+            ax[2].set_title("Count",  x = -0.1, y = 0.4, size = 25)
+            ax[3].set_title("LFP\n(mV)",  x = -0.1, y = 0.4, size = 25)
+
+
+            plt.suptitle("HPC activity", size = 25, y = 0.955)
+            plt.xlabel("Time (ms)", size = 25)
+            ax[2].legend(loc = 'upper right', bbox_to_anchor=(1.0, 2.6))
+            plt.show()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        spikes_ms = [np.empty(0) for i in range(ncells_ms_gaba + ncells_ms_ach + ncells_ms_glu)]
+        for i in range(int(tvec_ms.size())):
+            j = int(idvec_ms.x[i])
+            spikes_ms[j] = np.append(spikes_ms[j], tvec_ms.x[i])
+
+        if Visualize_MS:
+            f, ax = plt.subplots(2, sharex = True)
+            colors_gaba = [[0,1,0] for i in range(ncells_ms_gaba)]
+            colors_ach = [[0,0,1] for i in range(ncells_ms_ach)]
+            colors_glu = [[1,0,0] for i in range(ncells_ms_glu)]
+            colors_ms = colors_gaba + colors_ach + colors_glu
+            ax[0].eventplot(spikes_ms, colors = colors_ms)
+
+
+
+            tbin = 0.2
+            nbin = int((tstop / tbin)) + 1
+            ht = np.linspace(0, tstop, nbin)
+
+            idvec_gaba_index = [i for i, x in enumerate(idvec_ms) if 0 <= x <= ncells_ms_gaba - 1]
+            tvec_gaba = []
+            for i in idvec_gaba_index:
+                tvec_gaba.append(tvec_ms[i])
+
+            idvec_ach_index = [i for i, x in enumerate(idvec_ms) if ncells_ms_gaba <= x <= ncells_ms_gaba + ncells_ms_ach - 1]
+            tvec_ach = []
+            for i in idvec_ach_index:
+                tvec_ach.append(tvec_ms[i])
+
+            idvec_glu_index = [i for i, x in enumerate(idvec_ms) if ncells_ms_gaba + ncells_ms_ach <= x <= ncells_ms_gaba + ncells_ms_ach + ncells_ms_glu - 1]
+            tvec_glu = []
+            for i in idvec_glu_index:
+                tvec_glu.append(tvec_ms[i])
+
+            hg_gaba = np.zeros(nbin, dtype = int)
+            for i in range(int(len(tvec_gaba))):
+                ix = int(tvec_gaba[i]/ tbin)
+                hg_gaba[ix] = hg_gaba[ix] + 1
+
+            hg_ach = np.zeros(nbin, dtype = int)
+            for i in range(int(len(tvec_ach))):
+                ix = int(tvec_ach[i]/ tbin)
+                hg_ach[ix] = hg_ach[ix] + 1
+
+            hg_glu = np.zeros(nbin, dtype = int)
+            for i in range(int(len(tvec_glu))):
+                ix = int(tvec_glu[i]/ tbin)
+                hg_glu[ix] = hg_glu[ix] + 1
+
+            ax[1].plot(ht, hg_gaba, color = "green", label = "GABA")
+            ax[1].plot(ht, hg_ach, color = "blue", label = "Ach")
+            ax[1].plot(ht, hg_glu, color = "red", label = "Glu")
+
+
+            ax[0].set_title("Raster", x = -0.1, y = 0.4, size = 25)
+            ax[1].set_title("Count",  x = -0.1, y = 0.4, size = 25)
+
+            plt.suptitle("MS activity", size = 25, y = 0.955)
+            ax[1].legend(loc = 'upper right', bbox_to_anchor=(1.0, 2.45))
+            plt.xlabel("Time (ms)", size = 25)
+            plt.show()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        spikes_ls = [np.empty(0) for i in range(ncells_ls)]
+        for i in range(int(tvec_ls.size())):
+            j = int(idvec_ls.x[i])
+            spikes_ls[j] = np.append(spikes_ls[j], tvec_ls.x[i])
+
+        if Visualize_LS:
+            f, ax = plt.subplots(2, sharex = True)
+            colors_ls = [[0,1,0] for i in range(ncells_ls)]
+            ax[0].eventplot(spikes_ls, colors = colors_ls)
+
+
+
+            tbin = 0.2
+            nbin = int((tstop / tbin)) + 1
+            ht = np.linspace(0, tstop, nbin)
+
+            idvec_ls_index = [i for i, x in enumerate(idvec_ls) if 0 <= x <= ncells_ls - 1]
+            tvec_ls_gaba = []
+            for i in idvec_ls_index:
+                tvec_ls_gaba.append(tvec_ls[i])
+
+            hg_ls = np.zeros(nbin, dtype = int)
+            for i in range(int(len(tvec_ls_gaba))):
+                ix = int(tvec_ls_gaba[i]/ tbin)
+                hg_ls[ix] = hg_ls[ix] + 1
+
+
+            ax[1].plot(ht, hg_ls, color = "green")
+
+
+            ax[0].set_title("Raster", x = -0.1, y = 0.4, size = 25)
+            ax[1].set_title("Count",  x = -0.1, y = 0.4, size = 25)
+
+            plt.suptitle("LS activity", size = 25, y = 0.955)
+            plt.xlabel("Time (ms)", size = 25)
+            plt.show()
+        
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
+        # data output
+        if SaveData:
+            print("data outputting...")
+            start = time.time()
+
+
+            spikes = [np.empty(0) for i in range(ncells_p + ncells_b + ncells_o)]
+            for i in range(int(tvec.size())):
+                j = int(idvec.x[i])
+                spikes[j] = np.append(spikes[j], tvec.x[i])
+
+            spikes_ms = [np.empty(0) for i in range(ncells_ms_gaba + ncells_ms_ach + ncells_ms_glu)]
+            for i in range(int(tvec_ms.size())):
+                j = int(idvec_ms.x[i])
+                spikes_ms[j] = np.append(spikes_ms[j], tvec_ms.x[i])
+
+            spikes_ls = [np.empty(0) for i in range(ncells_ls)]
+            for i in range(int(tvec_ls.size())):
+                j = int(idvec_ls.x[i])
+                spikes_ls[j] = np.append(spikes_ls[j], tvec_ls.x[i])
+
+
+
+            with open(f"tmp/LFP/CLdelay{closed_delay}/LFP{sim_count + 1}.csv" , "w", newline = "") as f:
+                csv.writer(f).writerow(tv)
+                csv.writer(f).writerow(vs_LFP.as_numpy()/ncells_p)
+            
+            with open(f"tmp/spike/CLdelay{closed_delay}/spike_HPC{sim_count + 1}.csv", "w", newline = "") as f:
+                csv.writer(f).writerow(tvec)
+                csv.writer(f).writerow(np.array(idvec, dtype = "int32"))
+
+
+
+
+            
+
+
+
+            end = time.time()
+            dif = end - start
+            print(f"data outout : {dif // 60} minutes  {dif % 60 : .2f} seconds")
+            data_sum += dif
+        
+
+
+
+        print(f"end {sim_count + 1} simulation")
+        print()
+        print()
+        print()
+        time.sleep(1)
+           
+
+
+    print()
+    print(f"preparation : {prep_sum // 3600} hours  {prep_sum % 3600 // 60} minutes  {int(prep_sum % 3600 % 60)}seconds")
+    print(f"calculation : {calc_sum // 3600} hours  {calc_sum % 3600 // 60} minutes  {int(calc_sum % 3600 % 60)}seconds")
+    print(f"data output : {data_sum // 3600} hours  {data_sum % 3600 // 60} minutes  {int(data_sum % 3600 % 60)}seconds")
+    print("all done")
+
+
+
+
+print()
+
+
+print()
+
+
+
+if RunFFT:
+    print("start FFT")
+    from lib import FFT
+    FFT.FFT_stim()
+    print("end FFT")
+
+
+
+if RunFR:
+    print("start FR analysis")
+    from lib import FR
+    FR.FR_stim()
+    print("end FR analysis")
+
+
+if Visualize_CSV:
+    print("start visualization from stored data")
+    from lib import visualize
+    visualize.visualize_CL()
+    print("end visualization from stored data")
+
+
+
+
