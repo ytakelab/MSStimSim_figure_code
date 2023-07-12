@@ -23,10 +23,10 @@ For example, OL stim into MS GABA means that occurring synaptic transmission int
 """
 
 
-RunSimulation = True  # Do you want to run OL simulation ?  (If you want only analysis, False.)
-RunFFT = True
+RunSimulation = False  # Do you want to run OL simulation ?  (If you want only analysis, False.)
+RunFFT = False
 RunFR = True
-SaveData = True  # Do you want to save raw data of LFP or spike as a .csv file ?
+SaveData = False  # Do you want to save raw data of LFP or spike as a .csv file ?
 Visualize_HPC = False  # visualize from now temporal simulation.
 Visualize_MS = False
 Visualize_LS = False
@@ -1136,7 +1136,8 @@ if RunFFT:
 if RunFR:
     print("start FR analysis")
     from lib import FR
-    FR.FR_stim()
+    #FR.FR_stim()
+    FR.FR_stim_5pattern()
     print("end FR analysis")
 
 
