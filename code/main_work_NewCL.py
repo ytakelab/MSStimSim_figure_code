@@ -25,10 +25,10 @@ threshold of LFP in HPC should be 0.9 mV in this circuit's epileptic activity. (
 """
 
 
-RunSimulation = True  # Do you want to run CL simulation ?  (If you want only analysis, False.)
+RunSimulation = False  # Do you want to run CL simulation ?  (If you want only analysis, False.)
 RunFFT = False
-RunFR = False
-SaveData = True  # Do you want to save raw data of LFP or spike as a .csv file ?
+RunFR = True
+SaveData = False  # Do you want to save raw data of LFP or spike as a .csv file ?
 Visualize_HPC = False  # visualize from now temporal simulation.
 Visualize_MS = False
 Visualize_LS = False
@@ -1149,7 +1149,8 @@ if RunFFT:
 if RunFR:
     print("start FR analysis")
     from lib import FR
-    FR.FR_stim()
+    #FR.FR_stim()
+    FR.FR_stim_5pattern()
     print("end FR analysis")
 
 
