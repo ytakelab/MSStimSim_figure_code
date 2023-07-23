@@ -612,7 +612,7 @@ def FR_stim_5pattern():
 
 def FR_VariousDelay():
 
-	loop = 50
+	loop = 50  # This is trial n of each delay pattern.
 
 	import numpy as np
 	import matplotlib.pyplot as plt
@@ -692,7 +692,7 @@ def FR_VariousDelay():
 			Hz = np.array([]) # Hz in the activation(stimulation) pattern
 			spike_count_dict = Counter(spike_id[i])
 			for id_count in spike_count_dict.values():
-			    hz = (id_count/(loop//8)) / during  # divide id_count by (loop//8) means average
+			    hz = (id_count/loop) / during  # divide id_count by loop(n of each delay pattern) means average
 			    Hz = np.append(Hz, hz)
 			Hz_list.append(Hz)
 					
