@@ -157,7 +157,7 @@ if RunSimulation:
 
 
         # parameters of Closed-Loop_Stimulation
-        closed_delay = 10  # ms  this param is important for this delay experiment.
+        closed_delay = 0  # ms  this param is important for this delay experiment.
         threshold = 0.9 * ncells_p  # mV  threshold of LFP in HPC * ncells_p (Trigger of Closed-Loop_Stim into MS)
         
 
