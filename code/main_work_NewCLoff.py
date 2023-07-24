@@ -704,7 +704,7 @@ if RunSimulation:
         # MS input (implemented as a external input)
         
         stimMSinp1 = [Kmodel.Msinput(tstop) for i in range(ncells_b)]
-        random_weight = boot_weight(1.6) # Table 1.6e-3
+        random_weight = boot_weight(1.6e-1) # Table 1.6e-3
         for j in range(ncells_b):
             nclist.append(h.NetCon(stimMSinp1[j].poistim, bas_neuron[j].isyn_GABA2, 0 , 0 , choice(random_weight)))  # randomness of weight
             #nclist.append(h.NetCon(stimMSinp1[j].poistim, bas_neuron[j].isyn_GABA2, 0 , 0 , 1.6e-1))  # Table 1.6e-3
@@ -720,7 +720,7 @@ if RunSimulation:
         """
 
         stimMSinp2 = [Kmodel.Msinput(tstop) for i in range(ncells_o)]
-        random_weight = boot_weight(1.6)  # Table 1.6e-3
+        random_weight = boot_weight(1.6e-1)  # Table 1.6e-3
         for j in range(ncells_o):
             nclist.append(h.NetCon(stimMSinp2[j].poistim, olm_neuron[j].isyn_GABA, 0 , 0 , choice(random_weight)))  # randomness of weight
             #nclist.append(h.NetCon(stimMSinp2[j].poistim, olm_neuron[j].isyn_GABA, 0 , 0 , 1.6e-1))  # Table 1.6e-3
