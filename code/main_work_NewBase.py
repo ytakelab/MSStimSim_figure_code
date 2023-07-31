@@ -1242,7 +1242,8 @@ print()
 if RunFFT:
     print("start FFT")
     from lib import FFT
-    FFT.FFT_multi()
+    #FFT.FFT_multi()
+    FFT.FFT_withoutProj()
     print("end FFT")
 
 
