@@ -18,6 +18,9 @@ But,
 1.6    (value of table * 1000) ->  Epilepsy ?
 
 
+This file doesn't have OL, CL stim.
+
+With or Without projection from MS into HPC can be simulated. 
 """
 
 
