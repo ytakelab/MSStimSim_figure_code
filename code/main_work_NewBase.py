@@ -204,8 +204,8 @@ if RunSimulation:
             cell_num = np.random.randint(0,ncells_b,input_num_pb)
             for j in cell_num:
                 mag1, mag2 = choice(boot), choice(boot)
-                nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, bas_neuron[j].esyn_AMPA ,10 , 2 , 0.36e-3 * mag1 , sec = pyr_neuron[i].soma))  # baseline 0.36e-3
-                nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, bas_neuron[j].esyn_NMDA ,10 , 2 , 1.38e-5 * mag2 , sec = pyr_neuron[i].soma))  # baseline 1.38e-5
+                nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, bas_neuron[j].esyn_AMPA ,10 , 2 , 0.36e-3 * mag1 , sec = pyr_neuron[i].soma))
+                nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, bas_neuron[j].esyn_NMDA ,10 , 2 , 1.38e-5 * mag2 , sec = pyr_neuron[i].soma))
 
         # connections from pyramidal to OLM
         for i in range(ncells_p):
@@ -236,7 +236,7 @@ if RunSimulation:
             cell_num = np.random.randint(0,ncells_p,input_num_op)
             for j in cell_num:
                 mag1 = choice(boot)
-                nclist.append(h.NetCon(olm_neuron[i].soma(0.5)._ref_v, pyr_neuron[j].isyn_GABA2 ,10 , 2 , 72e-3 * mag1 , sec = olm_neuron[i].soma))  # baseline 72e-3
+                nclist.append(h.NetCon(olm_neuron[i].soma(0.5)._ref_v, pyr_neuron[j].isyn_GABA2 ,10 , 2 , 72e-3 * mag1 , sec = olm_neuron[i].soma))
 
 
 
@@ -328,7 +328,7 @@ if RunSimulation:
             cell_num = np.random.randint(0,ncells_o,input_gaba_olm)
             for j in cell_num:
                 mag1 = choice(boot)
-                nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, olm_neuron[j].isyn_GABA ,10 , 2 , 2.0e-4 * mag1 , sec = ms_gaba[i].soma))  # baseline 2.0e-4
+                nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, olm_neuron[j].isyn_GABA ,10 , 2 , 2.0e-4 * mag1 , sec = ms_gaba[i].soma))
 
 
         # connections from GABA to BAS
@@ -336,7 +336,7 @@ if RunSimulation:
             cell_num = np.random.randint(0,ncells_b,input_gaba_bas)
             for j in cell_num:
                 mag1 = choice(boot)
-                nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, bas_neuron[j].isyn_GABA2 ,10 , 2 , 2.0e-4 * mag1 , sec = ms_gaba[i].soma))  # baseline 2.0e-4
+                nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, bas_neuron[j].isyn_GABA2 ,10 , 2 , 2.0e-4 * mag1 , sec = ms_gaba[i].soma))
 
 
         # connections from Glu to OLM
