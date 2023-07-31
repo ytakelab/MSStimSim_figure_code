@@ -568,16 +568,16 @@ def FFT_stim():
 
 
 
-def FFT_stim():
-	""" + or - stim pattern into MS three types cells.  Bar graph title is delta or theta or beta or gamma, and x-axis is (+, -, +)etc stim pattern. """
+def FFT_withoutProj():
+	""" + or - projection pattern from MS into HPC.  Bar graph title is delta or theta or beta or gamma, and x-axis is (+, -, +)etc projection pattern. """
 
-	n = 50  # nums of simualtion in one stim pattern 
-	stim_pattern = 8  # 8 pattern
-	loop = n * stim_pattern  # basic 400  (n = 50 loop simualtion × 8 stim pattern) 
+	n = 50  # nums of simualtion in one proj pattern 
+	proj_pattern = 8  # 8 pattern
+	loop = n * proj_pattern  # basic 400  (n = 50 loop simualtion × 8 proj pattern) 
 	
 	"""
-	(Glu, GABA, ACh) = ( , , ) stim pattern
-	LFP1.csv (-, -, -)  LFP2.csv (-, +, -)  LFP3.csv (-, -, +)  LFP4.csv (-, +, +)  LFP5.csv (+, -, -)  LFP6.csv (+, +, -)  LFP7.csv (+, -, +)  LFP8.csv (+, +, +) ......
+	(Glu, GABA, ACh) = ( , , ) proj pattern
+	LFP1.csv (+, +, +)  LFP2.csv (+, -, +)  LFP3.csv (+, +, -)  LFP4.csv (+, -, -)  LFP5.csv (-, +, +)  LFP6.csv (-, -, +)  LFP7.csv (-, +, -)  LFP8.csv (-, -, -) ......
 	"""
 
 	import matplotlib.pyplot as plt
@@ -587,10 +587,10 @@ def FFT_stim():
 	import csv
 	from statsmodels.sandbox.stats.multicomp import multipletests
 
-	delta_amp_list = [[] for i in range(stim_pattern)]
-	theta_amp_list = [[] for i in range(stim_pattern)]
-	beta_amp_list = [[] for i in range(stim_pattern)]
-	gamma_amp_list = [[] for i in range(stim_pattern)]
+	delta_amp_list = [[] for i in range(proj_pattern)]
+	theta_amp_list = [[] for i in range(proj_pattern)]
+	beta_amp_list = [[] for i in range(proj_pattern)]
+	gamma_amp_list = [[] for i in range(proj_pattern)]
 
 	for id in range(1, loop + 1):
 		V_csv = np.loadtxt(f'./tmp/LFP/LFP{id}.csv', delimiter=',')
@@ -647,11 +647,11 @@ def FFT_stim():
 		beta_amp = sum(Amp[np.min(beta_index) : np.max(beta_index) + 1])
 		gamma_amp = sum(Amp[np.min(gamma_index) : np.max(gamma_index) + 1])
 		
-		# save each frequnency Amplitude in each stim pattern
-		delta_amp_list[(id - 1) % stim_pattern].append(delta_amp)
-		theta_amp_list[(id - 1) % stim_pattern].append(theta_amp)
-		beta_amp_list[(id - 1) % stim_pattern].append(beta_amp)
-		gamma_amp_list[(id - 1) % stim_pattern].append(gamma_amp)
+		# save each frequnency Amplitude in each proj pattern
+		delta_amp_list[(id - 1) % proj_pattern].append(delta_amp)
+		theta_amp_list[(id - 1) % proj_pattern].append(theta_amp)
+		beta_amp_list[(id - 1) % proj_pattern].append(beta_amp)
+		gamma_amp_list[(id - 1) % proj_pattern].append(gamma_amp)
 
 
 
@@ -660,15 +660,15 @@ def FFT_stim():
 
 	#calculate mean and SD
 
-	delta_mean = [np.mean(delta_amp_list[i]) for i in range(stim_pattern)]
-	theta_mean = [np.mean(theta_amp_list[i]) for i in range(stim_pattern)]
-	beta_mean = [np.mean(beta_amp_list[i]) for i in range(stim_pattern)]
-	gamma_mean = [np.mean(gamma_amp_list[i]) for i in range(stim_pattern)]
+	delta_mean = [np.mean(delta_amp_list[i]) for i in range(proj_pattern)]
+	theta_mean = [np.mean(theta_amp_list[i]) for i in range(proj_pattern)]
+	beta_mean = [np.mean(beta_amp_list[i]) for i in range(proj_pattern)]
+	gamma_mean = [np.mean(gamma_amp_list[i]) for i in range(proj_pattern)]
 
-	delta_std = [np.std(delta_amp_list[i]) for i in range(stim_pattern)]
-	theta_std = [np.std(theta_amp_list[i]) for i in range(stim_pattern)]
-	beta_std = [np.std(beta_amp_list[i]) for i in range(stim_pattern)]
-	gamma_std = [np.std(gamma_amp_list[i]) for i in range(stim_pattern)]
+	delta_std = [np.std(delta_amp_list[i]) for i in range(proj_pattern)]
+	theta_std = [np.std(theta_amp_list[i]) for i in range(proj_pattern)]
+	beta_std = [np.std(beta_amp_list[i]) for i in range(proj_pattern)]
+	gamma_std = [np.std(gamma_amp_list[i]) for i in range(proj_pattern)]
 	
 	error_bar_set = dict(lw = 1, capthick = 1, capsize = 20)
 	
@@ -690,7 +690,7 @@ def FFT_stim():
 	free_gamma = []
 	
 	def t_test(p_value_list, t_value_list, free, F_amp_list):
-		for i in range(1, stim_pattern):
+		for i in range(1, proj_pattern):
 			p_value_list.append(stats.ttest_ind(F_amp_list[0], F_amp_list[i])[1])
 			t_value_list.append(stats.ttest_ind(F_amp_list[0], F_amp_list[i])[0])
 			free.append(len(F_amp_list[0]) + len(F_amp_list[i]) - 2)
@@ -758,12 +758,12 @@ def FFT_stim():
 	def depict_bar(mean, std, filename, mark):
 		fig, ax = plt.subplots()
 		colors = ["white", "gray", "gray","gray","gray","gray","gray","gray"]
-		x = np.arange(stim_pattern)
-		label = np.array(["-\n-\n-", "-\n+\n-", "-\n-\n+", "-\n+\n+", "+\n-\n-", "+\n+\n-", "+\n-\n+", "+\n+\n+"])
+		x = np.arange(proj_pattern)
+		label = np.array(["+\n+\n+", "+\n-\n+", "+\n+\n-", "+\n-\n-", "-\n+\n+", "-\n-\n+", "-\n+\n-", "-\n-\n-"])
 		ax.text(-0.1, -0.02, "Glu\nGABA\nACh", verticalalignment='top', transform=ax.transAxes)
 		
-		y = np.array([mean[i] for i in range(stim_pattern)])
-		e = np.array([std[i] for i in range(stim_pattern)])
+		y = np.array([mean[i] for i in range(proj_pattern)])
+		e = np.array([std[i] for i in range(proj_pattern)])
 		plt.bar(x, y, 
 		        yerr = e, 
 		        tick_label = label,
