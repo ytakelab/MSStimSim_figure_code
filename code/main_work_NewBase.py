@@ -1273,7 +1273,8 @@ if RunFFT:
 if RunFR:
     print("start FR analysis")
     from lib import FR
-    FR.FR()
+    #FR.FR()
+    FR.FR_withoutProj()
     print("end FR analysis")
 
 

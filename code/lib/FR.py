@@ -601,11 +601,11 @@ def FR_stim_5pattern():
 
 
 
-def FR_stim():
-	""" Bar graph title is HPC_PYR or HPC_BAS or HPC_OLM or MS_GABA or MS_Glu or MS_ACh or LS_GABA (stim).
-	    x-axis is stim pattern (Glu, GABA, ACh) = (+, -, +) etc ... """
+def FR_withoutProj():
+	""" Bar graph title is HPC_PYR or HPC_BAS or HPC_OLM or MS_GABA or MS_Glu or MS_ACh or LS_GABA.
+	    x-axis is projection pattern (Glu, GABA, ACh) = (+, -, +) etc ... """
 	
-	loop = 400  # basic 400 , n = 50 * 8 stim pattern
+	loop = 400  # basic 400 , n = 50 * 8 proj pattern
 
 	import numpy as np
 	import matplotlib.pyplot as plt
@@ -674,11 +674,11 @@ def FR_stim():
 
 
 
-		# save spike_id in list of each activation(stimulation) pattern
+		# save spike_id in list of each projection pattern
 			
 		"""
-		(Glu, GABA, ACh) = ( , , ) stim pattern
-		1.csv (-, -, -)  2.csv (-, +, -)  3.csv (-, -, +)  4.csv (-, +, +)  5.csv (+, -, -)  6.csv (+, +, -)  7.csv (+, -, +)  8.csv (+, +, +) ......
+		(Glu, GABA, ACh) = ( , , ) proj pattern
+		LFP1.csv (+, +, +)  LFP2.csv (+, -, +)  LFP3.csv (+, +, -)  LFP4.csv (+, -, -)  LFP5.csv (-, +, +)  LFP6.csv (-, -, +)  LFP7.csv (-, +, -)  LFP8.csv (-, -, -) ......
 		"""
 		for i in HPC_PYR_id:
 			firing_id_HPC_PYR[(sim_id - 1) % 8].append(i)
@@ -709,12 +709,12 @@ def FR_stim():
 	    return cum_sum
 
 
-	def Box(spike_id, filename, StimType):
-		Hz_list = []     # Hz in each activation(stimulation) pattern
-		cum_Hz_list = [] # cumsum count of Hz (in each activation(stimulation) pattern) 
+	def Box(spike_id, filename):
+		Hz_list = []     # Hz in each projection pattern
+		cum_Hz_list = [] # cumsum count of Hz (in each projection pattern) 
 		
 		for i in range(8):
-			Hz = np.array([]) # Hz in the activation(stimulation) pattern
+			Hz = np.array([]) # Hz in the projection pattern
 			spike_count_dict = Counter(spike_id[i])
 			for id_count in spike_count_dict.values():
 			    hz = (id_count/(loop//8)) / during  # divide id_count by (loop//8) means average
@@ -781,11 +781,11 @@ def FR_stim():
 		for m, loc_x in zip(mark_mwu, loc_x_list):
 			ax.text(loc_x, 0.99, m, verticalalignment='top', transform=ax.transAxes)
 		
-		ax.set_xticklabels(["-\n-\n-", "-\n+\n-", "-\n-\n+", "-\n+\n+", "+\n-\n-", "+\n+\n-", "+\n-\n+", "+\n+\n+"])
+		ax.set_xticklabels(["+\n+\n+", "+\n-\n+", "+\n+\n-", "+\n-\n-", "-\n+\n+", "-\n-\n+", "-\n+\n-", "-\n-\n-"])
 		ax.text(-0.1, -0.02, "Glu\nGABA\nACh", verticalalignment='top', transform=ax.transAxes)
 		plt.ylabel("firing rate(Hz)", size = 18)
 		title_name = filename.replace("_", " ")
-		plt.title(f"{title_name} {StimType}", size = 35)
+		plt.title(f"{title_name}", size = 35)
 		
 		plt.gca().spines['right'].set_visible(False)
 		plt.gca().spines['top'].set_visible(False)
@@ -825,7 +825,7 @@ def FR_stim():
 
 	for spike_id, filename in zip([firing_id_HPC_PYR, firing_id_HPC_BAS, firing_id_HPC_OLM, firing_id_MS_GABA, firing_id_MS_ACh, firing_id_MS_Glu, firing_id_LS_GABA], 
 	                              ["HPC_PYR", "HPC_BAS", "HPC_OLM", "MS_GABA", "MS_ACh", "MS_Glu", "LS_GABA"]):
-	    Box(spike_id, filename, "Closed loop")
+	    Box(spike_id, filename)
 
 
 
