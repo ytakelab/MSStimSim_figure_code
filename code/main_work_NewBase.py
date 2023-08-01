@@ -52,7 +52,7 @@ if RunSimulation:
     
     
     # loop setting
-    simnum = 50
+    simnum = 400
     prep_sum = 0
     calc_sum = 0
     data_sum = 0
@@ -63,7 +63,9 @@ if RunSimulation:
 
 
 
-
+    # With or Without projection from MS into HPC (Glu, GABA, ACh) (True: exist projection,   False: witout projection)
+    proj_pattern = [(True,True,True), (True,False,True),(True,True,False),(True,False,False),(False,True,True),(False,False,True),(False,True,False),(False,False,False)]
+    #proj_pattern = [(True, True, True)]  # normally, all projection from MS into HPC exists.
     
     
     for sim_count in range(simnum):
@@ -109,30 +111,47 @@ if RunSimulation:
         LFP_neuron2 = Kmodel.LFP_cell()
 
 
+        # With or Witout projection
+        glu_proj_active, gaba_proj_active, ach_proj_active = proj_pattern[sim_count % len(proj_pattern)]
+        
+
         ncells_ms_gaba = 15
         input_gaba_ach = 10
         input_gaba_glu = 10
-        input_gaba_olm = 174
-        input_gaba_bas = 174
+        if gaba_proj_active:
+            input_gaba_olm = 174
+            input_gaba_bas = 174
+        else:
+            input_gaba_olm = 0
+            input_gaba_bas = 0        
         ms_gaba = [Kmodel.ms_gaba() for i in range(ncells_ms_gaba)]
 
 
         ncells_ms_ach = 35
         input_ach_gaba = 10
         input_ach_glu = 10
-        input_ach_olm = 31
-        input_ach_bas = 31
-        input_ach_pyr = 171
+        if ach_proj_active:
+            input_ach_olm = 31
+            input_ach_bas = 31
+            input_ach_pyr = 171
+        else:
+            input_ach_olm = 0
+            input_ach_bas = 0
+            input_ach_pyr = 0        
         ms_ach = [Kmodel.ms_ach() for i in range(ncells_ms_ach)]
 
 
         ncells_ms_glu = 55
         input_glu_gaba = 10
         input_glu_ach = 10
-        input_glu_olm = 54
-        input_glu_bas = 54
-        input_glu_pyr = 18
-
+        if glu_proj_active:
+            input_glu_olm = 54
+            input_glu_bas = 54
+            input_glu_pyr = 18
+        else:
+            input_glu_olm = 0
+            input_glu_bas = 0
+            input_glu_pyr = 0        
         ms_glu = [Kmodel.ms_glu() for i in range(ncells_ms_glu)]
 
 
