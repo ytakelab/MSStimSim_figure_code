@@ -52,7 +52,7 @@ if RunSimulation:
     
     
     # loop setting
-    simnum = 400
+    simnum = 50
     prep_sum = 0
     calc_sum = 0
     data_sum = 0
@@ -64,8 +64,8 @@ if RunSimulation:
 
 
     # With or Without projection from MS into HPC (Glu, GABA, ACh) (True: exist projection,   False: witout projection)
-    proj_pattern = [(True,True,True), (True,False,True),(True,True,False),(True,False,False),(False,True,True),(False,False,True),(False,True,False),(False,False,False)]
-    #proj_pattern = [(True, True, True)]  # normally, all projection from MS into HPC exists.
+    #proj_pattern = [(True,True,True), (True,False,True),(True,True,False),(True,False,False),(False,True,True),(False,False,True),(False,True,False),(False,False,False)]
+    proj_pattern = [(True, True, True)]  # normally, all projection from MS into HPC exists.
     
     
     for sim_count in range(simnum):
@@ -654,7 +654,7 @@ if RunSimulation:
         # MS input (implemented as a external input)
         
         stimMSinp1 = [Kmodel.Msinput(tstop) for i in range(ncells_b)]
-        random_weight = boot_weight(1.6) # Table 1.6e-3
+        random_weight = boot_weight(1.6e-1) # Table 1.6e-3
         for j in range(ncells_b):
             nclist.append(h.NetCon(stimMSinp1[j].poistim, bas_neuron[j].isyn_GABA2, 0 , 0 , choice(random_weight)))  # randomness of weight
             #nclist.append(h.NetCon(stimMSinp1[j].poistim, bas_neuron[j].isyn_GABA2, 0 , 0 , 1.6e-1))  # Table 1.6e-3
@@ -670,7 +670,7 @@ if RunSimulation:
         """
 
         stimMSinp2 = [Kmodel.Msinput(tstop) for i in range(ncells_o)]
-        random_weight = boot_weight(1.6)  # Table 1.6e-3
+        random_weight = boot_weight(1.6e-1)  # Table 1.6e-3
         for j in range(ncells_o):
             nclist.append(h.NetCon(stimMSinp2[j].poistim, olm_neuron[j].isyn_GABA, 0 , 0 , choice(random_weight)))  # randomness of weight
             #nclist.append(h.NetCon(stimMSinp2[j].poistim, olm_neuron[j].isyn_GABA, 0 , 0 , 1.6e-1))  # Table 1.6e-3
@@ -1264,8 +1264,8 @@ print()
 if RunFFT:
     print("start FFT")
     from lib import FFT
-    #FFT.FFT_multi()
-    FFT.FFT_withoutProj()
+    FFT.FFT_multi()
+    #FFT.FFT_withoutProj()
     print("end FFT")
 
 
@@ -1273,8 +1273,8 @@ if RunFFT:
 if RunFR:
     print("start FR analysis")
     from lib import FR
-    #FR.FR()
-    FR.FR_withoutProj()
+    FR.FR()
+    #FR.FR_withoutProj()
     print("end FR analysis")
 
 
