@@ -18,6 +18,9 @@ But,
 1.6    (value of table * 1000) ->  Epilepsy ?
 
 
+This file doesn't have OL, CL stim.
+
+With or Without projection from MS into HPC can be simulated. 
 """
 
 
@@ -60,7 +63,9 @@ if RunSimulation:
 
 
 
-
+    # With or Without projection from MS into HPC (Glu, GABA, ACh) (True: exist projection,   False: witout projection)
+    #proj_pattern = [(True,True,True), (True,False,True),(True,True,False),(True,False,False),(False,True,True),(False,False,True),(False,True,False),(False,False,False)]
+    proj_pattern = [(True, True, True)]  # normally, all projection from MS into HPC exists.
     
     
     for sim_count in range(simnum):
@@ -106,30 +111,47 @@ if RunSimulation:
         LFP_neuron2 = Kmodel.LFP_cell()
 
 
+        # With or Witout projection
+        glu_proj_active, gaba_proj_active, ach_proj_active = proj_pattern[sim_count % len(proj_pattern)]
+        
+
         ncells_ms_gaba = 15
         input_gaba_ach = 10
         input_gaba_glu = 10
-        input_gaba_olm = 174
-        input_gaba_bas = 174
+        if gaba_proj_active:
+            input_gaba_olm = 174
+            input_gaba_bas = 174
+        else:
+            input_gaba_olm = 0
+            input_gaba_bas = 0        
         ms_gaba = [Kmodel.ms_gaba() for i in range(ncells_ms_gaba)]
 
 
         ncells_ms_ach = 35
         input_ach_gaba = 10
         input_ach_glu = 10
-        input_ach_olm = 31
-        input_ach_bas = 31
-        input_ach_pyr = 171
+        if ach_proj_active:
+            input_ach_olm = 31
+            input_ach_bas = 31
+            input_ach_pyr = 171
+        else:
+            input_ach_olm = 0
+            input_ach_bas = 0
+            input_ach_pyr = 0        
         ms_ach = [Kmodel.ms_ach() for i in range(ncells_ms_ach)]
 
 
         ncells_ms_glu = 55
         input_glu_gaba = 10
         input_glu_ach = 10
-        input_glu_olm = 54
-        input_glu_bas = 54
-        input_glu_pyr = 18
-
+        if glu_proj_active:
+            input_glu_olm = 54
+            input_glu_bas = 54
+            input_glu_pyr = 18
+        else:
+            input_glu_olm = 0
+            input_glu_bas = 0
+            input_glu_pyr = 0        
         ms_glu = [Kmodel.ms_glu() for i in range(ncells_ms_glu)]
 
 
@@ -201,8 +223,8 @@ if RunSimulation:
             cell_num = np.random.randint(0,ncells_b,input_num_pb)
             for j in cell_num:
                 mag1, mag2 = choice(boot), choice(boot)
-                nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, bas_neuron[j].esyn_AMPA ,10 , 2 , 0.36e-3 * mag1 , sec = pyr_neuron[i].soma))  # baseline 0.36e-3
-                nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, bas_neuron[j].esyn_NMDA ,10 , 2 , 1.38e-5 * mag2 , sec = pyr_neuron[i].soma))  # baseline 1.38e-5
+                nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, bas_neuron[j].esyn_AMPA ,10 , 2 , 0.36e-3 * mag1 , sec = pyr_neuron[i].soma))
+                nclist.append(h.NetCon(pyr_neuron[i].soma(0.5)._ref_v, bas_neuron[j].esyn_NMDA ,10 , 2 , 1.38e-5 * mag2 , sec = pyr_neuron[i].soma))
 
         # connections from pyramidal to OLM
         for i in range(ncells_p):
@@ -233,7 +255,7 @@ if RunSimulation:
             cell_num = np.random.randint(0,ncells_p,input_num_op)
             for j in cell_num:
                 mag1 = choice(boot)
-                nclist.append(h.NetCon(olm_neuron[i].soma(0.5)._ref_v, pyr_neuron[j].isyn_GABA2 ,10 , 2 , 72e-3 * mag1 , sec = olm_neuron[i].soma))  # baseline 72e-3
+                nclist.append(h.NetCon(olm_neuron[i].soma(0.5)._ref_v, pyr_neuron[j].isyn_GABA2 ,10 , 2 , 72e-3 * mag1 , sec = olm_neuron[i].soma))
 
 
 
@@ -325,7 +347,7 @@ if RunSimulation:
             cell_num = np.random.randint(0,ncells_o,input_gaba_olm)
             for j in cell_num:
                 mag1 = choice(boot)
-                nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, olm_neuron[j].isyn_GABA ,10 , 2 , 2.0e-4 * mag1 , sec = ms_gaba[i].soma))  # baseline 2.0e-4
+                nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, olm_neuron[j].isyn_GABA ,10 , 2 , 2.0e-4 * mag1 , sec = ms_gaba[i].soma))
 
 
         # connections from GABA to BAS
@@ -333,7 +355,7 @@ if RunSimulation:
             cell_num = np.random.randint(0,ncells_b,input_gaba_bas)
             for j in cell_num:
                 mag1 = choice(boot)
-                nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, bas_neuron[j].isyn_GABA2 ,10 , 2 , 2.0e-4 * mag1 , sec = ms_gaba[i].soma))  # baseline 2.0e-4
+                nclist.append(h.NetCon(ms_gaba[i].soma(0.5)._ref_v, bas_neuron[j].isyn_GABA2 ,10 , 2 , 2.0e-4 * mag1 , sec = ms_gaba[i].soma))
 
 
         # connections from Glu to OLM
@@ -1243,6 +1265,7 @@ if RunFFT:
     print("start FFT")
     from lib import FFT
     FFT.FFT_multi()
+    #FFT.FFT_withoutProj()
     print("end FFT")
 
 
@@ -1251,6 +1274,7 @@ if RunFR:
     print("start FR analysis")
     from lib import FR
     FR.FR()
+    #FR.FR_withoutProj()
     print("end FR analysis")
 
 
