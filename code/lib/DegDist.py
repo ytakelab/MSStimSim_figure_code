@@ -3,8 +3,8 @@ import matplotlib.pyplot as plt
 from collections import Counter
 
 
-def log_plot(k, P_k, fig_title):
-    """depict log graph. x axis is k, y axis is P(k).
+def log_plot(k, P_k, fig_title, log_setting):
+    """depict log or normal graph. x axis is k, y axis is P(k).
     k : degree,    P(k) : degree distribution """
     
     plt.plot(k, P_k, linestyle="None", marker='o')
@@ -12,12 +12,13 @@ def log_plot(k, P_k, fig_title):
     ax = plt.gca()
     ax.spines['top'].set_color('none')
 
-    ax.set_yscale('log')
-    ax.set_xscale('log')
+    if log_setting:
+        ax.set_yscale('log')
+        ax.set_xscale('log')
 
     plt.title(f'{fig_title}') 
-    plt.xlabel('k',fontsize=18)
-    plt.ylabel('P(k)',fontsize=18)
+    plt.xlabel('Number of synapses in one cell',fontsize=18)
+    plt.ylabel('proportion',fontsize=18)
 
     plt.grid(which="both") # depict grid. "both" is x and y axis grid.
 
@@ -32,7 +33,7 @@ def log_plot(k, P_k, fig_title):
 k = [20, 110, 272, 292, 368, 506]  # out degree
 P_k = [0.172, 0.149, 0.599, 0.041, 0.011, 0.026]  # out degree distribution
 
-log_plot(k, P_k, "out degree distribution")
+log_plot(k, P_k, "out degree distribution", False)
 
 
 
@@ -211,4 +212,4 @@ for in_deg, cnts in k_cnt_dict.items():
 
 
 
-log_plot(k, P_k, "in degree distribution")
+log_plot(k, P_k, "in degree distribution", False)
