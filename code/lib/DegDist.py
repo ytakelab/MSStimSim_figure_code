@@ -20,10 +20,27 @@ def log_plot(k, P_k, fig_title, log_setting):
     plt.xlabel('Number of synapses in one cell',fontsize=18)
     plt.ylabel('proportion',fontsize=18)
 
-    plt.grid(which="both") # depict grid. "both" is x and y axis grid.
+    #plt.grid(which="both") # depict grid. "both" is x and y axis grid.
 
     plt.show()
 
+
+
+
+def hist_plot(k, fig_title):
+    """depict histogram. x axis is k, y axis is counts.  k : degree """
+    
+    plt.hist(k, bins = 100)
+
+    ax = plt.gca()
+    ax.spines['top'].set_color('none')
+    ax.spines['right'].set_color('none')
+
+    plt.title(f'{fig_title}') 
+    plt.xlabel('Number of synapses in one cell',fontsize=18)
+    plt.ylabel('counts',fontsize=18)
+
+    plt.show()
 
 
 
@@ -213,3 +230,4 @@ for in_deg, cnts in k_cnt_dict.items():
 
 
 log_plot(k, P_k, "in degree distribution", False)
+hist_plot(k, "in degree distribution")
