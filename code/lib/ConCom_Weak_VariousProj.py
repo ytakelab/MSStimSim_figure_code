@@ -234,6 +234,6 @@ plt.title('Numbers of weakly connected component with various projection numbers
 plt.xlabel('proportion of projections (%)',fontsize=18)
 plt.ylabel('Weakly connected component',fontsize=18)
 
-plt.grid(which="both") # depict grid. "both" is x and y axis grid.
+#plt.grid(which="both") # depict grid. "both" is x and y axis grid.
 
 plt.show()
