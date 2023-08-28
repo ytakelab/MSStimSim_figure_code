@@ -51,7 +51,8 @@ k = [20, 110, 272, 292, 368, 506]  # out degree
 P_k = [0.172, 0.149, 0.599, 0.041, 0.011, 0.026]  # out degree distribution
 
 log_plot(k, P_k, "out degree distribution", False)
-
+log_plot(k, P_k, "out degree distribution", True)
+hist_plot(k, "out degree distribution")
 
 
 
@@ -230,6 +231,7 @@ for in_deg, cnts in k_cnt_dict.items():
 
 
 log_plot(k, P_k, "in degree distribution", False)
+log_plot(k, P_k, "in degree distribution", True)
 hist_plot(k, "in degree distribution")
 
 
@@ -419,4 +421,4 @@ for deg, cnts in k_cnt_dict.items():
 
 log_plot(k, P_k, "Degree distribution", False)
 log_plot(k, P_k, "Degree distribution", True)
-
+hist_plot(k, "Degree distribution")
