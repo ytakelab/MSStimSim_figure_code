@@ -312,10 +312,10 @@ N = 1335 # total cells (vertex)
 cnt_deg = [0 for _ in range(N)]  # cnt_deg[i] := degree of cell id i
 
 
-def count_deg(ncells_source, start_id_target, end_id_target, n_proj, cnt_deg, Double = False):
+def count_deg(start_id_source, end_id_source, start_id_target, end_id_target, n_proj, cnt_deg, Double = False):
     """ In each random projection, count degree of each cells as undirected graph."""
     
-    for source in range(ncells_source):
+    for source in range(start_id_source, end_id_source + 1):
         target_list = np.random.randint(start_id_target, end_id_target + 1, n_proj)
         for target in target_list:
             if Double:
@@ -329,81 +329,81 @@ def count_deg(ncells_source, start_id_target, end_id_target, n_proj, cnt_deg, Do
 
 
 # connections from pyramidal to pyramidal
-count_deg(ncells_p, hpc_pyr_s, hpc_pyr_e, input_pyr_pyr, cnt_deg, True)
+count_deg(hpc_pyr_s, hpc_pyr_e, hpc_pyr_s, hpc_pyr_e, input_pyr_pyr, cnt_deg, True)
 
 # connections from pyramidal to basket
-count_deg(ncells_p, hpc_bas_s, hpc_bas_e, input_pyr_bas, cnt_deg, True)
+count_deg(hpc_pyr_s, hpc_pyr_e, hpc_bas_s, hpc_bas_e, input_pyr_bas, cnt_deg, True)
 
 # connections from pyramidal to OLM
-count_deg(ncells_p, hpc_olm_s, hpc_olm_e, input_pyr_olm, cnt_deg, True)
+count_deg(hpc_pyr_s, hpc_pyr_e, hpc_olm_s, hpc_olm_e, input_pyr_olm, cnt_deg, True)
 
 # connections from basket to pyramidal
-count_deg(ncells_b, hpc_pyr_s, hpc_pyr_e, input_bas_pyr, cnt_deg)
+count_deg(hpc_bas_s, hpc_bas_e, hpc_pyr_s, hpc_pyr_e, input_bas_pyr, cnt_deg)
 
 # connections from basket to basket
-count_deg(ncells_b, hpc_bas_s, hpc_bas_e, input_bas_bas, cnt_deg)
+count_deg(hpc_bas_s, hpc_bas_e, hpc_bas_s, hpc_bas_e, input_bas_bas, cnt_deg)
 
 # connections from OLM to pyramidal
-count_deg(ncells_o, hpc_pyr_s, hpc_pyr_e, input_olm_pyr, cnt_deg)
+count_deg(hpc_olm_s, hpc_olm_e, hpc_pyr_s, hpc_pyr_e, input_olm_pyr, cnt_deg)
 
 
 
 # connections from GABA to Ach
-count_deg(ncells_ms_gaba, ms_ach_s, ms_ach_e, input_gaba_ach, cnt_deg)
+count_deg(ms_gaba_s, ms_gaba_e, ms_ach_s, ms_ach_e, input_gaba_ach, cnt_deg)
 
 # connections from GABA to Glu
-count_deg(ncells_ms_gaba, ms_glu_s, ms_glu_e, input_gaba_glu, cnt_deg)
+count_deg(ms_gaba_s, ms_gaba_e, ms_glu_s, ms_glu_e, input_gaba_glu, cnt_deg)
 
 # connections from Ach to GABA
-count_deg(ncells_ms_ach, ms_gaba_s, ms_gaba_e, input_ach_gaba, cnt_deg, True)
+count_deg(ms_ach_s, ms_ach_e, ms_gaba_s, ms_gaba_e, input_ach_gaba, cnt_deg, True)
 
 # connections from Ach to Glu
-count_deg(ncells_ms_ach, ms_glu_s, ms_glu_e, input_ach_glu, cnt_deg, True)
+count_deg(ms_ach_s, ms_ach_e, ms_glu_s, ms_glu_e, input_ach_glu, cnt_deg, True)
 
 # connections from Glu to GABA
-count_deg(ncells_ms_glu, ms_gaba_s, ms_gaba_e, input_glu_gaba, cnt_deg, True)
+count_deg(ms_glu_s, ms_glu_e, ms_gaba_s, ms_gaba_e, input_glu_gaba, cnt_deg, True)
 
 # connections from Glu to Ach
-count_deg(ncells_ms_glu, ms_ach_s, ms_ach_e, input_glu_ach, cnt_deg, True)
+count_deg(ms_glu_s, ms_glu_e, ms_ach_s, ms_ach_e, input_glu_ach, cnt_deg, True)
 
 
 
 # connections from Ach to OLM
-count_deg(ncells_ms_ach, hpc_olm_s, hpc_olm_e, input_ach_olm, cnt_deg, True)
+count_deg(ms_ach_s, ms_ach_e, hpc_olm_s, hpc_olm_e, input_ach_olm, cnt_deg, True)
 
 # connections from Ach to BAS
-count_deg(ncells_ms_ach, hpc_bas_s, hpc_bas_e, input_ach_bas, cnt_deg, True)
+count_deg(ms_ach_s, ms_ach_e, hpc_bas_s, hpc_bas_e, input_ach_bas, cnt_deg, True)
 
 # connections from Ach to PYR
-count_deg(ncells_ms_ach, hpc_pyr_s, hpc_pyr_e, input_ach_pyr, cnt_deg, True)
+count_deg(ms_ach_s, ms_ach_e, hpc_pyr_s, hpc_pyr_e, input_ach_pyr, cnt_deg, True)
 
 # connections from GABA to OLM
-count_deg(ncells_ms_gaba, hpc_olm_s, hpc_olm_e, input_gaba_olm, cnt_deg)
+count_deg(ms_gaba_s, ms_gaba_e, hpc_olm_s, hpc_olm_e, input_gaba_olm, cnt_deg)
 
 # connections from GABA to BAS
-count_deg(ncells_ms_gaba, hpc_bas_s, hpc_bas_e, input_gaba_bas, cnt_deg)
+count_deg(ms_gaba_s, ms_gaba_e, hpc_bas_s, hpc_bas_e, input_gaba_bas, cnt_deg)
 
 # connections from Glu to OLM
-count_deg(ncells_ms_glu, hpc_olm_s, hpc_olm_e, input_glu_olm, cnt_deg, True)
+count_deg(ms_glu_s, ms_glu_e, hpc_olm_s, hpc_olm_e, input_glu_olm, cnt_deg, True)
 
 # connections from Glu to BAS
-count_deg(ncells_ms_glu, hpc_bas_s, hpc_bas_e, input_glu_bas, cnt_deg, True)
+count_deg(ms_glu_s, ms_glu_e, hpc_bas_s, hpc_bas_e, input_glu_bas, cnt_deg, True)
 
 # connections from Glu to PYR
-count_deg(ncells_ms_glu, hpc_pyr_s, hpc_pyr_e, input_glu_pyr, cnt_deg, True)
+count_deg(ms_glu_s, ms_glu_e, hpc_pyr_s, hpc_pyr_e, input_glu_pyr, cnt_deg, True)
 
 
 
 # connections from pyramidal to LS
-count_deg(ncells_p, ls_gaba_s, ls_gaba_e, input_pyr_ls, cnt_deg, True)
+count_deg(hpc_pyr_s, hpc_pyr_e, ls_gaba_s, ls_gaba_e, input_pyr_ls, cnt_deg, True)
 
 
 
 # connections from LS to GABA
-count_deg(ncells_ls, ms_gaba_s, ms_gaba_e, input_ls_gaba, cnt_deg)
+count_deg(ls_gaba_s, ls_gaba_e, ms_gaba_s, ms_gaba_e, input_ls_gaba, cnt_deg)
 
 # connections from LS to Ach
-count_deg(ncells_ls, ms_ach_s, ms_ach_e, input_ls_ach, cnt_deg)
+count_deg(ls_gaba_s, ls_gaba_e, ms_ach_s, ms_ach_e, input_ls_ach, cnt_deg)
 
 
 
