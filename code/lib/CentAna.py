@@ -109,6 +109,9 @@ deg_list= [0 for _ in range(N)] # deg[i] := degree of cell id i
 # (distance data for Closeness centrality and Nodal Efficiency)
 dist = [[10 ** 20 for col in range(N)] for row in range(N)]  # dist[x][y] := shortest path length from x to y.
 
+# Adjacency matrix for PageRank
+A = [[0 for col in range(N)] for row in range(N)]  # A[i][j]=5  =>  There are 5 directed edges from i to j. (There can be multiple edges)
+
 
 
 def add_edges(start_id_source, end_id_source, start_id_target, end_id_target, n_proj, outdeg_list, indeg_list, deg_list, Double = False):
@@ -122,14 +125,17 @@ def add_edges(start_id_source, end_id_source, start_id_target, end_id_target, n_
                 indeg_list[target] += 2
                 deg_list[source] += 2
                 deg_list[target] += 2
+                A[source][target] += 2
             else:
                 outdeg_list[source] += 1
                 indeg_list[target] += 1
                 deg_list[source] += 1
                 deg_list[target] += 1
+                A[source][target] += 1
             
 
             dist[source][target] = 1  # cost 1
+            
     
 
 # between same vertices
@@ -223,9 +229,11 @@ add_edges(ls_gaba_s, ls_gaba_e, ms_ach_s, ms_ach_e, input_ls_ach, outdeg_list, i
 # x_list (x-asis)
 cellid_list = [i for i in range(N)]
 
+"""
 depict_plot(cellid_list, outdeg_list, "Degree centrality (out degree)")
 depict_plot(cellid_list, indeg_list, "Degree centrality (in degree)")
 depict_plot(cellid_list, deg_list, "Degree centrality (degree of undirected graph)")
+"""
 
 
 
@@ -241,8 +249,7 @@ depict_plot(cellid_list, deg_list, "Degree centrality (degree of undirected grap
 
 
 
-
-
+"""
 ### Closeness Centrality and Nodal Efficiency ###
 
 # calulate shortest path length between all vertex pairs (Floyd Warshall algorithm) (x:from, y:to, k:via)
@@ -284,3 +291,33 @@ for i in range(N):
 
 depict_plot(cellid_list, closen_list, "Closeness centrality")
 depict_plot(cellid_list, eff_list, "Nodal efficiency")
+"""
+
+
+
+### PageRank ###
+P = [[0 for col in range(N)] for row in range(N)]  # (caution...!) P[i][j] := transition probability "from j to i ."
+
+for i in range(N):
+    for j in range(N):
+
+        P[i][j] = A[j][i] / max(outdeg_list[j], 1)  # (caution...!) A[j][i] is counts of edges "j => i".
+
+
+n_loop = 100
+alpha = 0.85  # proportion of visiting vertex i via link (proportion of 1-alpha, visit i directly)
+pagerank_list = [1/N for _ in range(N)]
+
+
+for simcnt in range(n_loop):
+    for i in range(N):
+        p_visit_i = 0  # probabilty of visiting vertex i from vertex j.
+        for j in range(N):
+
+            p_visit_i += P[i][j] * pagerank_list[j]
+
+        pagerank_list[i] = ((1 - alpha) / N) + alpha * p_visit_i
+    
+    print(simcnt)  # progress print
+
+depict_plot(cellid_list, pagerank_list, "PageRank")
