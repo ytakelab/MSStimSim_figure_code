@@ -109,9 +109,11 @@ deg_list= [0 for _ in range(N)] # deg[i] := degree of cell id i
 # (distance data for Closeness centrality and Nodal Efficiency)
 dist = [[10 ** 20 for col in range(N)] for row in range(N)]  # dist[x][y] := shortest path length from x to y.
 
-# Adjacency matrix for PageRank
+# Adjacency matrix for PageRank (Directed)
 A = [[0 for col in range(N)] for row in range(N)]  # A[i][j]=5  =>  There are 5 directed edges from i to j. (There can be multiple edges)
 
+# Adjacency matrix for eigenvector centrality  (Undirected)
+B = [[0 for col in range(N)] for row in range(N)]  # B[i][j]=1  =>  There is undirected edge between i and j.
 
 
 def add_edges(start_id_source, end_id_source, start_id_target, end_id_target, n_proj, outdeg_list, indeg_list, deg_list, Double = False):
@@ -135,6 +137,8 @@ def add_edges(start_id_source, end_id_source, start_id_target, end_id_target, n_
             
 
             dist[source][target] = 1  # cost 1
+            B[source][target] = 1  # Undirected matrix
+            B[target][source] = 1
             
     
 
@@ -295,6 +299,22 @@ depict_plot(cellid_list, eff_list, "Nodal efficiency")
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+"""
 ### PageRank ###
 P = [[0 for col in range(N)] for row in range(N)]  # (caution...!) P[i][j] := transition probability "from j to i ."
 
@@ -321,3 +341,76 @@ for simcnt in range(n_loop):
     print(simcnt)  # progress print
 
 depict_plot(cellid_list, pagerank_list, "PageRank")
+"""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+### Eigenvector centrality made by me ###
+def calc_L2norm(arr):
+    # return L2 (Euclid) norm of vector arr
+    sqsum = 0
+    for elem in arr:
+        sqsum += elem ** 2
+    
+    return sqsum ** (0.5)
+
+
+def normalize_L2(arr):
+    # return array after L2 normalization of arr.
+    L2norm = calc_L2norm(arr)
+    arr = [elem / L2norm for elem in arr]
+
+    return arr
+
+lamb = 250  # positive constant value (lambda)(eigenvalue of adjacency matrix) ?   This param have strong impact on result. 
+eigen_list = [1/N for _ in range(N)]  # eigen_list[i] := eigenvector centrality of vertex i.
+n_loop = 100
+
+for simcnt in range(n_loop):
+    for i in range(N):
+        sum_around = 0  # sum of centrality of adjacent vertices of vertex i.
+        for j in range(N):
+
+            sum_around += B[i][j] * eigen_list[j]
+        
+        eigen_list[i] = sum_around / lamb
+    
+    eigen_list = normalize_L2(eigen_list)
+    print(simcnt)  # progress print
+
+depict_plot(cellid_list, eigen_list, "Eigenvector centrality")
+
+
+
+### Eigenvector centrality by using networkX ###
+import networkx as nx
+
+E = []  # Undirected Edge set , if there is edge between a and b , this set has (a, b) or (b, a).  But, don't have (a, b) and (b, a) simultaneously.
+# From adjacency matrix, convert Edge set.
+for row in range(N):
+    for col in range(row, N):
+        if B[row][col]:
+            E.append((row, col))
+
+G = nx.Graph(E)
+eigen_dict = nx.eigenvector_centrality(G)  # eigen_dict[i] := eigenvector centrality of vertex i
+eigen_list = []
+
+for v_id in range(N):
+    eigen_list.append(eigen_dict[v_id])
+
+depict_plot(cellid_list, eigen_list, "Eigenvector centrality")
