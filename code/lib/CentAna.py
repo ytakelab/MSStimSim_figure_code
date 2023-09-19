@@ -8,9 +8,10 @@ def depict_plot(x_list, y_list, fig_title):
     """ x-axis: cell id (0 - N-1) ,  y-axis: centrality """
     plt.plot(x_list, y_list, linestyle = "None", marker='o')
 
-    # depict vertex line in order to distinguish each cell types
+    # depict vertical line in order to distinguish each cell types
+    height_vertical = 5000
     for x_divide_line in [hpc_pyr_e, hpc_bas_e, hpc_olm_e, ms_gaba_e, ms_ach_e, ms_glu_e, ls_gaba_e]:
-        plt.plot([x_divide_line for _ in range(N)], [i for i in range(N)], color = "black")
+        plt.plot([x_divide_line for _ in range(height_vertical)], [i for i in range(height_vertical)], color = "black")
 
     ax = plt.gca()
     ax.spines['top'].set_color('none')
@@ -103,7 +104,7 @@ N = 1335 # total cells (vertex) cell id 0 - N-1
 ### Degree Centrality ###
 outdeg_list = [0 for _ in range(N)] # outdeg[i] := out degree of cell id i
 indeg_list = [0 for _ in range(N)] # indeg[i] := in degree of cell id i
-deg_list= [0 for _ in range(N)] # deg[i] := degree of cell id i
+deg_list = [0 for _ in range(N)] # deg[i] := degree of cell id i
 
 
 # (distance data for Closeness centrality and Nodal Efficiency, and for Koenig centrality, Simbel centrality)
@@ -253,7 +254,7 @@ depict_plot(cellid_list, deg_list, "Degree centrality (degree of undirected grap
 
 
 
-
+"""
 ### Closeness Centrality and Nodal Efficiency ###
 
 # calulate shortest path length between all vertex pairs (Floyd Warshall algorithm) (x:from, y:to, k:via)
@@ -295,7 +296,7 @@ for i in range(N):
 
 depict_plot(cellid_list, closen_list, "Closeness centrality")
 depict_plot(cellid_list, eff_list, "Nodal efficiency")
-
+"""
 
 
 
@@ -415,3 +416,51 @@ for v_id in range(N):
 
 depict_plot(cellid_list, eigen_list, "Eigenvector centrality")
 """
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+### Koenig centrality, Simbel centrality ###
+# calulate shortest path length between all vertex pairs (Floyd Warshall algorithm) (x:from, y:to, k:via)
+for k in range(N):
+    for x in range(N):
+        for y in range(N):
+            dist[x][y] = min(dist[x][y], dist[x][k] + dist[k][y])
+    
+    # progress print
+    print(k)
+
+# Koenig centrality
+koenig_list = []  # koenig_list[i] := Koenig centrality of cell id i
+
+for from_id in range(N):
+    koenig_list.append(max(dist[from_id]))
+
+# Simbel centrality
+simbel_list = []  # simbel_list[i] := Simbel centrality of cell id i
+
+for i in range(N):
+    dist_sum = 0 # sum of shortest path length from vertex i to other vertices. 
+    for j in range(N):
+
+        if i == j:
+            continue
+
+        dist_sum += dist[i][j]
+    
+    simbel_list.append(dist_sum)
+
+
+depict_plot(cellid_list, koenig_list, "Koenig centrality")
+depict_plot(cellid_list, simbel_list, "Simbel centrality")
