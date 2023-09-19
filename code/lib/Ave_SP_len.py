@@ -1,4 +1,5 @@
 # Calculate average shortest path length as a simplified directed graph. (not have weight on edge) 
+# Calculate Diameter and radius of graph. 
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -352,3 +353,18 @@ plt.show()
 # Save the shortest path data in list as .csv file 
 with open("shortest_path_len.csv", "w", newline = "") as f:
     csv.writer(f).writerow(sp_len)
+
+
+
+
+# Diameter
+diam = max(sp_len)
+print(f"Diameter = {diam}")
+
+# Radius
+eccentricity_list = []  # eccentricity_list[i] := eccentricity of vertex i
+for from_id in range(N):
+    eccentricity_list.append(max(dist[from_id]))
+
+radius = min(eccentricity_list)
+print(f"Radius = {radius}")
