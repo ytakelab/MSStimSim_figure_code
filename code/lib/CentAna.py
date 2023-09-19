@@ -106,7 +106,7 @@ indeg_list = [0 for _ in range(N)] # indeg[i] := in degree of cell id i
 deg_list= [0 for _ in range(N)] # deg[i] := degree of cell id i
 
 
-# (distance data for Closeness centrality and Nodal Efficiency)
+# (distance data for Closeness centrality and Nodal Efficiency, and for Koenig centrality, Simbel centrality)
 dist = [[10 ** 20 for col in range(N)] for row in range(N)]  # dist[x][y] := shortest path length from x to y.
 
 # Adjacency matrix for PageRank (Directed)
@@ -117,7 +117,7 @@ B = [[0 for col in range(N)] for row in range(N)]  # B[i][j]=1  =>  There is und
 
 
 def add_edges(start_id_source, end_id_source, start_id_target, end_id_target, n_proj, outdeg_list, indeg_list, deg_list, Double = False):
-    """ In each random projection, count degree of each cells."""
+    # In each random projection, add edges between cells.
     
     for source in range(start_id_source, end_id_source + 1):
         target_list = np.random.randint(start_id_target, end_id_target + 1, n_proj)
@@ -140,12 +140,6 @@ def add_edges(start_id_source, end_id_source, start_id_target, end_id_target, n_
             B[source][target] = 1  # Undirected matrix
             B[target][source] = 1
             
-    
-
-# between same vertices
-for i in range(N):
-    dist[i][i] = 0
-
 
 
 
@@ -228,6 +222,12 @@ add_edges(ls_gaba_s, ls_gaba_e, ms_ach_s, ms_ach_e, input_ls_ach, outdeg_list, i
 
 
 
+# between same vertices
+for i in range(N):
+    dist[i][i] = 0
+
+
+
 
 
 # x_list (x-asis)
@@ -253,7 +253,7 @@ depict_plot(cellid_list, deg_list, "Degree centrality (degree of undirected grap
 
 
 
-"""
+
 ### Closeness Centrality and Nodal Efficiency ###
 
 # calulate shortest path length between all vertex pairs (Floyd Warshall algorithm) (x:from, y:to, k:via)
@@ -295,7 +295,7 @@ for i in range(N):
 
 depict_plot(cellid_list, closen_list, "Closeness centrality")
 depict_plot(cellid_list, eff_list, "Nodal efficiency")
-"""
+
 
 
 
@@ -358,7 +358,7 @@ depict_plot(cellid_list, pagerank_list, "PageRank")
 
 
 
-
+"""
 ### Eigenvector centrality made by me ###
 def calc_L2norm(arr):
     # return L2 (Euclid) norm of vector arr
@@ -414,3 +414,4 @@ for v_id in range(N):
     eigen_list.append(eigen_dict[v_id])
 
 depict_plot(cellid_list, eigen_list, "Eigenvector centrality")
+"""
