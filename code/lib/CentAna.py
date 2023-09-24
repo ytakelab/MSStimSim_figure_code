@@ -8,9 +8,10 @@ def depict_plot(x_list, y_list, fig_title):
     """ x-axis: cell id (0 - N-1) ,  y-axis: centrality """
     plt.plot(x_list, y_list, linestyle = "None", marker='o')
 
-    # depict vertex line in order to distinguish each cell types
+    # depict vertical line in order to distinguish each cell types
+    height_vertical = 5000
     for x_divide_line in [hpc_pyr_e, hpc_bas_e, hpc_olm_e, ms_gaba_e, ms_ach_e, ms_glu_e, ls_gaba_e]:
-        plt.plot([x_divide_line for _ in range(N)], [i for i in range(N)], color = "black")
+        plt.plot([x_divide_line for _ in range(height_vertical)], [i for i in range(height_vertical)], color = "black")
 
     ax = plt.gca()
     ax.spines['top'].set_color('none')
@@ -103,10 +104,10 @@ N = 1335 # total cells (vertex) cell id 0 - N-1
 ### Degree Centrality ###
 outdeg_list = [0 for _ in range(N)] # outdeg[i] := out degree of cell id i
 indeg_list = [0 for _ in range(N)] # indeg[i] := in degree of cell id i
-deg_list= [0 for _ in range(N)] # deg[i] := degree of cell id i
+deg_list = [0 for _ in range(N)] # deg[i] := degree of cell id i
 
 
-# (distance data for Closeness centrality and Nodal Efficiency)
+# (distance data for Closeness centrality and Nodal Efficiency, and for Koenig centrality, Simbel centrality)
 dist = [[10 ** 20 for col in range(N)] for row in range(N)]  # dist[x][y] := shortest path length from x to y.
 
 # Adjacency matrix for PageRank (Directed)
@@ -117,7 +118,7 @@ B = [[0 for col in range(N)] for row in range(N)]  # B[i][j]=1  =>  There is und
 
 
 def add_edges(start_id_source, end_id_source, start_id_target, end_id_target, n_proj, outdeg_list, indeg_list, deg_list, Double = False):
-    """ In each random projection, count degree of each cells."""
+    # In each random projection, add edges between cells.
     
     for source in range(start_id_source, end_id_source + 1):
         target_list = np.random.randint(start_id_target, end_id_target + 1, n_proj)
@@ -140,12 +141,6 @@ def add_edges(start_id_source, end_id_source, start_id_target, end_id_target, n_
             B[source][target] = 1  # Undirected matrix
             B[target][source] = 1
             
-    
-
-# between same vertices
-for i in range(N):
-    dist[i][i] = 0
-
 
 
 
@@ -225,6 +220,12 @@ add_edges(ls_gaba_s, ls_gaba_e, ms_gaba_s, ms_gaba_e, input_ls_gaba, outdeg_list
 
 # connections from LS to Ach
 add_edges(ls_gaba_s, ls_gaba_e, ms_ach_s, ms_ach_e, input_ls_ach, outdeg_list, indeg_list, deg_list)
+
+
+
+# between same vertices
+for i in range(N):
+    dist[i][i] = 0
 
 
 
@@ -358,7 +359,7 @@ depict_plot(cellid_list, pagerank_list, "PageRank")
 
 
 
-
+"""
 ### Eigenvector centrality made by me ###
 def calc_L2norm(arr):
     # return L2 (Euclid) norm of vector arr
@@ -414,3 +415,52 @@ for v_id in range(N):
     eigen_list.append(eigen_dict[v_id])
 
 depict_plot(cellid_list, eigen_list, "Eigenvector centrality")
+"""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+### Koenig centrality, Simbel centrality ###
+# calulate shortest path length between all vertex pairs (Floyd Warshall algorithm) (x:from, y:to, k:via)
+for k in range(N):
+    for x in range(N):
+        for y in range(N):
+            dist[x][y] = min(dist[x][y], dist[x][k] + dist[k][y])
+    
+    # progress print
+    print(k)
+
+# Koenig centrality
+koenig_list = []  # koenig_list[i] := Koenig centrality of cell id i
+
+for from_id in range(N):
+    koenig_list.append(max(dist[from_id]))
+
+# Simbel centrality
+simbel_list = []  # simbel_list[i] := Simbel centrality of cell id i
+
+for i in range(N):
+    dist_sum = 0 # sum of shortest path length from vertex i to other vertices. 
+    for j in range(N):
+
+        if i == j:
+            continue
+
+        dist_sum += dist[i][j]
+    
+    simbel_list.append(dist_sum)
+
+
+depict_plot(cellid_list, koenig_list, "Koenig centrality")
+depict_plot(cellid_list, simbel_list, "Simbel centrality")
