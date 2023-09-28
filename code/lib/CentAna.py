@@ -2,7 +2,7 @@
 
 import numpy as np
 import matplotlib.pyplot as plt
-
+import networkx as nx
 
 def depict_plot(x_list, y_list, fig_title):
     """ x-axis: cell id (0 - N-1) ,  y-axis: centrality """
@@ -110,7 +110,7 @@ deg_list = [0 for _ in range(N)] # deg[i] := degree of cell id i
 # (distance data for Closeness centrality and Nodal Efficiency, and for Koenig centrality, Simbel centrality)
 dist = [[10 ** 20 for col in range(N)] for row in range(N)]  # dist[x][y] := shortest path length from x to y.
 
-# Adjacency matrix for PageRank (Directed)
+# Adjacency matrix for PageRank , Katz (Directed)
 A = [[0 for col in range(N)] for row in range(N)]  # A[i][j]=5  =>  There are 5 directed edges from i to j. (There can be multiple edges)
 
 # Adjacency matrix for eigenvector centrality  (Undirected)
@@ -398,7 +398,6 @@ depict_plot(cellid_list, eigen_list, "Eigenvector centrality")
 
 
 ### Eigenvector centrality by using networkX ###
-import networkx as nx
 
 E = []  # Undirected Edge set , if there is edge between a and b , this set has (a, b) or (b, a).  But, don't have (a, b) and (b, a) simultaneously.
 # From adjacency matrix, convert Edge set.
@@ -430,7 +429,7 @@ depict_plot(cellid_list, eigen_list, "Eigenvector centrality")
 
 
 
-
+"""
 ### Koenig centrality, Simbel centrality ###
 # calulate shortest path length between all vertex pairs (Floyd Warshall algorithm) (x:from, y:to, k:via)
 for k in range(N):
@@ -464,3 +463,49 @@ for i in range(N):
 
 depict_plot(cellid_list, koenig_list, "Koenig centrality")
 depict_plot(cellid_list, simbel_list, "Simbel centrality")
+"""
+
+
+
+
+
+
+
+
+
+
+
+
+### Katz centrality ###
+
+katz_list = [1/N for _ in range(N)]  # katz_list[i] := Katz centrality of cell id i
+
+A_binary = [[0 for col in range(N)] for row in range(N)]  # if A_binary[i][j] is 1 => There is edge from i to j. (0 or 1) (Directed with self-loop) (Not consider mulatiple edges)
+for row in range(N):
+    for col in range(N):
+
+        if A[row][col] >= 1:
+            A_binary[row][col] = 1
+
+eigenvalues, eigenvector = np.linalg.eig(A_binary)
+
+max_eigenvalue = max(eigenvalues)
+alpha = 1 / max_eigenvalue
+
+n_loop = 100
+
+for simcnt in range(n_loop):
+
+    for i in range(N):
+
+        tmp_sum = 0
+        for j in range(N):
+            tmp_sum += A_binary[i][j] * katz_list[j]
+        
+        katz_list[i] = alpha * tmp_sum + 1
+    
+    print(simcnt)  # progress print
+
+
+
+depict_plot(cellid_list, katz_list, "Katz centrality")
