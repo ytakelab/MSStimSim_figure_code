@@ -1,11 +1,28 @@
 # Calculate average shortest path length as a simplified directed graph. (not have weight on edge) 
 # Calculate Diameter and radius of graph. 
+# Depict Heatmap of connection and distance between cells.
 
 import numpy as np
 import matplotlib.pyplot as plt
 from collections import deque
 import csv
 import statistics
+import seaborn as sns
+
+
+def depict_Heatmap(A, title, x_title, y_title):
+    # depict heatmap according to Two dimensional array A. 
+    plt.figure()
+    sns.heatmap(A)
+    
+    plt.xlabel(x_title)
+    plt.ylabel(y_title)
+    plt.title(title)
+
+    plt.show()
+    plt.close()
+
+
 
 # start and end cell id of each celltypes
 hpc_pyr_s = 0    # start cell id
@@ -78,10 +95,6 @@ G = [set() for _ in range(N)]
 # 初期値の大きい値の設定に注意
 dist = [[10 ** 20 for col in range(N)] for row in range(N)]
 
-# 同じ頂点同士の距離は0
-for i in range(N):
-    dist[i][i] = 0
-
 
 
 def add_edge(start_id_source, end_id_source, start_id_target, end_id_target, n_proj):
@@ -90,9 +103,6 @@ def add_edge(start_id_source, end_id_source, start_id_target, end_id_target, n_p
     for source in range(start_id_source, end_id_source + 1):
         target_list = np.random.randint(start_id_target, end_id_target + 1, n_proj)
         for target in target_list:
-
-            if source == target:
-                continue
 
             G[source].add(target)
 
@@ -181,7 +191,22 @@ add_edge(ls_gaba_s, ls_gaba_e, ms_ach_s, ms_ach_e, input_ls_ach)
 
 
 
+### Heatmap of Brain connection between cells (exist or not exist directed projection from source into target)
+BrainCon = [[0 for col in range(N)] for row in range(N)]  # if BrainCon[i][j] is 1 => exist projection from i to j.
 
+for from_vid in range(N):
+    for to_vid in range(N):
+
+        if dist[from_vid][to_vid] == 1:
+            BrainCon[from_vid][to_vid] = 1
+
+depict_Heatmap(BrainCon, "Connection between cells", "target_id", "source_id")
+
+
+
+# 同じ頂点同士の距離は0, 自己ループを除去する
+for i in range(N):
+    dist[i][i] = 0
 
 
 
@@ -317,6 +342,10 @@ calc_sec = calc_time % 60
 print(f"{calc_min} min,  {calc_sec} sec.")
 
 print()
+
+
+# Heatmap of distance between cells
+depict_Heatmap(dist, "Distance between cells", "target_id", "source_id")
 
 
 
