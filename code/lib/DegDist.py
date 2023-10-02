@@ -4,7 +4,7 @@ from collections import Counter
 from random import choice
 
 
-def log_plot(k, P_k, fig_title, log_setting):
+def log_plot(k, P_k, fig_title, log_setting, xlab = "Number of synapses in one cell"):
     """depict log or normal graph. x axis is k, y axis is P(k).
     k : degree,    P(k) : degree distribution """
     
@@ -18,7 +18,7 @@ def log_plot(k, P_k, fig_title, log_setting):
         ax.set_xscale('log')
 
     plt.title(f'{fig_title}') 
-    plt.xlabel('Number of synapses in one cell',fontsize=18)
+    plt.xlabel(f'{xlab}',fontsize=18)
     plt.ylabel('proportion',fontsize=18)
 
     #plt.grid(which="both") # depict grid. "both" is x and y axis grid.
@@ -598,5 +598,5 @@ for deg, cnts in kout_cnt_dict.items():
     kout.append(deg)
     P_kout.append(cnts / N)
 
-log_plot(kin, P_kin, "Weighted in-degree distribution", True)
-log_plot(kout, P_kout, "Weighted out-degree distribution", True)
+log_plot(kin, P_kin, "Weighted in-degree distribution", True, "sum of synapse conductance in one cell (μS)")
+log_plot(kout, P_kout, "Weighted out-degree distribution", True, "sum of synapse conductance in one cell (μS)")
