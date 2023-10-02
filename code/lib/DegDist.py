@@ -550,7 +550,7 @@ count_weight(ls_gaba_s, ls_gaba_e, ms_gaba_s, ms_gaba_e, input_ls_gaba, False, [
 # connections from LS to Ach
 count_weight(ls_gaba_s, ls_gaba_e, ms_ach_s, ms_ach_e, input_ls_ach, False, [1.0e-5])
 
-
+# Histogram of weighted directed graph (weighted in-degree, weighted out-degree)
 indeg_wei = [0 for _ in range(N)]  # indeg_wei[i] := weighted in-degree of cell id i
 outdeg_wei = [0 for _ in range(N)]  # outdeg_wei[i] := weighted out-degree of cell id i
 
@@ -574,3 +574,29 @@ for target_id in range(N):
 hist_plot(indeg_wei, "Weighted in-degree distribution", "sum of synapse conductance in one cell (μS)")
 hist_plot(outdeg_wei, "Weighted out-degree distribution", "sum of synapse conductance in one cell (μS)")
 
+
+# Log-log plot of P(kin), P(kout)
+# simplified weighted in-degree, weighted out-degree.
+for i in range(N):
+    indeg_wei[i] = round(indeg_wei[i], 1)
+    outdeg_wei[i] = round(outdeg_wei[i], 1)
+
+kin_cnt_dict = Counter(indeg_wei)  # kin_cnt_dict[k] := counts of cells whose weighted in-degree is k.
+kout_cnt_dict = Counter(outdeg_wei)  # kout_cnt_dict[k] := counts of cells whose weighted out-degree is k.
+
+kin = []  # weighted degree
+P_kin = []  # weighted degree distribution
+kout = []
+P_kout = []
+
+# calculate degree distribution
+for deg, cnts in kin_cnt_dict.items():
+    kin.append(deg)
+    P_kin.append(cnts / N)
+
+for deg, cnts in kout_cnt_dict.items():
+    kout.append(deg)
+    P_kout.append(cnts / N)
+
+log_plot(kin, P_kin, "Weighted in-degree distribution", True)
+log_plot(kout, P_kout, "Weighted out-degree distribution", True)
