@@ -1,6 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from collections import Counter
+from random import choice
 
 
 def log_plot(k, P_k, fig_title, log_setting):
@@ -27,7 +28,7 @@ def log_plot(k, P_k, fig_title, log_setting):
 
 
 
-def hist_plot(k, fig_title):
+def hist_plot(k, fig_title, xlab = "Number of synapses in one cell"):
     """depict histogram. x axis is k, y axis is counts.  k : degree """
     
     plt.hist(k, bins = 100)
@@ -37,7 +38,7 @@ def hist_plot(k, fig_title):
     ax.spines['right'].set_color('none')
 
     plt.title(f'{fig_title}') 
-    plt.xlabel('Number of synapses in one cell',fontsize=18)
+    plt.xlabel(f'{xlab}',fontsize=18)
     plt.ylabel('counts',fontsize=18)
 
     plt.show()
@@ -45,19 +46,25 @@ def hist_plot(k, fig_title):
 
 
 
-### out degree distribution
+### out degree distribution (non-weighted)
 
 k = [20, 110, 272, 292, 368, 506]  # out degree
 P_k = [0.172, 0.149, 0.599, 0.041, 0.011, 0.026]  # out degree distribution
+cnt_k = [230, 200, 800, 55, 15, 35]  # ex) There are 230 cells whose out-degree is 20. 
+
+hist_k = []
+for i in range(len(k)):
+    for _ in range(cnt_k[i]):
+        hist_k.append(k[i])
 
 log_plot(k, P_k, "out degree distribution", False)
 log_plot(k, P_k, "out degree distribution", True)
-hist_plot(k, "out degree distribution")
+hist_plot(hist_k, "out degree distribution")
 
 
 
 
-### in degree distribution
+### in degree distribution  (non-weighted)
 
 # start and end cell id of each celltypes
 hpc_pyr_s = 0    # start cell id
@@ -232,7 +239,7 @@ for in_deg, cnts in k_cnt_dict.items():
 
 log_plot(k, P_k, "in degree distribution", False)
 log_plot(k, P_k, "in degree distribution", True)
-hist_plot(k, "in degree distribution")
+hist_plot(cnt_indeg, "in degree distribution")
 
 
 
@@ -246,7 +253,7 @@ print(f"Average degree of directed graph = {ave_deg}")
 
 
 
-### Degree distribution as Undirected graph ###
+### Degree distribution as Undirected graph (non-weighted) ###
 
 # start and end cell id of each celltypes
 hpc_pyr_s = 0    # start cell id
@@ -422,4 +429,148 @@ for deg, cnts in k_cnt_dict.items():
 
 log_plot(k, P_k, "Degree distribution", False)
 log_plot(k, P_k, "Degree distribution", True)
-hist_plot(k, "Degree distribution")
+hist_plot(cnt_deg, "Degree distribution")
+
+
+
+
+
+
+
+
+
+
+
+
+### Degree Distribution of Directed "weighted graph"  (Multiple edges and self-loop)   weight is NEURON simulator NetCon param ###
+
+A_wei = [[0 for col in range(N)] for row in range(N)]  # A_wei[i][j] := sum of weight of from i to j. 
+
+# boot trap of weight
+dist = [100, 50, 50, 20, 20, 5, 5, 2, 2]
+weight_list = [1, 1/3, 3, 1/10, 10, 1/30, 30, 1/100, 100]
+boot = []
+for i in range(len(dist)):
+    for _ in range(dist[i]):
+        boot.append(weight_list[i])   # boot is magnification
+
+
+def count_weight(start_id_source, end_id_source, start_id_target, end_id_target, n_proj, Double, weight):
+    # In each random projection, sum up each edge's weight as directed graph.
+    
+    for source in range(start_id_source, end_id_source + 1):
+        target_list = np.random.randint(start_id_target, end_id_target + 1, n_proj)
+        for target in target_list:
+
+            if Double:
+                weight1, weight2 = weight
+                A_wei[source][target] += weight1 * choice(boot)
+                A_wei[source][target] += weight2 * choice(boot)
+
+            else:
+                weight1 = weight[0]
+                A_wei[source][target] += weight1 * choice(boot)
+
+
+
+# connections from pyramidal to pyramidal
+count_weight(hpc_pyr_s, hpc_pyr_e, hpc_pyr_s, hpc_pyr_e, input_pyr_pyr, True, [0.02e-3, 0.004e-3])
+
+# connections from pyramidal to basket
+count_weight(hpc_pyr_s, hpc_pyr_e, hpc_bas_s, hpc_bas_e, input_pyr_bas, True, [0.36e-3, 1.38e-5])
+
+# connections from pyramidal to OLM
+count_weight(hpc_pyr_s, hpc_pyr_e, hpc_olm_s, hpc_olm_e, input_pyr_olm, True, [0.36e-3, 0.7e-3])
+
+# connections from basket to pyramidal
+count_weight(hpc_bas_s, hpc_bas_e, hpc_pyr_s, hpc_pyr_e, input_bas_pyr, False, [0.72e-3])
+
+# connections from basket to basket
+count_weight(hpc_bas_s, hpc_bas_e, hpc_bas_s, hpc_bas_e, input_bas_bas, False, [4.5e-3])
+
+# connections from OLM to pyramidal
+count_weight(hpc_olm_s, hpc_olm_e, hpc_pyr_s, hpc_pyr_e, input_olm_pyr, False, [72e-3])
+
+
+
+# connections from GABA to Ach
+count_weight(ms_gaba_s, ms_gaba_e, ms_ach_s, ms_ach_e, input_gaba_ach, False, [1.0e-5])
+
+# connections from GABA to Glu
+count_weight(ms_gaba_s, ms_gaba_e, ms_glu_s, ms_glu_e, input_gaba_glu, False, [1.0e-5])
+
+# connections from Ach to GABA
+count_weight(ms_ach_s, ms_ach_e, ms_gaba_s, ms_gaba_e, input_ach_gaba, True, [23.8e-6, 6.71e-6])
+
+# connections from Ach to Glu
+count_weight(ms_ach_s, ms_ach_e, ms_glu_s, ms_glu_e, input_ach_glu, True, [23.8e-6, 6.71e-6])
+
+# connections from Glu to GABA
+count_weight(ms_glu_s, ms_glu_e, ms_gaba_s, ms_gaba_e, input_glu_gaba, True, [2.0e-5, 2.0e-5])
+
+# connections from Glu to Ach
+count_weight(ms_glu_s, ms_glu_e, ms_ach_s, ms_ach_e, input_glu_ach, True, [2.0e-5, 2.0e-3])
+
+
+
+# connections from Ach to OLM
+count_weight(ms_ach_s, ms_ach_e, hpc_olm_s, hpc_olm_e, input_ach_olm, True, [23.8e-5, 6.71e-5])
+
+# connections from Ach to BAS
+count_weight(ms_ach_s, ms_ach_e, hpc_bas_s, hpc_bas_e, input_ach_bas, True, [23.8e-5, 6.71e-5])
+
+# connections from Ach to PYR
+count_weight(ms_ach_s, ms_ach_e, hpc_pyr_s, hpc_pyr_e, input_ach_pyr, True, [23.8e-4, 6.71e-4])
+
+# connections from GABA to OLM
+count_weight(ms_gaba_s, ms_gaba_e, hpc_olm_s, hpc_olm_e, input_gaba_olm, False, [2.0e-4])
+
+# connections from GABA to BAS
+count_weight(ms_gaba_s, ms_gaba_e, hpc_bas_s, hpc_bas_e, input_gaba_bas, False, [2.0e-4])
+
+# connections from Glu to OLM
+count_weight(ms_glu_s, ms_glu_e, hpc_olm_s, hpc_olm_e, input_glu_olm, True, [2.0e-5, 2.0e-4])
+
+# connections from Glu to BAS
+count_weight(ms_glu_s, ms_glu_e, hpc_bas_s, hpc_bas_e, input_glu_bas, True, [2.0e-5, 2.0e-5])
+
+# connections from Glu to PYR
+count_weight(ms_glu_s, ms_glu_e, hpc_pyr_s, hpc_pyr_e, input_glu_pyr, True, [2.0e-5, 2.0e-5])
+
+
+
+# connections from pyramidal to LS
+count_weight(hpc_pyr_s, hpc_pyr_e, ls_gaba_s, ls_gaba_e, input_pyr_ls, True, [2.0e-4, 2.0e-4])
+
+
+
+# connections from LS to GABA
+count_weight(ls_gaba_s, ls_gaba_e, ms_gaba_s, ms_gaba_e, input_ls_gaba, False, [1.0e-6])
+
+# connections from LS to Ach
+count_weight(ls_gaba_s, ls_gaba_e, ms_ach_s, ms_ach_e, input_ls_ach, False, [1.0e-5])
+
+
+indeg_wei = [0 for _ in range(N)]  # indeg_wei[i] := weighted in-degree of cell id i
+outdeg_wei = [0 for _ in range(N)]  # outdeg_wei[i] := weighted out-degree of cell id i
+
+for source_id in range(N):
+    outdeg = 0  # weighted out-degree of cell source_id
+
+    for target_id in range(N):
+        outdeg += A_wei[source_id][target_id]
+    
+    outdeg_wei[source_id] = outdeg
+
+for target_id in range(N):
+    indeg = 0  # weighted in-degree of cell target_id
+
+    for source_id in range(N):
+        indeg += A_wei[source_id][target_id]
+    
+    indeg_wei[target_id] = indeg
+
+
+hist_plot(indeg_wei, "Weighted in-degree distribution", "sum of synapse conductance in one cell (μS)")
+hist_plot(outdeg_wei, "Weighted out-degree distribution", "sum of synapse conductance in one cell (μS)")
+
