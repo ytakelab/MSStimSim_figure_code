@@ -4,6 +4,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import csv
 import statistics
+from random import choice
 
 # start and end cell id of each celltypes
 hpc_pyr_s = 0    # start cell id
@@ -70,6 +71,7 @@ input_ls_ach = 10
 
 
 N = 1335 # total cells (vertex)  (id 0-1334)
+"""
 A = [[0 for col in range(N)] for row in range(N)]  # 今回に関してはグラフを隣接行列で持つ方が適している。A[i][j] := 頂点i と 頂点j の間に辺が存在するなら1 
 
 def add_edge(start_id_source, end_id_source, start_id_target, end_id_target, n_proj):
@@ -235,7 +237,7 @@ with open("cluster_coefficient.csv", "w", newline = "") as f:
 
 
 
-"""
+
 # test data (Average Cluster Coefficient is 0.685)
 N = 9
 A = [[0,1,0,1,1,0,0,0,0], 
@@ -248,3 +250,186 @@ A = [[0,1,0,1,1,0,0,0,0],
      [0,0,0,0,1,1,1,0,1],
      [0,0,0,0,0,1,0,1,0]]
 """
+
+
+
+
+
+# Calculate clustering coefficient as a simplified undirected graph. (have "weight" on edge) 
+
+W = [[0 for col in range(N)] for row in range(N)]  # W[i][j] (= W[j][i]) := sum of weight of between i to j. 
+A = [[0 for col in range(N)] for row in range(N)]  # If A[i][j] is 1, there is edge between i and j. 
+
+# boot trap of weight
+dist = [100, 50, 50, 20, 20, 5, 5, 2, 2]
+weight_list = [1, 1/3, 3, 1/10, 10, 1/30, 30, 1/100, 100]
+boot = []
+for i in range(len(dist)):
+    for _ in range(dist[i]):
+        boot.append(weight_list[i])   # boot is magnification
+
+
+def count_weight(start_id_source, end_id_source, start_id_target, end_id_target, n_proj, Double, weight):
+    # In each random projection, sum up each edge's weight.
+    
+    for source in range(start_id_source, end_id_source + 1):
+        target_list = np.random.randint(start_id_target, end_id_target + 1, n_proj)
+        for target in target_list:
+            
+            if source == target:
+                continue
+            
+            A[source][target] = 1
+            A[target][source] = 1
+
+            if Double:
+                weight1, weight2 = weight
+                w1_boot = weight1 * choice(boot)
+                w2_boot = weight2 * choice(boot)
+                W[source][target] += w1_boot
+                W[target][source] += w1_boot
+                W[source][target] += w2_boot
+                W[target][source] += w2_boot
+                
+            else:
+                weight1 = weight[0]
+                w1_boot = weight1 * choice(boot)                
+                W[source][target] += w1_boot
+                W[target][source] += w1_boot
+
+
+
+# connections from pyramidal to pyramidal
+count_weight(hpc_pyr_s, hpc_pyr_e, hpc_pyr_s, hpc_pyr_e, input_pyr_pyr, True, [0.02e-3, 0.004e-3])
+
+# connections from pyramidal to basket
+count_weight(hpc_pyr_s, hpc_pyr_e, hpc_bas_s, hpc_bas_e, input_pyr_bas, True, [0.36e-3, 1.38e-5])
+
+# connections from pyramidal to OLM
+count_weight(hpc_pyr_s, hpc_pyr_e, hpc_olm_s, hpc_olm_e, input_pyr_olm, True, [0.36e-3, 0.7e-3])
+
+# connections from basket to pyramidal
+count_weight(hpc_bas_s, hpc_bas_e, hpc_pyr_s, hpc_pyr_e, input_bas_pyr, False, [0.72e-3])
+
+# connections from basket to basket
+count_weight(hpc_bas_s, hpc_bas_e, hpc_bas_s, hpc_bas_e, input_bas_bas, False, [4.5e-3])
+
+# connections from OLM to pyramidal
+count_weight(hpc_olm_s, hpc_olm_e, hpc_pyr_s, hpc_pyr_e, input_olm_pyr, False, [72e-3])
+
+
+
+# connections from GABA to Ach
+count_weight(ms_gaba_s, ms_gaba_e, ms_ach_s, ms_ach_e, input_gaba_ach, False, [1.0e-5])
+
+# connections from GABA to Glu
+count_weight(ms_gaba_s, ms_gaba_e, ms_glu_s, ms_glu_e, input_gaba_glu, False, [1.0e-5])
+
+# connections from Ach to GABA
+count_weight(ms_ach_s, ms_ach_e, ms_gaba_s, ms_gaba_e, input_ach_gaba, True, [23.8e-6, 6.71e-6])
+
+# connections from Ach to Glu
+count_weight(ms_ach_s, ms_ach_e, ms_glu_s, ms_glu_e, input_ach_glu, True, [23.8e-6, 6.71e-6])
+
+# connections from Glu to GABA
+count_weight(ms_glu_s, ms_glu_e, ms_gaba_s, ms_gaba_e, input_glu_gaba, True, [2.0e-5, 2.0e-5])
+
+# connections from Glu to Ach
+count_weight(ms_glu_s, ms_glu_e, ms_ach_s, ms_ach_e, input_glu_ach, True, [2.0e-5, 2.0e-3])
+
+
+
+# connections from Ach to OLM
+count_weight(ms_ach_s, ms_ach_e, hpc_olm_s, hpc_olm_e, input_ach_olm, True, [23.8e-5, 6.71e-5])
+
+# connections from Ach to BAS
+count_weight(ms_ach_s, ms_ach_e, hpc_bas_s, hpc_bas_e, input_ach_bas, True, [23.8e-5, 6.71e-5])
+
+# connections from Ach to PYR
+count_weight(ms_ach_s, ms_ach_e, hpc_pyr_s, hpc_pyr_e, input_ach_pyr, True, [23.8e-4, 6.71e-4])
+
+# connections from GABA to OLM
+count_weight(ms_gaba_s, ms_gaba_e, hpc_olm_s, hpc_olm_e, input_gaba_olm, False, [2.0e-4])
+
+# connections from GABA to BAS
+count_weight(ms_gaba_s, ms_gaba_e, hpc_bas_s, hpc_bas_e, input_gaba_bas, False, [2.0e-4])
+
+# connections from Glu to OLM
+count_weight(ms_glu_s, ms_glu_e, hpc_olm_s, hpc_olm_e, input_glu_olm, True, [2.0e-5, 2.0e-4])
+
+# connections from Glu to BAS
+count_weight(ms_glu_s, ms_glu_e, hpc_bas_s, hpc_bas_e, input_glu_bas, True, [2.0e-5, 2.0e-5])
+
+# connections from Glu to PYR
+count_weight(ms_glu_s, ms_glu_e, hpc_pyr_s, hpc_pyr_e, input_glu_pyr, True, [2.0e-5, 2.0e-5])
+
+
+
+# connections from pyramidal to LS
+count_weight(hpc_pyr_s, hpc_pyr_e, ls_gaba_s, ls_gaba_e, input_pyr_ls, True, [2.0e-4, 2.0e-4])
+
+
+
+# connections from LS to GABA
+count_weight(ls_gaba_s, ls_gaba_e, ms_gaba_s, ms_gaba_e, input_ls_gaba, False, [1.0e-6])
+
+# connections from LS to Ach
+count_weight(ls_gaba_s, ls_gaba_e, ms_ach_s, ms_ach_e, input_ls_ach, False, [1.0e-5])
+
+
+
+# s_list[i] := weighted degree (strength) of vertex i
+s_list = []
+for i in range(N):
+    s = 0
+    for j in range(N):
+        s += W[i][j]
+    s_list.append(s)
+
+
+# k_list[i] := non-weighted degree of vertex i
+k_list = []
+for i in range(N):
+    k = 0
+    for j in range(N):
+        k += A[i][j]
+    k_list.append(k)
+
+
+
+# C_list[i] := cluster coefficient of vertex i
+C_list = [0 for _ in range(N)]
+
+for i in range(N):
+    triangle_weight = 0
+    for j in range(N):
+        for h in range(N):
+            
+            triangle_weight += (W[i][j] + W[i][h]) * (A[i][j] * A[i][h] * A[j][h]) / 2
+    
+    if s_list[i] * (k_list[i] - 1) == 0:
+        C_list[i] = 0
+    else:
+        C_list[i] = triangle_weight / (s_list[i] * (k_list[i] - 1))
+
+    print(i)  # progress print
+
+
+# Average clustering coefficient
+ave_cluster_coefficient = statistics.mean(C_list)
+print(f"ave_cluster_coefficient (weighted) = {ave_cluster_coefficient}")
+SD = statistics.pstdev(C_list)
+print(f"SD = {SD}")
+
+# Box plot
+fig, ax = plt.subplots()
+bp = ax.boxplot(C_list)
+ax.set_xticklabels([''])
+plt.title(f'Weighted cluster coefficient (N = {N})')
+plt.show()
+
+# Save the cluster coefficient in list as .csv file 
+with open("cluster_coefficient_weighted.csv", "w", newline = "") as f:
+    csv.writer(f).writerow(C_list)
+
+
