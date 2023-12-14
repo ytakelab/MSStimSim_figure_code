@@ -375,7 +375,7 @@ Ave_C = Sum_C / N
 Ave_C_rand = Sum_C_rand / N
 print()
 print(f"Average clustering coefficient of designed network = {Ave_C}")
-print(f"Average clustering coefficient of random netowork = {Ave_C_rand}")
+print(f"Average clustering coefficient of random network = {Ave_C_rand}")
 print()
 
 ###########################################################################
