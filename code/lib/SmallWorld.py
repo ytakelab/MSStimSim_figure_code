@@ -65,7 +65,7 @@ input_ls_ach = 10
 
 
 
-### Non-weighted Simple Undirected Grpah ###
+### Non-weighted Simple Undirected Graph ###
 
 N = 1335 # total cells (vertex)  (id 0-1334)
 G = [set() for _ in range(N)]  # design network
@@ -226,7 +226,7 @@ for i in range(N):
 
 vis = [False for _ in range(N)]
 con = 0  # Connected Component
- 
+
 def check_around(v_id, G):    
     global q
 
@@ -234,7 +234,7 @@ def check_around(v_id, G):
         if not vis[search_id]:
             vis[search_id] = True
             q.append(search_id)
- 
+
 for start_id in range(N):
 
     if vis[start_id]:
@@ -244,7 +244,7 @@ for start_id in range(N):
     vis[start_id] = True    
     q = deque()  # FIFO    
     q.append(start_id)  
- 
+
     while q:                            
         now_loc = q.popleft()                     
         check_around(now_loc, G)
@@ -261,7 +261,7 @@ else:
 
 vis = [False for _ in range(N)]
 con = 0  # Connected Component
- 
+
 for start_id in range(N):
 
     if vis[start_id]:
@@ -271,7 +271,7 @@ for start_id in range(N):
     vis[start_id] = True    
     q = deque()  # FIFO    
     q.append(start_id)  
- 
+
     while q:                            
         now_loc = q.popleft()                     
         check_around(now_loc, G_rand)
