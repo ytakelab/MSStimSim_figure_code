@@ -28,28 +28,29 @@ def log_plot(k, P_k, fig_title, log_setting, xlab = "Number of synapses in one c
 
 
 
-def hist_plot(k, fig_title, xlab = "Number of synapses in one cell"):
+def hist_plot(k, fig_title, xlab):
     """depict histogram. x axis is k, y axis is counts.  k : degree """
     
-    plt.hist(k, bins = 100)
+    plt.hist(k, bins = 100, color = "black")
 
     ax = plt.gca()
     ax.spines['top'].set_color('none')
     ax.spines['right'].set_color('none')
 
-    plt.title(f'{fig_title}') 
+    plt.title(f'{fig_title}',fontsize=18) 
     plt.xlabel(f'{xlab}',fontsize=18)
-    plt.ylabel('counts',fontsize=18)
+    plt.ylabel('count',fontsize=18)
+    plt.tick_params(labelsize=12)
 
     plt.show()
 
 
 
 
-### out degree distribution (non-weighted)
+### out-degree distribution (non-weighted)
 
-k = [20, 110, 272, 292, 368, 506]  # out degree
-P_k = [0.172, 0.149, 0.599, 0.041, 0.011, 0.026]  # out degree distribution
+k = [20, 110, 272, 292, 368, 506]  # out-degree
+P_k = [0.172, 0.149, 0.599, 0.041, 0.011, 0.026]  # out-degree distribution
 cnt_k = [230, 200, 800, 55, 15, 35]  # ex) There are 230 cells whose out-degree is 20. 
 
 hist_k = []
@@ -57,14 +58,14 @@ for i in range(len(k)):
     for _ in range(cnt_k[i]):
         hist_k.append(k[i])
 
-log_plot(k, P_k, "out degree distribution", False)
-log_plot(k, P_k, "out degree distribution", True)
-hist_plot(hist_k, "out degree distribution")
+log_plot(k, P_k, "Out-degree distribution", False)
+log_plot(k, P_k, "Out-degree distribution", True)
+hist_plot(hist_k, "Out-degree distribution", "Out-degree")
 
 
 
 
-### in degree distribution  (non-weighted)
+### in-degree distribution  (non-weighted)
 
 # start and end cell id of each celltypes
 hpc_pyr_s = 0    # start cell id
@@ -227,8 +228,8 @@ count_indeg(ncells_ls, ms_ach_s, ms_ach_e, input_ls_ach, cnt_indeg)
 
 k_cnt_dict = Counter(cnt_indeg)  # k_cnt_dict[k] := counts of cells whose in-degree is k.
 
-k = []  # in degree
-P_k = []  # in degree distribution
+k = []  # in-degree
+P_k = []  # in-degree distribution
 
 # calculate degree distribution
 for in_deg, cnts in k_cnt_dict.items():
@@ -237,9 +238,9 @@ for in_deg, cnts in k_cnt_dict.items():
 
 
 
-log_plot(k, P_k, "in degree distribution", False)
-log_plot(k, P_k, "in degree distribution", True)
-hist_plot(cnt_indeg, "in degree distribution")
+log_plot(k, P_k, "In-degree distribution", False)
+log_plot(k, P_k, "In-degree distribution", True)
+hist_plot(cnt_indeg, "In-degree distribution", "In-degree")
 
 
 
@@ -429,7 +430,7 @@ for deg, cnts in k_cnt_dict.items():
 
 log_plot(k, P_k, "Degree distribution", False)
 log_plot(k, P_k, "Degree distribution", True)
-hist_plot(cnt_deg, "Degree distribution")
+hist_plot(cnt_deg, "Degree distribution", "Degree")
 
 
 
@@ -571,8 +572,8 @@ for target_id in range(N):
     indeg_wei[target_id] = indeg
 
 
-hist_plot(indeg_wei, "Weighted in-degree distribution", "sum of synapse conductance in one cell (μS)")
-hist_plot(outdeg_wei, "Weighted out-degree distribution", "sum of synapse conductance in one cell (μS)")
+hist_plot(indeg_wei, "Weighted in-degree distribution", "Sum of synapse conductance in one cell (μS)")
+hist_plot(outdeg_wei, "Weighted out-degree distribution", "Sum of synapse conductance in one cell (μS)")
 
 
 # Log-log plot of P(kin), P(kout)
