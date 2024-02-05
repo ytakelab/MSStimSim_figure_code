@@ -1,3 +1,7 @@
+import matplotlib.pyplot as plt
+plt.rcParams['figure.subplot.bottom'] = 0.15
+
+
 def FR():
     """ FR histogram n = 1. Simualtion was done at 1 trial(n = 1)."""
     import numpy as np
@@ -1176,8 +1180,8 @@ def FR_VariousDelay_0_20_40_60():
 		for m, loc_x in zip(mark_mwu, loc_x_list):
 			ax.text(loc_x, 0.99, m, verticalalignment='top', transform=ax.transAxes)
 		
-		ax.set_xticklabels(["OFF\n---", "0\n+++", "20\n+++\n delay (ms)", "40\n+++", "60\n+++"])
-		plt.ylabel("firing rate(Hz)")
+		ax.set_xticklabels(["OFF\n---", "0\n+++", "20\n+++\n Delay (ms)", "40\n+++", "60\n+++"])
+		plt.ylabel("Firing rate (Hz)")
 		plt.title(f"Closed-loop")
 		
 		plt.gca().spines['right'].set_visible(False)
