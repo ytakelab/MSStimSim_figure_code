@@ -554,9 +554,9 @@ def FR_stim_5pattern():
 		
 		ax.set_xticklabels(["-\n-\n-", "+\n-\n-", "-\n+\n-", "-\n-\n+", "+\n+\n+"])
 		ax.text(-0.1, -0.02, "Glu\nGABA\nACh", verticalalignment='top', transform=ax.transAxes)
-		plt.ylabel("firing rate(Hz)", size = 18)
+		plt.ylabel("Firing rate (Hz)", size = 18)
 		title_name = filename.replace("_", " ")
-		plt.title(f"{title_name} {StimType}", size = 35)
+		plt.title(f"{StimType}", size = 35)
 		
 		plt.gca().spines['right'].set_visible(False)
 		plt.gca().spines['top'].set_visible(False)
@@ -596,7 +596,7 @@ def FR_stim_5pattern():
 
 	for spike_id, filename in zip([firing_id_HPC_PYR, firing_id_HPC_BAS, firing_id_HPC_OLM, firing_id_MS_GABA, firing_id_MS_ACh, firing_id_MS_Glu, firing_id_LS_GABA], 
 	                              ["HPC_PYR", "HPC_BAS", "HPC_OLM", "MS_GABA", "MS_ACh", "MS_Glu", "LS_GABA"]):
-	    Box(spike_id, filename, "Open-loop")
+	    Box(spike_id, filename, "Closed-loop")
 
 
 
