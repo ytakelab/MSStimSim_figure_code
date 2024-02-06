@@ -2,7 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
-plt.rcParams["font.size"] = 30
+plt.rcParams["font.size"] = 12
 
 
 def visualize():
@@ -89,7 +89,7 @@ def visualize():
         ax[1].set_ylim(0,30)
 
 
-        ax[2].plot(tvec_LFP, vs_LFP)
+        ax[2].plot(tvec_LFP, vs_LFP, color = "black")
         ax[2].set_xlim(tstart,tstop)
         ax[2].set_ylim(0,2)
 
@@ -97,11 +97,11 @@ def visualize():
 
         ax[0].set_title("Raster", x = -0.1, y = 0.4)
         ax[1].set_title("count",  x = -0.1, y = 0.4)
-        ax[2].set_title("LFP\n(mV)",  x = -0.1, y = 0.4) 
+        ax[2].set_title("LFP",  x = -0.1, y = 0.4) 
 
         plt.suptitle("HPC activity", y = 0.915)
-        plt.xlabel("Time (ms)")
-        ax[1].legend(loc = 'upper right', bbox_to_anchor=(1.0, 2.5))
+        #plt.xlabel("Time (ms)")
+        ax[1].legend(loc = 'upper right', bbox_to_anchor=(1.005, 2.56))
 
 
         for i in range(3):
@@ -111,7 +111,7 @@ def visualize():
             ax[i].spines['bottom'].set_visible(False)
             ax[i].axis("off")
 
-        ax[2].text(0.46, -0.05, "Time(ms)", verticalalignment='top', transform=ax[2].transAxes)
+        #ax[2].text(0.46, -0.05, "Time(ms)", verticalalignment='top', transform=ax[2].transAxes)
 
         plt.show()
         
@@ -181,8 +181,8 @@ def visualize():
         ax[1].set_title("count",  x = -0.1, y = 0.4)
 
         plt.suptitle("MS activity", y = 0.915)
-        ax[1].legend(loc = 'upper right', bbox_to_anchor=(1.0, 2.5))
-        plt.xlabel("Time (ms)")
+        ax[1].legend(loc = 'upper right', bbox_to_anchor=(0.96, 2.4), fontsize = 12)
+        #plt.xlabel("Time (ms)")
 
 
         for i in range(2):
@@ -192,7 +192,7 @@ def visualize():
             ax[i].spines['bottom'].set_visible(False)
             ax[i].axis("off")
 
-        ax[1].text(0.46, -0.05, "Time(ms)", verticalalignment='top', transform=ax[1].transAxes)
+        #ax[1].text(0.46, -0.05, "Time(ms)", verticalalignment='top', transform=ax[1].transAxes)
         plt.show()
 
 
@@ -235,7 +235,7 @@ def visualize():
         ax[1].set_title("count",  x = -0.1, y = 0.4)
 
         plt.suptitle("LS activity", y = 0.915)
-        plt.xlabel("Time (ms)")
+        #plt.xlabel("Time (ms)")
 
 
         for i in range(2):
@@ -245,7 +245,7 @@ def visualize():
             ax[i].spines['bottom'].set_visible(False)
             ax[i].axis("off")
 
-        ax[1].text(0.46, -0.05, "Time(ms)", verticalalignment='top', transform=ax[1].transAxes)
+        #ax[1].text(0.46, -0.05, "Time(ms)", verticalalignment='top', transform=ax[1].transAxes)
         
         plt.show()
 
