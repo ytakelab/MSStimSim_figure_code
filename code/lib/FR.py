@@ -1,6 +1,6 @@
 import matplotlib.pyplot as plt
 plt.rcParams['figure.subplot.bottom'] = 0.15
-
+plt.rcParams["font.family"] = "Arial"
 
 def FR():
     """ FR histogram n = 1. Simualtion was done at 1 trial(n = 1)."""
