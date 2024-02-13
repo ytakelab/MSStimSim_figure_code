@@ -1,3 +1,7 @@
+import matplotlib.pyplot as plt
+plt.rcParams['figure.subplot.bottom'] = 0.15
+
+
 def FR():
     """ FR histogram n = 1. Simualtion was done at 1 trial(n = 1)."""
     import numpy as np
@@ -550,9 +554,9 @@ def FR_stim_5pattern():
 		
 		ax.set_xticklabels(["-\n-\n-", "+\n-\n-", "-\n+\n-", "-\n-\n+", "+\n+\n+"])
 		ax.text(-0.1, -0.02, "Glu\nGABA\nACh", verticalalignment='top', transform=ax.transAxes)
-		plt.ylabel("firing rate(Hz)", size = 18)
+		plt.ylabel("Firing rate (Hz)", size = 18)
 		title_name = filename.replace("_", " ")
-		plt.title(f"{title_name} {StimType}", size = 35)
+		plt.title(f"{StimType}", size = 35)
 		
 		plt.gca().spines['right'].set_visible(False)
 		plt.gca().spines['top'].set_visible(False)
@@ -592,7 +596,7 @@ def FR_stim_5pattern():
 
 	for spike_id, filename in zip([firing_id_HPC_PYR, firing_id_HPC_BAS, firing_id_HPC_OLM, firing_id_MS_GABA, firing_id_MS_ACh, firing_id_MS_Glu, firing_id_LS_GABA], 
 	                              ["HPC_PYR", "HPC_BAS", "HPC_OLM", "MS_GABA", "MS_ACh", "MS_Glu", "LS_GABA"]):
-	    Box(spike_id, filename, "Open-loop")
+	    Box(spike_id, filename, "Closed-loop")
 
 
 
@@ -1176,8 +1180,8 @@ def FR_VariousDelay_0_20_40_60():
 		for m, loc_x in zip(mark_mwu, loc_x_list):
 			ax.text(loc_x, 0.99, m, verticalalignment='top', transform=ax.transAxes)
 		
-		ax.set_xticklabels(["OFF\n---", "0\n+++", "20\n+++\n delay (ms)", "40\n+++", "60\n+++"])
-		plt.ylabel("firing rate(Hz)")
+		ax.set_xticklabels(["OFF\n---", "0\n+++", "20\n+++\n Delay (ms)", "40\n+++", "60\n+++"])
+		plt.ylabel("Firing rate (Hz)")
 		plt.title(f"Closed-loop")
 		
 		plt.gca().spines['right'].set_visible(False)
