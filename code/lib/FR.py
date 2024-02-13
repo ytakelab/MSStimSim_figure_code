@@ -1,6 +1,7 @@
 import matplotlib.pyplot as plt
 plt.rcParams['figure.subplot.bottom'] = 0.15
 plt.rcParams["font.family"] = "Arial"
+plt.rcParams["font.size"] = 12
 
 def FR():
     """ FR histogram n = 1. Simualtion was done at 1 trial(n = 1)."""
@@ -77,10 +78,10 @@ def FR():
 
         bin = 1 # Hz # width of bar
         plt.hist(Hz, bins = np.arange(min(Hz), max(Hz) + bin, bin), color = "black")
-        plt.xlabel("Firing (Hz)", size = 15)
-        plt.ylabel("count", size = 17)
-        plt.title(f"{filename} n = 1", size = 19)
-        plt.tick_params(labelsize = 14)  # font size of tick
+        plt.xlabel("Firing (Hz)")
+        plt.ylabel("count")
+        plt.title(f"{filename} n = 1")
+        plt.tick_params(labelsize = 12)  # font size of tick
         
         
         plt.gca().spines['right'].set_visible(False)
@@ -295,9 +296,9 @@ def FR_stim():
 		
 		ax.set_xticklabels(["-\n-\n-", "-\n+\n-", "-\n-\n+", "-\n+\n+", "+\n-\n-", "+\n+\n-", "+\n-\n+", "+\n+\n+"])
 		ax.text(-0.1, -0.02, "Glu\nGABA\nACh", verticalalignment='top', transform=ax.transAxes)
-		plt.ylabel("firing rate(Hz)", size = 18)
+		plt.ylabel("firing rate(Hz)")
 		title_name = filename.replace("_", " ")
-		plt.title(f"{title_name} {StimType}", size = 35)
+		plt.title(f"{title_name} {StimType}")
 		
 		plt.gca().spines['right'].set_visible(False)
 		plt.gca().spines['top'].set_visible(False)
@@ -554,9 +555,9 @@ def FR_stim_5pattern():
 		
 		ax.set_xticklabels(["-\n-\n-", "+\n-\n-", "-\n+\n-", "-\n-\n+", "+\n+\n+"])
 		ax.text(-0.1, -0.02, "Glu\nGABA\nACh", verticalalignment='top', transform=ax.transAxes)
-		plt.ylabel("Firing rate (Hz)", size = 18)
+		plt.ylabel("Firing rate (Hz)")
 		title_name = filename.replace("_", " ")
-		plt.title(f"{StimType}", size = 35)
+		plt.title(f"{StimType}")
 		
 		plt.gca().spines['right'].set_visible(False)
 		plt.gca().spines['top'].set_visible(False)
@@ -787,9 +788,9 @@ def FR_withoutProj():
 		
 		ax.set_xticklabels(["+\n+\n+", "+\n-\n+", "+\n+\n-", "+\n-\n-", "-\n+\n+", "-\n-\n+", "-\n+\n-", "-\n-\n-"])
 		ax.text(-0.1, -0.02, "Glu\nGABA\nACh", verticalalignment='top', transform=ax.transAxes)
-		plt.ylabel("firing rate(Hz)", size = 18)
+		plt.ylabel("firing rate(Hz)")
 		title_name = filename.replace("_", " ")
-		plt.title(f"{title_name}", size = 35)
+		plt.title(f"{title_name}")
 		
 		plt.gca().spines['right'].set_visible(False)
 		plt.gca().spines['top'].set_visible(False)

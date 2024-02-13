@@ -1,8 +1,9 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-
 plt.rcParams["font.size"] = 12
+plt.rcParams["font.family"] = "Arial"
+plt.rcParams['figure.subplot.bottom'] = 0.15
 
 
 def visualize():

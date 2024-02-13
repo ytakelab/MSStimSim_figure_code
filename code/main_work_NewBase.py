@@ -24,14 +24,14 @@ With or Without projection from MS into HPC can be simulated.
 """
 
 
-RunSimulation = True  # Do you want to run simulation ?  (If you want only analysis, False.)
-RunFFT = True
-RunFR = True
-SaveData = True  # Do you want to save raw data of LFP or spike as a .csv file ?
-Visualize_HPC = False  # visualize from now temporal simulation.
-Visualize_MS = False
-Visualize_LS = False
-Visualize_CSV = False  # visualize from stored data.
+RunSimulation = 0  # Do you want to run simulation ?  (If you want only analysis, False.)
+RunFFT = 0
+RunFR = 0
+SaveData = 0  # Do you want to save raw data of LFP or spike as a .csv file ?
+Visualize_HPC = 0  # visualize from now temporal simulation.
+Visualize_MS = 0
+Visualize_LS = 0
+Visualize_CSV = 1  # visualize from stored data.
 
 
 if RunSimulation:
