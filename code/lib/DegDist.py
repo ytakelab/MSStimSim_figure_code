@@ -3,6 +3,9 @@ import matplotlib.pyplot as plt
 from collections import Counter
 from random import choice
 
+plt.rcParams["font.family"] = "Arial"
+plt.rcParams['figure.subplot.bottom'] = 0.15
+
 
 def log_plot(k, P_k, fig_title, log_setting, xlab = "Number of synapses in one cell"):
     """depict log or normal graph. x axis is k, y axis is P(k).
@@ -37,10 +40,10 @@ def hist_plot(k, fig_title, xlab):
     ax.spines['top'].set_color('none')
     ax.spines['right'].set_color('none')
 
-    plt.title(f'{fig_title}',fontsize=18) 
-    plt.xlabel(f'{xlab}',fontsize=18)
-    plt.ylabel('count',fontsize=18)
-    plt.tick_params(labelsize=12)
+    plt.title(f'{fig_title}',fontsize=8) 
+    plt.xlabel(f'{xlab}',fontsize=8)
+    plt.ylabel('count',fontsize=8)
+    plt.tick_params(labelsize=8)
 
     plt.show()
 
