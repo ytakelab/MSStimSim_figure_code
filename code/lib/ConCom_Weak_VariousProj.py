@@ -4,6 +4,10 @@ import numpy as np
 from collections import deque
 import matplotlib.pyplot as plt
 
+plt.rcParams["font.family"] = "Arial"
+plt.rcParams["font.size"] = 12
+plt.rcParams['figure.subplot.bottom'] = 0.15
+
 # start and end cell id of each celltypes
 hpc_pyr_s = 0    # start cell id
 hpc_pyr_e = 799  # end cell id
@@ -225,14 +229,15 @@ for proj_mag in range(0, 101):
 
 
 
-plt.plot(x_plot, y_plot, linestyle="None", marker='o')
+plt.plot(x_plot, y_plot, linestyle="None", marker='o', color = "black")
 
 ax = plt.gca()
 ax.spines['top'].set_color('none')
+ax.spines['right'].set_color('none')
 
-plt.title('Numbers of weakly connected component with various projection numbers', fontsize = 18) 
-plt.xlabel('proportion of projections (%)',fontsize=18)
-plt.ylabel('Weakly connected component',fontsize=18)
+plt.title('Numbers of weakly connected component with various projection numbers') 
+plt.xlabel('proportion of projections (%)')
+plt.ylabel('Weakly connected component')
 
 #plt.grid(which="both") # depict grid. "both" is x and y axis grid.
 

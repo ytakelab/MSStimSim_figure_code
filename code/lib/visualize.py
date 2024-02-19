@@ -1,8 +1,9 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-
-plt.rcParams["font.size"] = 12
+plt.rcParams["font.size"] = 18
+plt.rcParams["font.family"] = "Arial"
+plt.rcParams['figure.subplot.bottom'] = 0.15
 
 
 def visualize():
@@ -101,8 +102,8 @@ def visualize():
 
         plt.suptitle("HPC activity", y = 0.915)
         #plt.xlabel("Time (ms)")
-        ax[1].legend(loc = 'upper right', bbox_to_anchor=(1.005, 2.56))
-
+        #ax[1].legend(loc = 'upper right', bbox_to_anchor=(1.005, 2.56)) <--- when 12pt font
+        ax[1].legend(loc = 'upper right', bbox_to_anchor=(1.005, 2.76))  # <--- when 18 pt font 
 
         for i in range(3):
             ax[i].spines['right'].set_visible(False)
@@ -181,7 +182,8 @@ def visualize():
         ax[1].set_title("count",  x = -0.1, y = 0.4)
 
         plt.suptitle("MS activity", y = 0.915)
-        ax[1].legend(loc = 'upper right', bbox_to_anchor=(0.96, 2.4), fontsize = 12)
+        #ax[1].legend(loc = 'upper right', bbox_to_anchor=(0.96, 2.4), fontsize = 12)
+        ax[1].legend(loc = 'upper right', bbox_to_anchor=(0.96, 2.56))  # <--- when 18 pt font
         #plt.xlabel("Time (ms)")
 
 
