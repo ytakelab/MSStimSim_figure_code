@@ -5,7 +5,7 @@ from collections import deque
 import matplotlib.pyplot as plt
 
 plt.rcParams["font.family"] = "Arial"
-plt.rcParams["font.size"] = 12
+plt.rcParams["font.size"] = 24
 plt.rcParams['figure.subplot.bottom'] = 0.15
 
 # start and end cell id of each celltypes
@@ -298,7 +298,7 @@ ax.spines['top'].set_color('none')
 ax.spines['right'].set_color('none')
 
 plt.title('Numbers of strongly connected component with various projection numbers') 
-plt.xlabel('proportion of projections (%)')
+plt.xlabel('Proportion of projections (%)')
 plt.ylabel('Strongly connected component')
 
 #plt.grid(which="both") # depict grid. "both" is x and y axis grid.
