@@ -1,0 +1,34 @@
+旧回路での実験。Notebook1
+
+fig番号は古い。
+
+fig2 Baseline へのOL刺激p167, CL刺激 p166,p171,172　　【HPCの細胞種に着目】
+結果の0というフォルダがOL刺激のデータ, 10というフォルダがCL刺激のデータ (closed delay 10ms)
+
+
+fig3 Baseline へのCL刺激をいろいなclosed delayで。　p166,p171,172
+結果の0というフォルダはCL刺激offのデータ, 
+10-70の各フォルダがCL刺激の各closed delayのデータ
+
+
+fig4 Baseline へのOL刺激p167, CL刺激 p166,p171,172　　【MSの細胞種に着目】
+結果の0というフォルダがOL刺激のデータ, 10というフォルダがCL刺激のデータ (closed delay 10ms)
+電位のトレースも取得していたり。
+
+
+figS1 Baseline活動の分析 p132-134
+
+figS2 boot trapで100倍の強さでつながった時の　クロスコレログラム
+
+figS3 With or Without projection from MS into HPC   p139
+
+
+figS4 Baseline へのOL刺激p167, CL刺激 p166,p171,172　　【LSの細胞種に着目】
+結果の0というフォルダがOL刺激のデータ, 10というフォルダがCL刺激のデータ (closed delay 10ms)
+電位のトレースも取得していたり。
+
+
+
+
+
+刺激パターンの取れている順番が最新のものとは異なるかもしれないので注意
