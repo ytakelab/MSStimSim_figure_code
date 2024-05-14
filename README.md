@@ -87,6 +87,10 @@ Since the code that I made should not show wrong behavior, I checked the validit
 (Floyd–Warshall Algorithm) https://atcoder.jp/contests/typical-algorithm/submissions/36781149<br>
 As confirmed by the above URL, it is confirmed that the code is performed correctly in all test cases.
 
+## Tips of C++ speed up
+When the Floyd-Warshall experiment was conducted later with C++, the calculation time was only about 1 minute and 30 seconds, which was about 10 times faster than Python.<br>
+Unlike Python, which is an interpreted language, C++ is a compiled language and is known for its fast speed.<br>
+We confirmed that the calculation results obtained with C++ were consistent with results obtained with Python.
 
 ## Authors
 
