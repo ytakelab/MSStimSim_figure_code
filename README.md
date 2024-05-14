@@ -80,6 +80,13 @@ Launch \code\main_work_**.py
 - revgap.mod (this was made from gap.mod)
 
 
+## How to check validity of code
+
+Since the code that I made should not show wrong behavior, I checked the validity of my code by passing it through the judge on Atcoder (https://atcoder.jp/), a world-renowned competitive programming site.
+(Strongly connected component decomposition) https://atcoder.jp/contests/practice2/submissions/44402458
+(Floyd–Warshall Algorithm) https://atcoder.jp/contests/typical-algorithm/submissions/36781149
+As confirmed by the above URL, it is confirmed that the code is performed correctly in all test cases.
+
 
 ## Authors
 
