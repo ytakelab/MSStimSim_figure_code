@@ -1,7 +1,7 @@
 #ignore raw data files
 /OL/spike
 /CL_delay10/spike
-/result/firingrate
+#/result/firingrate
 
 #ignore Matlab autosave files
 *.m~
