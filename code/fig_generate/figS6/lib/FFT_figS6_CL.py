@@ -23,7 +23,7 @@ def FFT():
 	gamma_amp_list = [[] for i in range(5)]
 
 	for id in range(1, loop + 1):
-		V_csv = np.loadtxt(f'./{closed_delay}/LFP/LFP{id}.csv', delimiter=',')
+		V_csv = np.loadtxt(f'./CL_delay{closed_delay}/LFP/LFP{id}.csv', delimiter=',')
 
 		tv = V_csv[0][10000:]                  # time    [tstart(NEURON) / h.dt(NEURON) :]
 		LFP = V_csv[1][10000:]
@@ -54,7 +54,7 @@ def FFT():
 		LFP_after_filter = signal.filtfilt(b1, a1, LFP)
 
 		# window function process
-		window_func = signal.hann(N)
+		window_func = signal.windows.hann(N)
 		LFP_after_window = LFP_after_filter * window_func
 
 
