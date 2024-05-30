@@ -33,7 +33,7 @@ def FR():
 
 	for sim_id in range(1, loop + 1):
 		# load spike data
-		spike_MS = np.loadtxt("./10/spike/" + f"spike_MS{sim_id}.csv", delimiter = ",")
+		spike_MS = np.loadtxt("./CL_delay10/spike/" + f"spike_MS{sim_id}.csv", delimiter = ",")
 
 		# In each area, get spike id
 		spike_MS_GABA = spike_MS[:, (spike_MS[1] <= ms_gaba - 1) & (tstart <= spike_MS[0])]
