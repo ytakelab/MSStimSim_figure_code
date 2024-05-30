@@ -32,7 +32,7 @@ def FR():
 
 	for sim_id in range(1, loop + 1):
 		# load spike data
-		spike_HPC = np.loadtxt("./0/spike/" + f"spike_HPC{sim_id}.csv", delimiter = ",")
+		spike_HPC = np.loadtxt("./OL/spike/" + f"spike_HPC{sim_id}.csv", delimiter = ",")
 
 		# In each area, get spike id
 		spike_HPC_PYR = spike_HPC[:, (spike_HPC[1] <= hpc_pyr - 1) & (tstart <= spike_HPC[0])]
