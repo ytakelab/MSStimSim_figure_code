@@ -1,8 +1,7 @@
 #ignore raw data files
-#/OL/spike
-#/CL_delay10/spike
-#/result/FFT
-*.csv
+/OL/LFP
+/CL_delay10/LFP
+/result/FFT
 
 #ignore Matlab autosave files
 *.m~
