@@ -70,7 +70,7 @@ def FFT():
 
 	# window function process
 
-	window_func = signal.hann(N)
+	window_func = signal.windows.hann(N)
 	LFP_after_window = LFP_after_filter * window_func
 
 	fig, ax = plt.subplots()
