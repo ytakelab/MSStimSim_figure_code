@@ -45,18 +45,27 @@ def FR():
 		spike_HPC_OLM = spike_HPC[:, (hpc_pyr + hpc_bas <= spike_HPC[1]) & (spike_HPC[1] <= hpc_pyr + hpc_bas + hpc_olm - 1) & (tstart <= spike_HPC[0])]
 		HPC_OLM_id = spike_HPC_OLM[1] - hpc_pyr - hpc_bas
 
-		# save spike_id in list of each activation(stimulation) pattern
 
-		if sim_id % 8 == 1:  # +++
-			index = 4
-		elif sim_id % 8 == 4:  # +--
-			index = 1
-		elif sim_id % 8 == 6:  # --+
-			index = 3
-		elif sim_id % 8 == 7:  # -+-
-			index = 2
-		elif sim_id % 8 == 0:  # ---
+
+		"""
+		(Glu, GABA, ACh) = ( , , ) stim pattern
+		1.csv (-, -, -)  2.csv (-, +, -)  3.csv (-, -, +)  4.csv (-, +, +)  5.csv (+, -, -)  6.csv (+, +, -)  7.csv (+, -, +)  8.csv (+, +, +) ......
+		
+		this time bar graph x-axis is (---, +--, -+-, --+, +++).
+		
+		"""
+
+		# save spike_id in list of each activation(stimulation) pattern
+		if sim_id % 8 == 1:  # ---
 			index = 0
+		elif sim_id % 8 == 5:  # +--
+			index = 1
+		elif sim_id % 8 == 2:  # -+-
+			index = 2
+		elif sim_id % 8 == 3:  # --+
+			index = 3
+		elif sim_id % 8 == 0:  # +++
+			index = 4
 		else:
 			continue
 		
