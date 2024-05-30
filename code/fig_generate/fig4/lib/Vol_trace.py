@@ -106,21 +106,21 @@ def Vol_compare():
     import matplotlib.pyplot as plt
     import numpy as np
 
-    V_GABA_CON = np.loadtxt(f'./Vol_trace/GABA/ctrl/v_gaba_ctrl.csv', delimiter=',')
-    V_ACh_CON = np.loadtxt(f'./Vol_trace/ACh/ctrl/v_ach_ctrl.csv', delimiter=',')
-    V_Glu_CON = np.loadtxt(f'./Vol_trace/Glu/ctrl/v_glu_ctrl.csv', delimiter=',')
+    V_GABA_CON = np.loadtxt(f'./Vol_trace_csvdata/GABA/ctrl/v_gaba_ctrl.csv', delimiter=',')
+    V_ACh_CON = np.loadtxt(f'./Vol_trace_csvdata/ACh/ctrl/v_ach_ctrl.csv', delimiter=',')
+    V_Glu_CON = np.loadtxt(f'./Vol_trace_csvdata/Glu/ctrl/v_glu_ctrl.csv', delimiter=',')
 
-    V_GABA_CON2 = np.loadtxt(f'./Vol_trace/GABA/ctrl/v_gaba_ctrl2.csv', delimiter=',')
-    V_ACh_CON2 = np.loadtxt(f'./Vol_trace/ACh/ctrl/v_ach_ctrl2.csv', delimiter=',')
-    V_Glu_CON2 = np.loadtxt(f'./Vol_trace/Glu/ctrl/v_glu_ctrl2.csv', delimiter=',')
+    V_GABA_CON2 = np.loadtxt(f'./Vol_trace_csvdata/GABA/ctrl/v_gaba_ctrl2.csv', delimiter=',')
+    V_ACh_CON2 = np.loadtxt(f'./Vol_trace_csvdata/ACh/ctrl/v_ach_ctrl2.csv', delimiter=',')
+    V_Glu_CON2 = np.loadtxt(f'./Vol_trace_csvdata/Glu/ctrl/v_glu_ctrl2.csv', delimiter=',')
 
-    V_GABA_OL = np.loadtxt(f'./Vol_trace/GABA/OL/v_gaba_OL.csv', delimiter=',')
-    V_ACh_OL = np.loadtxt(f'./Vol_trace/ACh/OL/v_ach_OL.csv', delimiter=',')
-    V_Glu_OL = np.loadtxt(f'./Vol_trace/Glu/OL/v_glu_OL.csv', delimiter=',')
+    V_GABA_OL = np.loadtxt(f'./Vol_trace_csvdata/GABA/OL/v_gaba_OL.csv', delimiter=',')
+    V_ACh_OL = np.loadtxt(f'./Vol_trace_csvdata/ACh/OL/v_ach_OL.csv', delimiter=',')
+    V_Glu_OL = np.loadtxt(f'./Vol_trace_csvdata/Glu/OL/v_glu_OL.csv', delimiter=',')
 
-    V_GABA_CL = np.loadtxt(f'./Vol_trace/GABA/CL/v_gaba_CL.csv', delimiter=',')
-    V_ACh_CL = np.loadtxt(f'./Vol_trace/ACh/CL/v_ach_CL.csv', delimiter=',')
-    V_Glu_CL = np.loadtxt(f'./Vol_trace/Glu/CL/v_glu_CL.csv', delimiter=',')
+    V_GABA_CL = np.loadtxt(f'./Vol_trace_csvdata/GABA/CL/v_gaba_CL.csv', delimiter=',')
+    V_ACh_CL = np.loadtxt(f'./Vol_trace_csvdata/ACh/CL/v_ach_CL.csv', delimiter=',')
+    V_Glu_CL = np.loadtxt(f'./Vol_trace_csvdata/Glu/CL/v_glu_CL.csv', delimiter=',')
 
 
 

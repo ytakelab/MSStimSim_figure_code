@@ -2,6 +2,8 @@
 /OL/spike
 /CL_delay10/spike
 /result/firingrate
+/result/Vol_trace
+/Vol_trace_csvdata
 
 #ignore Matlab autosave files
 *.m~
