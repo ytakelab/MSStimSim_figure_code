@@ -53,7 +53,7 @@ def FFT():
 		LFP_after_filter = signal.filtfilt(b1, a1, LFP)
 
 		# window function process
-		window_func = signal.hann(N)
+		window_func = signal.windows.hann(N)
 		LFP_after_window = LFP_after_filter * window_func
 
 
@@ -221,7 +221,7 @@ def FFT():
 		#plt.show()
 		plt.close()
 
-		with open(f"./tmp/FFT/figS3_{filename}_param.csv", "w", newline = "") as f:
+		with open(f"./tmp/FFT/{filename}_param.csv", "w", newline = "") as f:
 			csv.writer(f).writerow(y)
 			csv.writer(f).writerow(e)
 

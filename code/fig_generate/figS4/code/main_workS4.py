@@ -26,7 +26,7 @@ def main_go():
 
     
     # loop setting
-    simnum = 8
+    simnum = 800
     prep_sum = 0
     calc_sum = 0
     data_sum = 0
