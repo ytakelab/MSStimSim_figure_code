@@ -31,7 +31,7 @@ SaveData = 0  # Do you want to save raw data of LFP or spike as a .csv file ?
 Visualize_HPC = 0  # visualize from now temporal simulation.
 Visualize_MS = 0
 Visualize_LS = 0
-Visualize_CSV = 1  # visualize from stored data.
+Visualize_CSV = 0  # visualize from stored data.
 
 
 if RunSimulation:
