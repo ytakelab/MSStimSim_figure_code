@@ -1,8 +1,8 @@
 #ignore output temp data files
-#/code/tmp/spike
-#/code/tmp/firingrate
-#/code/tmp/LFP
-#/code/tmp/FFT
+/code/tmp/spike
+/code/tmp/firingrate
+/code/tmp/LFP
+/code/tmp/FFT
 
 #ignore Matlab autosave files
 *.m~
