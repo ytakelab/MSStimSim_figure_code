@@ -97,7 +97,7 @@ def visualize():
 
 
         ax[0].set_title("Raster", x = -0.1, y = 0.4)
-        ax[1].set_title("count",  x = -0.1, y = 0.4)
+        ax[1].set_title("Count",  x = -0.1, y = 0.4)
         ax[2].set_title("LFP",  x = -0.1, y = 0.4) 
 
         plt.suptitle("HPC activity", y = 0.915)
@@ -132,8 +132,8 @@ def visualize():
 
         f, ax = plt.subplots(2, sharex = True)
         colors_gaba = [[0,1,0] for i in range(ncells_ms_gaba)]
-        colors_ach = [[0,0,1] for i in range(ncells_ms_ach)]
-        colors_glu = [[1,0,0] for i in range(ncells_ms_glu)]
+        colors_ach = [[0,1,1] for i in range(ncells_ms_ach)]
+        colors_glu = [[1,0,1] for i in range(ncells_ms_glu)]
         colors_ms = colors_gaba + colors_ach + colors_glu
         ax[0].eventplot(spikes_ms, colors = colors_ms)
 
@@ -173,13 +173,13 @@ def visualize():
             ix = int(tvec_glu[i]/ tbin)
             hg_glu[ix] = hg_glu[ix] + 1
 
-        ax[1].plot(ht, hg_gaba, color = "green", label = "GABA")
-        ax[1].plot(ht, hg_ach, color = "blue", label = "Ach")
-        ax[1].plot(ht, hg_glu, color = "red", label = "Glu")
+        ax[1].plot(ht, hg_gaba, color = [0, 1, 0], label = "GABA")
+        ax[1].plot(ht, hg_ach, color = [0, 1, 1], label = "ACh")
+        ax[1].plot(ht, hg_glu, color = [1, 0, 1], label = "Glu")
 
 
         ax[0].set_title("Raster", x = -0.1, y = 0.4)
-        ax[1].set_title("count",  x = -0.1, y = 0.4)
+        ax[1].set_title("Count",  x = -0.1, y = 0.4)
 
         plt.suptitle("MS activity", y = 0.915)
         #ax[1].legend(loc = 'upper right', bbox_to_anchor=(0.96, 2.4), fontsize = 12)
@@ -210,7 +210,7 @@ def visualize():
             spikes_ls[j] = np.append(spikes_ls[j], tvec_ls[i])
 
         f, ax = plt.subplots(2, sharex = True)
-        colors_ls = [[0,1,0] for i in range(ncells_ls)]
+        colors_ls = [[0,0,0] for i in range(ncells_ls)]
         ax[0].eventplot(spikes_ls, colors = colors_ls)
 
 
@@ -230,11 +230,11 @@ def visualize():
             hg_ls[ix] = hg_ls[ix] + 1
 
 
-        ax[1].plot(ht, hg_ls, color = "green")
+        ax[1].plot(ht, hg_ls, color = "black")
 
 
         ax[0].set_title("Raster", x = -0.1, y = 0.4)
-        ax[1].set_title("count",  x = -0.1, y = 0.4)
+        ax[1].set_title("Count",  x = -0.1, y = 0.4)
 
         plt.suptitle("LS activity", y = 0.915)
         #plt.xlabel("Time (ms)")
