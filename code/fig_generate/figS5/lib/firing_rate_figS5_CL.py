@@ -169,6 +169,14 @@ def FR_stim_5pattern():
 			csv.writer(f).writerow(Q75)
 			csv.writer(f).writerow(Q25)
 			csv.writer(f).writerow(IQR)
+
+
+        # 箱ひげ図の作図に必要なだけの5パターンの(---, +--, -+-, --+, +++)の各データ をcsvに書き出す。
+		data = [Hz_list[0],Hz_list[4],Hz_list[1],Hz_list[2],Hz_list[7]]
+		with open(f"figS5_LSGABA_CL.csv", 'w', newline='') as csvfile:
+			csvwriter = csv.writer(csvfile)
+			for row in data:
+				csvwriter.writerow(row)
 		
 
 	for spike_id, filename in zip([firing_id_LS_GABA], ["LS_GABA"]):

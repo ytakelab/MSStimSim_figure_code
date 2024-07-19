@@ -1216,6 +1216,13 @@ def FR_VariousDelay_0_20_40_60():
 		
 
 
+        # 箱ひげ図の作図に必要なだけの5パターンの各データ をcsvに書き出す。
+		data = [Hz_list[0],Hz_list[1],Hz_list[2],Hz_list[3],Hz_list[4]]
+		with open(f"figS7_{filename[4:]}_CL.csv", 'w', newline='') as csvfile:
+			csvwriter = csv.writer(csvfile)
+			for row in data:
+				csvwriter.writerow(row)
+
 
 
 

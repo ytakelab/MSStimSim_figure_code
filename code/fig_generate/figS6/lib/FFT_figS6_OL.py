@@ -95,6 +95,13 @@ def FFT():
 		
 
 
+	# FigS6を書くために必要なだけの、各5パターンにおけるAmplitude
+	for data, filename in zip([delta_amp_list, theta_amp_list, beta_amp_list, gamma_amp_list], ["delta", "theta", "beta", "gamma"]):
+		with open(f"figS6_{filename}_OL.csv", 'w', newline='') as csvfile:
+			csvwriter = csv.writer(csvfile)
+			for row in data:
+				csvwriter.writerow(row)
+
 
 	#calculate mean and SD
 

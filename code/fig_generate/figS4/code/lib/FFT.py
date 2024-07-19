@@ -82,6 +82,12 @@ def FFT():
 		beta_amp_list[(id - 1) % 8].append(beta_amp)
 		gamma_amp_list[(id - 1) % 8].append(gamma_amp)
 
+        
+		# FigS4aを書くために必要なだけの、各8パターンにおけるデルタ波のAmplitude
+		with open(f"figS4a_delta.csv", 'w', newline='') as csvfile:
+			csvwriter = csv.writer(csvfile)
+			for row in delta_amp_list:
+				csvwriter.writerow(row)
 
 
 

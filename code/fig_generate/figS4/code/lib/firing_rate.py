@@ -240,7 +240,12 @@ def FR():
 			csv.writer(f).writerow(IQR)
 		
 
-
+        # 箱ひげ図の作図に必要なだけの8パターンの各データ をcsvに書き出す。
+		data = [Hz_list[0],Hz_list[1],Hz_list[2],Hz_list[3],Hz_list[4],Hz_list[5],Hz_list[6],Hz_list[7]]
+		with open(f"figS4b_{filename[4:]}.csv", 'w', newline='') as csvfile:
+			csvwriter = csv.writer(csvfile)
+			for row in data:
+				csvwriter.writerow(row)
 
 
 

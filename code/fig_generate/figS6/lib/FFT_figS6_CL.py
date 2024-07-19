@@ -95,7 +95,15 @@ def FFT():
 		theta_amp_list[index].append(theta_amp)
 		beta_amp_list[index].append(beta_amp)
 		gamma_amp_list[index].append(gamma_amp)
-		
+	
+
+
+	# FigS6を書くために必要なだけの、各5パターンにおけるAmplitude
+	for data, filename in zip([delta_amp_list, theta_amp_list, beta_amp_list, gamma_amp_list], ["delta", "theta", "beta", "gamma"]):
+		with open(f"figS6_{filename}_CL.csv", 'w', newline='') as csvfile:
+			csvwriter = csv.writer(csvfile)
+			for row in data:
+				csvwriter.writerow(row)
 
 
 
