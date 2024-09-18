@@ -235,3 +235,7 @@ hist_plot(cnt_indeg, "In-degree distribution", "In-degree")
 # calculate Average Degree (Directed Graph with multiple edges and self loop)
 ave_deg = sum(cnt_indeg) / N  # sum(cnt_indeg) is total of in-degree. It is equal to total of edges.
 print(f"Average degree of directed graph = {ave_deg}")
+
+# data output for csv file.  cellid, indeg
+for cell_id in range(N):
+    print(f"{cell_id},{cnt_indeg[cell_id]}")

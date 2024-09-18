@@ -242,3 +242,8 @@ plt.ylabel('Weakly connected component')
 #plt.grid(which="both") # depict grid. "both" is x and y axis grid.
 
 plt.show()
+
+
+# data output for csv
+for x, y in zip(x_plot, y_plot):
+    print(f"{x},{y}")
