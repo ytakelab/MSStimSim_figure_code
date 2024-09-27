@@ -20,6 +20,7 @@ def FFT():
 	theta_amp_list = [[] for i in range(8)]
 	beta_amp_list = [[] for i in range(8)]
 	gamma_amp_list = [[] for i in range(8)]
+	delta_theta_amp_list = [[] for i in range(8)]
 
 	for id in range(1, loop + 1):
 		V_csv = np.loadtxt(f'./tmp/LFP/LFP{id}.csv', delimiter=',')
@@ -70,23 +71,26 @@ def FFT():
 		theta_index = np.where((3 <= freq) & (freq <= 14))[0]
 		beta_index = np.where((14 <= freq) & (freq <= 30))[0]
 		gamma_index = np.where((30 <= freq) & (freq <= 100))[0]
+		delta_theta_index = np.where((1 <= freq) & (freq <= 13))[0]
 
 		delta_amp = sum(Amp[np.min(delta_index) : np.max(delta_index) + 1])
 		theta_amp = sum(Amp[np.min(theta_index) : np.max(theta_index) + 1])
 		beta_amp = sum(Amp[np.min(beta_index) : np.max(beta_index) + 1])
 		gamma_amp = sum(Amp[np.min(gamma_index) : np.max(gamma_index) + 1])
-		
+		delta_theta_amp = sum(Amp[np.min(delta_theta_index) : np.max(delta_theta_index) + 1])
+
 		# save each frequnency Amplitude in each projection pattern
 		delta_amp_list[(id - 1) % 8].append(delta_amp)
 		theta_amp_list[(id - 1) % 8].append(theta_amp)
 		beta_amp_list[(id - 1) % 8].append(beta_amp)
 		gamma_amp_list[(id - 1) % 8].append(gamma_amp)
+		delta_theta_amp_list[(id - 1) % 8].append(delta_theta_amp)
 
         
-		# FigS4aを書くために必要なだけの、各8パターンにおけるデルタ波のAmplitude
-		with open(f"figS4a_delta.csv", 'w', newline='') as csvfile:
+		# FigS4cを書くために必要なだけの、各8パターンにおけるデルタ波＆シータ波のAmplitude
+		with open(f"figS4c_delta_theta.csv", 'w', newline='') as csvfile:
 			csvwriter = csv.writer(csvfile)
-			for row in delta_amp_list:
+			for row in delta_theta_amp_list:
 				csvwriter.writerow(row)
 
 
@@ -99,11 +103,13 @@ def FFT():
 	theta_mean = [np.mean(theta_amp_list[i]) for i in range(8)]
 	beta_mean = [np.mean(beta_amp_list[i]) for i in range(8)]
 	gamma_mean = [np.mean(gamma_amp_list[i]) for i in range(8)]
+	delta_theta_mean = [np.mean(delta_theta_amp_list[i]) for i in range(8)]
 
 	delta_std = [np.std(delta_amp_list[i]) for i in range(8)]
 	theta_std = [np.std(theta_amp_list[i]) for i in range(8)]
 	beta_std = [np.std(beta_amp_list[i]) for i in range(8)]
 	gamma_std = [np.std(gamma_amp_list[i]) for i in range(8)]
+	delta_theta_std = [np.std(delta_theta_mean[i]) for i in range(8)]
 	
 	error_bar_set = dict(lw = 1, capthick = 1, capsize = 20)
 	
@@ -113,16 +119,19 @@ def FFT():
 	p_value_theta = []
 	p_value_beta = []
 	p_value_gamma = []
+	p_value_delta_theta = []
 
 	t_value_delta = []
 	t_value_theta = []
 	t_value_beta = []
 	t_value_gamma = []
+	t_value_delta_theta = []
 	
 	free_delta = []  # degree of freedom
 	free_theta = []
 	free_beta = []
 	free_gamma = []
+	free_delta_theta = []
 	
 	def t_test(p_value_list, t_value_list, free, F_amp_list):
 		for i in range(1, 8):
@@ -139,11 +148,13 @@ def FFT():
 	t_test(p_value_theta, t_value_theta, free_theta, theta_amp_list)
 	t_test(p_value_beta, t_value_beta, free_beta, beta_amp_list)
 	t_test(p_value_gamma, t_value_gamma, free_gamma, gamma_amp_list)
+	t_test(p_value_delta_theta, t_value_delta_theta, free_delta_theta, delta_theta_amp_list)
 	
 	p_delta_bon = bonferroni(p_value_delta)    # p-value of after bonferroni test (delta) 
 	p_theta_bon = bonferroni(p_value_theta)
 	p_beta_bon = bonferroni(p_value_beta)
 	p_gamma_bon = bonferroni(p_value_gamma)
+	p_delta_theta_bon = bonferroni(p_value_delta_theta)
 	
 	with open(f"./tmp/FFT/delta_ttest.csv", "w", newline = "") as f:
 		csv.writer(f).writerow(p_delta_bon)
@@ -161,6 +172,10 @@ def FFT():
 		csv.writer(f).writerow(p_gamma_bon)
 		csv.writer(f).writerow(t_value_gamma)
 		csv.writer(f).writerow(free_gamma)
+	with open(f"./tmp/FFT/delta_theta_ttest.csv", "w", newline = "") as f:
+		csv.writer(f).writerow(p_delta_theta_bon)
+		csv.writer(f).writerow(t_value_delta_theta)
+		csv.writer(f).writerow(free_delta_theta)
 
 
 
@@ -185,7 +200,7 @@ def FFT():
 	mark_t = prepare_mark(p_theta_bon)
 	mark_b = prepare_mark(p_beta_bon)
 	mark_g = prepare_mark(p_gamma_bon)
-
+	mark_dt = prepare_mark(p_delta_theta_bon)
 
 
 
@@ -236,3 +251,4 @@ def FFT():
 	depict_bar(theta_mean, theta_std, "theta", mark_t)
 	depict_bar(beta_mean, beta_std, "beta", mark_b)
 	depict_bar(gamma_mean, gamma_std, "gamma", mark_g)
+	depict_bar(delta_theta_mean, delta_theta_std, "delta_theta", mark_dt)
