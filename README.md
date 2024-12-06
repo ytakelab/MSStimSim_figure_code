@@ -46,7 +46,8 @@ Launch \code\main_work_**.py
 
   If you change these setting or n (simulation trials) from default, you should be careful of consistency with analysis code setting (FFT.py, FR.py).
 
-
+### Regenerate paper figures
+Your experiment data will be stored in /code/tmp/spike or /LFP. And, you run analysis codes in /code/lib folder, FFT or firingrate analysis result will be stored in tmp folder. If you want to regenerate figures of paper, after finishing experiments of each figure, you should move those raw data(spike and LFP) into /code/fig_generate/fig{fig_num}/OL or CL folder. So, you run fig{fig_num}.py in the directory, figures will be stored in result folder. 
 
 ### .mod files from other researchers
 - Ih.mod(https://senselab.med.yale.edu/ModelDB/ShowModel?model=102288&file=%2fRichyandStarfish%2fIh.mod#tabs-2)
