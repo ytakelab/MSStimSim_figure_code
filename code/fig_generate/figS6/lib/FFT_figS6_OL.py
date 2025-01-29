@@ -180,9 +180,9 @@ def FFT():
 		mark = []
 		for p in p_value_list:
 			if p <= 0.001:
-				mark.append("*\n*\n*")
+				mark.append("***")
 			elif p <= 0.01:
-				mark.append("*\n*")
+				mark.append("**")
 			elif p <= 0.05:
 				mark.append("*")
 			else:
