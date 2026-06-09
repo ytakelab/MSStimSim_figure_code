@@ -50,13 +50,13 @@ Launch \code\main_work_**.py
 Your experiment data will be stored in /code/tmp/spike or /LFP. And, you run analysis codes in /code/lib folder, FFT or firingrate analysis result will be stored in tmp folder. If you want to regenerate figures of paper, after finishing experiments of each figure, you should move those raw data(spike and LFP) into /code/fig_generate/fig{fig_num}/OL or CL folder. So, you run fig{fig_num}.py in the directory, figures will be stored in result folder. 
 
 ### .mod files from other researchers
-- Ih.mod(https://senselab.med.yale.edu/ModelDB/ShowModel?model=102288&file=%2fRichyandStarfish%2fIh.mod#tabs-2)
-- SAC2RGCexc.mod(https://senselab.med.yale.edu/ModelDB/ShowModel?model=189347&file=%2fDSGC%2fSAC2RGCexc.mod#tabs-2)
+- Ih.mod(https://modeldb.science/102288?tab=2&file=RichyandStarfish/Ih.mod)
+- SAC2RGCexc.mod(https://modeldb.science/189347?tab=2&file=DSGC/SAC2RGCexc.mod)
 
 <br>
 <br>
 
-(https://senselab.med.yale.edu/ModelDB/showmodel.cshtml?model=139421#tabs-2)
+(https://modeldb.science/139421)
 - kdrbwb.mod
 - nafbwb.mod
 - icaolmw.mod
@@ -76,7 +76,7 @@ Your experiment data will be stored in /code/tmp/spike or /LFP. And, you run ana
 <br>
 
 
-(https://senselab.med.yale.edu/ModelDB/ShowModel?model=114047&file=/Basketcell/gap.mod#tabs-2)
+(https://modeldb.science/114047?tab=2&file=Basketcell/gap.mod)
 - gap.mod
 - revgap.mod (this was made from gap.mod)
 
