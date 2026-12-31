@@ -41,7 +41,7 @@ def main_go():
     projection_setting = [(1,1,1),(1,0,1),(1,1,0),(1,0,0),(0,1,1),(0,0,1),(0,1,0),(0,0,0)] 
 
 
-    for sim_count in range(sim_num):
+    for sim_count in range(simnum):
         
         # with or without projection from MS to HPC (1:with, 0:without) (Glu, GABA, ACh)
         MS_Glu_HPC = projection_setting[sim_count % 8][0]
