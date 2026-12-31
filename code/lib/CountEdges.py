@@ -3,10 +3,10 @@ import statistics
 import matplotlib.pyplot as plt
 
 
-def add_edge(ncells_source, start_id_target, end_id_target, n_proj, Double = False):
+def add_edge(start_id_source, end_id_source, start_id_target, end_id_target, n_proj, Double = False):
     # Add each random projection into edge set.
     
-    for source in range(ncells_source):
+    for source in range(start_id_source, end_id_source + 1):
         target_list = np.random.randint(start_id_target, end_id_target + 1, n_proj)
         for target in target_list:
             
@@ -29,81 +29,81 @@ def add_edge(ncells_source, start_id_target, end_id_target, n_proj, Double = Fal
 def construct_network_edges():
 
     # connections from pyramidal to pyramidal
-    add_edge(ncells_p, hpc_pyr_s, hpc_pyr_e, input_pyr_pyr, True)
+    add_edge(hpc_pyr_s, hpc_pyr_e, hpc_pyr_s, hpc_pyr_e, input_pyr_pyr, True)
 
     # connections from pyramidal to basket
-    add_edge(ncells_p, hpc_bas_s, hpc_bas_e, input_pyr_bas, True)
+    add_edge(hpc_pyr_s, hpc_pyr_e, hpc_bas_s, hpc_bas_e, input_pyr_bas, True)
 
     # connections from pyramidal to OLM
-    add_edge(ncells_p, hpc_olm_s, hpc_olm_e, input_pyr_olm, True)
+    add_edge(hpc_pyr_s, hpc_pyr_e, hpc_olm_s, hpc_olm_e, input_pyr_olm, True)
 
     # connections from basket to pyramidal
-    add_edge(ncells_b, hpc_pyr_s, hpc_pyr_e, input_bas_pyr)
+    add_edge(hpc_bas_s, hpc_bas_e, hpc_pyr_s, hpc_pyr_e, input_bas_pyr)
 
     # connections from basket to basket
-    add_edge(ncells_b, hpc_bas_s, hpc_bas_e, input_bas_bas)
+    add_edge(hpc_bas_s, hpc_bas_e, hpc_bas_s, hpc_bas_e, input_bas_bas)
 
     # connections from OLM to pyramidal
-    add_edge(ncells_o, hpc_pyr_s, hpc_pyr_e, input_olm_pyr)
+    add_edge(hpc_olm_s, hpc_olm_e, hpc_pyr_s, hpc_pyr_e, input_olm_pyr)
 
 
 
     # connections from GABA to Ach
-    add_edge(ncells_ms_gaba, ms_ach_s, ms_ach_e, input_gaba_ach)
+    add_edge(ms_gaba_s, ms_gaba_e, ms_ach_s, ms_ach_e, input_gaba_ach)
 
     # connections from GABA to Glu
-    add_edge(ncells_ms_gaba, ms_glu_s, ms_glu_e, input_gaba_glu)
+    add_edge(ms_gaba_s, ms_gaba_e, ms_glu_s, ms_glu_e, input_gaba_glu)
 
     # connections from Ach to GABA
-    add_edge(ncells_ms_ach, ms_gaba_s, ms_gaba_e, input_ach_gaba, True)
+    add_edge(ms_ach_s, ms_ach_e, ms_gaba_s, ms_gaba_e, input_ach_gaba, True)
 
     # connections from Ach to Glu
-    add_edge(ncells_ms_ach, ms_glu_s, ms_glu_e, input_ach_glu, True)
+    add_edge(ms_ach_s, ms_ach_e, ms_glu_s, ms_glu_e, input_ach_glu, True)
 
     # connections from Glu to GABA
-    add_edge(ncells_ms_glu, ms_gaba_s, ms_gaba_e, input_glu_gaba, True)
+    add_edge(ms_glu_s, ms_glu_e, ms_gaba_s, ms_gaba_e, input_glu_gaba, True)
 
     # connections from Glu to Ach
-    add_edge(ncells_ms_glu, ms_ach_s, ms_ach_e, input_glu_ach, True)
+    add_edge(ms_glu_s, ms_glu_e, ms_ach_s, ms_ach_e, input_glu_ach, True)
 
 
 
     # connections from Ach to OLM
-    add_edge(ncells_ms_ach, hpc_olm_s, hpc_olm_e, input_ach_olm, True)
+    add_edge(ms_ach_s, ms_ach_e, hpc_olm_s, hpc_olm_e, input_ach_olm, True)
 
     # connections from Ach to BAS
-    add_edge(ncells_ms_ach, hpc_bas_s, hpc_bas_e, input_ach_bas, True)
+    add_edge(ms_ach_s, ms_ach_e, hpc_bas_s, hpc_bas_e, input_ach_bas, True)
 
     # connections from Ach to PYR
-    add_edge(ncells_ms_ach, hpc_pyr_s, hpc_pyr_e, input_ach_pyr, True)
+    add_edge(ms_ach_s, ms_ach_e, hpc_pyr_s, hpc_pyr_e, input_ach_pyr, True)
 
     # connections from GABA to OLM
-    add_edge(ncells_ms_gaba, hpc_olm_s, hpc_olm_e, input_gaba_olm)
+    add_edge(ms_gaba_s, ms_gaba_e, hpc_olm_s, hpc_olm_e, input_gaba_olm)
 
     # connections from GABA to BAS
-    add_edge(ncells_ms_gaba, hpc_bas_s, hpc_bas_e, input_gaba_bas)
+    add_edge(ms_gaba_s, ms_gaba_e, hpc_bas_s, hpc_bas_e, input_gaba_bas)
 
     # connections from Glu to OLM
-    add_edge(ncells_ms_glu, hpc_olm_s, hpc_olm_e, input_glu_olm, True)
+    add_edge(ms_glu_s, ms_glu_e, hpc_olm_s, hpc_olm_e, input_glu_olm, True)
 
     # connections from Glu to BAS
-    add_edge(ncells_ms_glu, hpc_bas_s, hpc_bas_e, input_glu_bas, True)
+    add_edge(ms_glu_s, ms_glu_e, hpc_bas_s, hpc_bas_e, input_glu_bas, True)
 
     # connections from Glu to PYR
-    add_edge(ncells_ms_glu, hpc_pyr_s, hpc_pyr_e, input_glu_pyr, True)
+    add_edge(ms_glu_s, ms_glu_e, hpc_pyr_s, hpc_pyr_e, input_glu_pyr, True)
 
 
 
     # connections from pyramidal to LS
-    add_edge(ncells_p, ls_gaba_s, ls_gaba_e, input_pyr_ls, True)
+    add_edge(hpc_pyr_s, hpc_pyr_e, ls_gaba_s, ls_gaba_e, input_pyr_ls, True)
 
 
 
     # connections from LS to GABA
-    add_edge(ncells_ls, ms_gaba_s, ms_gaba_e, input_ls_gaba)
+    add_edge(ls_gaba_s, ls_gaba_e, ms_gaba_s, ms_gaba_e, input_ls_gaba)
 
     # connections from LS to Ach
-    add_edge(ncells_ls, ms_ach_s, ms_ach_e, input_ls_ach)
+    add_edge(ls_gaba_s, ls_gaba_e, ms_ach_s, ms_ach_e, input_ls_ach)
 
 
 
